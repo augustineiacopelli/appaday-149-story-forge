@@ -35,12 +35,13 @@
   var U = Kit.util, ES = ENGINE_STORY, F = STORY.flags, Q = STORY.quests;
   function cur() { return Kit.bundle.current(); }
   var E = STORY.events = {};
-  E.KINDS = ['open', 'talk', 'arrive', 'prize', 'boss', 'exit', 'finale', 'custom'];
-  E.KIND_LABEL = { open: 'Opener', talk: 'Talk', arrive: 'Arrival', prize: 'Seal chest', boss: 'Boss', exit: 'Exit', finale: 'Finale', custom: 'Yours' };
+  E.KINDS = ['open', 'talk', 'arrive', 'prize', 'boss', 'exit', 'finale', 'scene', 'custom'];
+  E.SCENES = ['opening', 'chapter', 'boss', 'victory', 'ending', 'custom'];
+  E.KIND_LABEL = { open: 'Opener', talk: 'Talk', arrive: 'Arrival', prize: 'Seal chest', boss: 'Boss', exit: 'Exit', finale: 'Finale', scene: 'Scene', custom: 'Yours' };
   E.TRIGGERS = ES.pages.TRIGGERS.slice();
-  E.TRIGGER_LABEL = { mapEnter: 'Entering a map', talk: 'Talking to a person', step: 'Stepping on a cell', autorun: 'At once on a map', battleEnd: 'After a battle', chapterStart: 'When a chapter starts' };
+  E.TRIGGER_LABEL = { mapEnter: 'Entering a map', talk: 'Talking to a person', step: 'Stepping on a cell', autorun: 'At once on a map', battleEnd: 'After a battle', chapterStart: 'When a chapter starts', call: 'Only when another event runs it' };
   E.FINALE_FLAG_KEY = 'flg|story|finale';
-  E.PRIORITY = { finale: 20, boss: 10, prize: 10, exit: 5, open: 0, talk: 0, arrive: 0, custom: 0 };
+  E.PRIORITY = { finale: 20, boss: 10, prize: 10, exit: 5, open: 0, talk: 0, arrive: 0, scene: 0, custom: 0 };
   var ENVELOPE = { id: 1, key: 1, origin: 1, tags: 1, gen: 1 };
   function trim(s) { return String(s === undefined || s === null ? '' : s).trim(); }
   function cut(s, n) { s = trim(s); if (s.length <= n) return s; return s.slice(0, n - 3).replace(/\s+\S*$/, '') + '...'; }
@@ -60,6 +61,7 @@
     { key: 'trp', label: 'Troop', type: 'ref', refPrefix: 'trp_', help: 'For battleEnd: only after this troop. Empty means any battle.' },
     { key: 'dgn', label: 'Boss dungeon', type: 'ref', refPrefix: 'dgn_', help: 'The dungeon a boss event stands for. Day 150 uses its battle troop when the world left the slot empty.' },
     { key: 'slot', label: 'Fills an empty slot', type: 'bool' },
+    { key: 'scene', label: 'Scene', type: 'enum', values: E.SCENES, help: 'For a scene event: the moment it stages. A scene runs only when another event calls it.' },
     { key: 'site', label: 'Site', type: 'text', max: 160, help: 'The Day 148 progression node or region this event stands on.' },
     { key: 'priority', label: 'Priority', type: 'int', min: -999, max: 999, help: 'When two events fire on the same spot, the higher priority runs first.' },
     { key: 'pages', label: 'Pages', type: 'list', itemLabel: 'Page', help: 'The highest page whose condition passes runs. A once page runs one time and then steps aside.', of: [
@@ -81,8 +83,10 @@
     prize: function (chp) { return 'evt|prize|' + chp; },
     boss: function (chp) { return 'evt|boss|' + chp; },
     exit: function (chp) { return 'evt|exit|' + chp; },
-    finale: function () { return 'evt|finale'; }
+    finale: function () { return 'evt|finale'; },
+    scene: function (what) { return 'evt|scene|' + what; }
   };
+  E.sceneId = function (what) { return E.idFor(E.keys.scene(what)); };
   E.finaleFlag = function () { return F.idFor(E.FINALE_FLAG_KEY); };
   function strip(rec) { var o = {}; Object.keys(rec || {}).forEach(function (k) { if (!ENVELOPE[k]) o[k] = rec[k]; }); return o; }
   E.genOf = function (rec) { return ES.util.digest(ES.util.canon(strip(rec))); };
@@ -185,7 +189,8 @@
     var e = list[0], then = [];
     if (typeof e.music === 'string' && e.music) then.push(/^mus_/.test(e.music) ? { op: 'music', mus: e.music } : { op: 'music', role: e.music });
     var lines = (Array.isArray(e.epilogue) ? e.epilogue : []).filter(function (l) { return typeof l === 'string' && trim(l); });
-    if (lines.length) then.push({ op: 'text', lines: lines.map(trim) });
+    // Cutscene: the ending's own scene (cards for the epilogue, then The End) runs before the end screen.
+    if (lines.length) then.push({ op: 'callEvent', evt: E.sceneId('ending|' + e.id) });
     then.push({ op: 'ending', end: e.id });
     if (alwaysTrue(e.cond)) return then;
     var rest = endingCmds(list.slice(1)), c = { op: 'if', cond: clone(e.cond), then: then };
@@ -199,6 +204,15 @@
     var n = town && g ? g.nodes.filter(function (x) { return x.record === town.id; })[0] : null;
     return n ? n.key : null;
   }
+  // The opening of the first chapter: the Charter's premise, two sentences to a card, as the story's prologue.
+  function premiseCards(b) {
+    var p = b && b.charter && b.charter.sections && b.charter.sections.premise, text = trim(p && p.premise), out = [];
+    if (!text) return out;
+    var sent = text.match(/[^.!?]+[.!?]+(\s|$)/g) || [text];
+    sent = sent.map(trim).filter(Boolean);
+    for (var k = 0; k < sent.length && out.length < 4; k += 2) out.push({ op: 'card', style: 'narration', text: cut(sent.slice(k, k + 2).join(' '), 380), hold: 0 });
+    return out;
+  }
   function narrate(lines) { return { op: 'text', lines: lines.filter(function (l) { return !!trim(l); }) }; }
   // {events [{key, id, name, kind, chapter, body}], flags [{key, id, name, body}]}: every event and managed flag the world,
   // the quests, and the endings ask for, in a stable order. Pure: reads the bundle, writes nothing.
@@ -207,6 +221,7 @@
     var out = [], flags = [], g = STORY.world.graph(b), chs = STORY.chapters(b), ow = STORY.world.overworld(b), bosses = E.bosses(b), givers = {};
     if (!g) return { events: out, flags: flags };
     var finaleFlag = E.finaleFlag(), finaleBoss = null;
+    function sceneWant(what, name, chp, scene, cmds) { add('scene', E.keys.scene(what), name, chp, { trigger: 'call', scene: scene, pages: [{ cmds: cmds }], notes: 'A cutscene. It plays only when another event runs it. Edit it in the Scenes tab, or write your own and add a Run another event command where it should play.' }); }
     function add(kind, key, name, chp, body) {
       body.kind = kind;
       if (chp) body.chapter = chp;
@@ -218,7 +233,14 @@
       var first = q ? q.stages[0] : null, second = q && first ? stageAfter(q, first.key) : null, giver = q && typeof q.giver === 'string' && STORY.world.get(q.giver, b) ? q.giver : null;
       var townMap = townRec && Array.isArray(townRec.maps) && townRec.maps.length ? townRec.maps[0] : null;
       // The chapter opener.
-      var open = [{ op: 'fade', to: 'out', frames: 30 }, { op: 'music', role: E.fieldRole(c.id, b) }, narrate(['Chapter ' + (i + 1) + ': ' + cn + '.', cut(c.summary, 220)]), { op: 'fade', to: 'in', frames: 30 }];
+      // Cutscene: the first chapter opens on the premise (its opening scene); every chapter opens on its chapter card scene.
+      var open = [{ op: 'fade', to: 'out', frames: 30 }, { op: 'music', role: E.fieldRole(c.id, b) }];
+      if (i === 0 && premiseCards(b).length) open.push({ op: 'callEvent', evt: E.sceneId('opening') });
+      open.push({ op: 'callEvent', evt: E.sceneId('chapter|' + c.id) });
+      open.push({ op: 'fade', to: 'in', frames: 30 });
+      if (trim(c.summary)) open.push(narrate([cut(c.summary, 220)]));
+      sceneWant('chapter|' + c.id, 'Scene: chapter card, ' + cn, c.id, 'chapter', [{ op: 'card', style: 'chapter', text: 'Chapter ' + (i + 1), sub: cn, hold: 180 }]);
+      if (i === 0 && premiseCards(b).length) sceneWant('opening', 'Scene: the opening', c.id, 'opening', premiseCards(b));
       if (q && first) {
         open.push(moveTo(q, first.key));
         if (!giver && !townMap && second && !first.exitWhen) open.push(moveTo(q, second.key));
@@ -286,7 +308,9 @@
     // Bosses, and the finale after the last one.
     bosses.forEach(function (bs) {
       var cn = (chs.filter(function (c) { return c.id === bs.chapter; })[0] || {}).name || bs.chapter, flags = bs.grants.map(function (k) { return gateFlag(b, k); });
-      var win = [{ op: 'music', role: 'victory' }];
+      var win = [{ op: 'music', role: 'victory' }, { op: 'callEvent', evt: E.sceneId('victory|' + bs.chapter) }];
+      sceneWant('boss|' + bs.chapter, 'Scene: the boss appears, ' + cn, bs.chapter, 'boss', [{ op: 'shake', frames: 50, power: 2 }, { op: 'flash', frames: 24, color: 'red' }, { op: 'card', style: 'chapter', text: bs.troop ? nameOf(bs.troop, 'The enemy') : 'A shadow stirs', hold: 100 }]);
+      sceneWant('victory|' + bs.chapter, 'Scene: the boss falls, ' + cn, bs.chapter, 'victory', [{ op: 'flash', frames: 30, color: 'gold' }]);
       flags.forEach(function (f) { win.push({ op: 'setFlag', flg: f, value: 1 }); });
       var words = ['The ' + (nameOf(bs.troop, 'enemy') || 'enemy') + ' falls.'];
       if (bs.grants.indexOf('vehicle:ship') >= 0) words.push('A ship waits at the shore. It is yours now.');
@@ -296,7 +320,7 @@
       var battle = { op: 'startBattle', win: win };
       if (bs.troop) battle.trp = bs.troop;
       var notYet = bs.finale ? flagIs(finaleFlag, 'lt', 1) : anyOf(flags.map(function (f) { return flagIs(f, 'lt', 1); }));
-      var body = { dgn: bs.dgn, site: bs.node, pages: [{ cmds: [narrate(['All is quiet now.'])] }, { cond: notYet, cmds: [{ op: 'music', role: 'boss' }, narrate(['Something stirs in the dark ahead.']), battle] }] };
+      var body = { dgn: bs.dgn, site: bs.node, pages: [{ cmds: [narrate(['All is quiet now.'])] }, { cond: notYet, cmds: [{ op: 'music', role: 'boss' }, narrate(['Something stirs in the dark ahead.']), { op: 'callEvent', evt: E.sceneId('boss|' + bs.chapter) }, battle] }] };
       if (bs.slot) body.slot = true;
       if (bs.at && bs.map) { body.trigger = 'step'; body.map = bs.map; body.at = bs.at; } else { body.trigger = 'mapEnter'; body.map = bs.map; }
       body.notes = (bs.slot ? 'Day 148 left this boss slot empty, so the story fills it with ' + (bs.troop ? nameOf(bs.troop, bs.troop) : 'a troop you choose') + '. ' : '') + 'A win sets ' + (bs.finale ? 'the finale flag' : 'the gates the boss opens') + '; a loss is game over.';
@@ -307,6 +331,13 @@
     var lastCh = chs.length ? chs[chs.length - 1] : null, lastQ = lastCh ? mainQuest(lastCh.id, b) : null;
     var fin = [];
     if (lastQ) fin.push(moveTo(lastQ, lastQ.stages[lastQ.stages.length - 1].key));
+    E.endingOrder(b).forEach(function (e) {
+      var ls = (Array.isArray(e.epilogue) ? e.epilogue : []).filter(function (l) { return typeof l === 'string' && trim(l); });
+      if (!ls.length) return;
+      var sc = [{ op: 'fade', to: 'out', frames: 45 }]; ls.forEach(function (l) { sc.push({ op: 'card', style: 'narration', text: cut(l, 380), hold: 0 }); });
+      sc.push({ op: 'card', style: 'end', text: 'The End', sub: e.name || '', hold: 240 });
+      sceneWant('ending|' + e.id, 'Scene: ' + (e.name || 'an ending'), lastCh ? lastCh.id : null, 'ending', sc);
+    });
     var ends = endingCmds(E.endingOrder(b)), fc = STORY.ends && STORY.ends.flagChoices ? STORY.ends.flagChoices(b) : null;
     if (!ends.length) fin.push(narrate(['The tale is told.']));
     // An earned ending with no quests to read waits on a managed flag; the finale asks the player which ending they choose, and
@@ -417,15 +448,25 @@
   // has edited it), 'current' (nothing to change), or 'missing' (the events are not built, or the finale is not asked for).
   E.refreshFinale = function (b) {
     b = b || cur();
-    var w = E.wanted(b).events.filter(function (x) { return x.kind === 'finale'; })[0], R = b.story.records.evt_, rec = w && R[w.id];
+    var W = E.wanted(b).events, w = W.filter(function (x) { return x.kind === 'finale'; })[0], R = b.story.records.evt_, rec = w && R[w.id], scaf = b.story.scaffold, scenes = false;
     if (!w || !rec) return 'missing';
-    if (rec.origin !== 'generated') return 'kept';
-    if (E.isEdited(rec)) return 'kept';
-    var fresh = generated(w);
-    if (fresh.gen === rec.gen) return 'current';
-    R[w.id] = fresh;
-    if (b === cur()) { Kit.index.invalidate(); Kit.bundle.touch('story-events'); }
-    return 'refreshed';
+    // The ending scenes the finale calls are made or refreshed with it, so the finale never calls a scene that is not there.
+    W.filter(function (x) { return x.kind === 'scene' && x.body.scene === 'ending'; }).forEach(function (x) {
+      var have = R[x.id], fresh = generated(x);
+      if (!have) { R[x.id] = fresh; scenes = true; }
+      else if (have.origin === 'generated' && !E.isEdited(have) && fresh.gen !== have.gen) { R[x.id] = fresh; scenes = true; }
+      if (scaf && scaf[x.key] !== x.id) { scaf[x.key] = x.id; scenes = true; }
+    });
+    var out;
+    if (rec.origin !== 'generated') out = 'kept';
+    else if (E.isEdited(rec)) out = 'kept';
+    else {
+      var fresh2 = generated(w);
+      if (fresh2.gen === rec.gen) out = 'current'; else { R[w.id] = fresh2; out = 'refreshed'; }
+    }
+    if (scenes && out === 'current') out = 'refreshed';
+    if (out === 'refreshed' || scenes) { if (b === cur()) { Kit.index.invalidate(); Kit.bundle.touch('story-events'); } }
+    return out;
   };
 
   // ---------------------------------------------------------------- checks
@@ -498,7 +539,7 @@
     return { ok: true, record: next };
   };
   // Event level fields. null or '' removes an optional field. A trigger change drops the site fields it no longer needs.
-  var NEEDS = { mapEnter: ['map'], step: ['map', 'at'], autorun: ['map'], talk: ['npc'], battleEnd: ['trp'], chapterStart: [] };
+  var NEEDS = { call: [], mapEnter: ['map'], step: ['map', 'at'], autorun: ['map'], talk: ['npc'], battleEnd: ['trp'], chapterStart: [] };
   E.update = function (id, patch, b) {
     patch = patch || {};
     return E.edit(id, function (rec) {
@@ -609,6 +650,9 @@
       case 'startBattle': return { op: op, trp: '', win: [] };
       case 'moveActor': return { op: op, who: 'player', path: ['down'] };
       case 'face': return { op: op, who: 'player', dir: 'down' };
+      case 'card': return { op: op, text: 'Title', style: 'narration', hold: 180 };
+      case 'flash': return { op: op, frames: 20, color: 'white' };
+      case 'shake': return { op: op, frames: 40, power: 2 };
       case 'wait': return { op: op, frames: 30 };
       case 'fade': return { op: op, to: 'out', frames: 30 };
       case 'music': return { op: op, role: 'town' };
@@ -621,8 +665,8 @@
     return null;
   };
   E.OP_LABEL = { text: 'Show text', choice: 'Offer a choice', 'if': 'If a condition passes', setFlag: 'Set a flag', addFlag: 'Add to a flag', giveItem: 'Give an item', takeItem: 'Take an item', gil: 'Give or take gil', questStage: 'Move a quest', party: 'Party member joins or leaves',
-    startBattle: 'Start a battle', moveActor: 'Move someone', face: 'Turn someone', wait: 'Wait', fade: 'Fade the screen', music: 'Play music', sfx: 'Play a sound', changeMap: 'Change map', vehicle: 'Board or leave a vehicle', callEvent: 'Run another event', ending: 'End the game' };
-  E.OP_GROUPS = [['Story', ['text', 'choice', 'if', 'questStage', 'callEvent', 'ending']], ['State', ['setFlag', 'addFlag', 'giveItem', 'takeItem', 'gil', 'party']], ['Battle', ['startBattle']], ['Staging', ['moveActor', 'face', 'wait', 'fade', 'music', 'sfx', 'changeMap', 'vehicle']]];
+    startBattle: 'Start a battle', moveActor: 'Move someone', face: 'Turn someone', wait: 'Wait', fade: 'Fade the screen', card: 'Show a card', flash: 'Flash the screen', shake: 'Shake the screen', music: 'Play music', sfx: 'Play a sound', changeMap: 'Change map', vehicle: 'Board or leave a vehicle', callEvent: 'Run another event', ending: 'End the game' };
+  E.OP_GROUPS = [['Story', ['text', 'choice', 'if', 'questStage', 'callEvent', 'ending']], ['State', ['setFlag', 'addFlag', 'giveItem', 'takeItem', 'gil', 'party']], ['Battle', ['startBattle']], ['Staging', ['card', 'flash', 'shake', 'moveActor', 'face', 'wait', 'fade', 'music', 'sfx', 'changeMap', 'vehicle']]];
   function who(v) { return v === 'player' ? 'the player' : nameOf(v, v || 'someone'); }
   function stageLabel(qst, key) { var q = cur() && cur().story.records.qst_[qst], s = q && Array.isArray(q.stages) ? q.stages.filter(function (x) { return x.key === key; })[0] : null; return s ? (s.label || key) : key; }
   // A command as one plain sentence, for the editor and the playtester.
@@ -642,6 +686,9 @@
       case 'startBattle': return 'Battle: ' + (c.trp ? nameOf(c.trp, c.trp) : 'no troop chosen') + (Array.isArray(c.lose) ? '' : ' (a loss is game over)');
       case 'moveActor': return 'Move ' + who(c.who) + ' ' + (Array.isArray(c.path) ? c.path.join(' ') : '');
       case 'face': return 'Turn ' + who(c.who) + ' ' + (c.dir || '?');
+      case 'card': return 'Card (' + (c.style || 'narration') + '): ' + cut(String(c.text || '').replace(/\n/g, ' / '), 70) + (c.sub ? ' | ' + cut(c.sub, 30) : '');
+      case 'flash': return 'Flash ' + (c.color || 'white');
+      case 'shake': return 'Shake the screen';
       case 'wait': return 'Wait ' + (c.frames || 0) + ' frames';
       case 'fade': return 'Fade ' + (c.to || '?') + (c.frames ? ' over ' + c.frames + ' frames' : '');
       case 'music': return c.stop ? 'Stop the music' : 'Music: ' + (c.mus ? nameOf(c.mus, c.mus) : c.role || '?');
@@ -782,7 +829,7 @@
     return ES.util.copy(st);
   };
   // Effects that need nobody: the playtester logs them and carries on. Text, choices, battles, and the end stop it.
-  var PASS = { music: 1, sfx: 1, fade: 1, wait: 1, moveActor: 1, face: 1, changeMap: 1, vehicle: 1, giveItem: 1, takeItem: 1, gil: 1, party: 1, questStage: 1, error: 1 };
+  var PASS = { card: 1, flash: 1, shake: 1, music: 1, sfx: 1, fade: 1, wait: 1, moveActor: 1, face: 1, changeMap: 1, vehicle: 1, giveItem: 1, takeItem: 1, gil: 1, party: 1, questStage: 1, error: 1 };
   E.effectLine = function (e) {
     if (!U.isObj(e)) return null;
     switch (e.kind) {
@@ -795,6 +842,9 @@
       case 'giveItem': case 'takeItem': return { cls: 'fx', text: (e.kind === 'takeItem' ? 'Lost ' : 'Got ') + (e.qty || 1) + ' ' + nameOf(e.itm, e.itm || 'an item') };
       case 'music': return { cls: 'stage', text: e.stop ? 'Music stops.' : 'Music: ' + (e.mus ? nameOf(e.mus, e.mus) : e.role) };
       case 'sfx': return { cls: 'stage', text: 'Sound: ' + nameOf(e.sfx, e.sfx) };
+      case 'card': return { cls: 'say', who: '', text: String(e.text || '') + (e.sub ? ' (' + e.sub + ')' : '') };
+      case 'flash': return { cls: 'stage', text: 'The screen flashes.' };
+      case 'shake': return { cls: 'stage', text: 'The screen shakes.' };
       case 'fade': return { cls: 'stage', text: 'Fade ' + e.to + '.' };
       case 'wait': return { cls: 'stage', text: 'Wait ' + e.frames + ' frames.' };
       case 'moveActor': return { cls: 'stage', text: who(e.who) + ' moves ' + (e.path || []).join(' ') + '.' };

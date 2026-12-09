@@ -68,3 +68,7 @@
 .ev-gsteps li { margin: 2px 0; overflow-wrap: anywhere; }
 .ev-glink { min-height: 44px; padding: 0 6px; text-align: left; white-space: normal; height: auto; }
 /* === STORY:EVENTS CSS END === */
+
+/* Scenes tab */
+.sc-script { width: 100%; font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; font-size: 0.9em; line-height: 1.45; resize: vertical; white-space: pre; overflow: auto; min-height: 96px; }
+.sc-help { margin: 8px 0 0; padding: 10px 12px; overflow: auto; white-space: pre-wrap; font-size: 0.85em; background: rgba(0, 0, 0, 0.06); border-radius: 6px; }

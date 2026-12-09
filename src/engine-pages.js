@@ -2,8 +2,8 @@
   // An event is {trigger, map, at, npc, trp, pages [{cond, cmds, once}], priority}. Its active page is the highest
   // numbered page whose condition passes, RPG Maker's rightmost rule, so a later page overrides an earlier one once
   // the story moves on. A once page that has already run is skipped, so the page below it shows through.
-  //   trigger: mapEnter (map), talk (npc), step (map and at), autorun (map), battleEnd (trp), chapterStart (no site)
-  var TRIGGERS = { autorun: 'map', battleEnd: 'trp', chapterStart: '', mapEnter: 'map', step: 'map', talk: 'npc' };
+  //   trigger: mapEnter (map), talk (npc), step (map and at), autorun (map), battleEnd (trp), chapterStart (no site), call (never starts by itself: only a callEvent runs it, a cutscene)
+  var TRIGGERS = { autorun: 'map', battleEnd: 'trp', call: '', chapterStart: '', mapEnter: 'map', step: 'map', talk: 'npc' };
   function seenKey(evt, page) { return evt + '#' + page; }
   function eventOf(evt, idx) { return isObj(evt) ? evt : idx && typeof evt === 'string' ? idx.events[evt] || null : null; }
   function pickPage(evt, state, idx, evtId) {

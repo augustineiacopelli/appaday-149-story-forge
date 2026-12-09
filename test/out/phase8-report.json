@@ -36,11 +36,11 @@
     "name": "every root engine file matches the sha256 and size in that table",
     "ok": true,
     "detail": [
-      "engine-render.js 1ad0fc0d",
+      "engine-render.js a0bd495c",
       "engine-audio.js 4b77f7e5",
-      "engine-world.js 146dcdad",
-      "engine-battle.js cc091bed",
-      "engine-story.js 75451b0e"
+      "engine-world.js 31e79fc9",
+      "engine-battle.js 2f522032",
+      "engine-story.js 0428b914"
     ]
   },
   {
@@ -157,8 +157,8 @@
     "name": "demo: the effect hook sees what a game draws: text and the other effects of the golden path",
     "ok": true,
     "detail": {
-      "effects": 35,
-      "texts": 11
+      "effects": 48,
+      "texts": 10
     }
   },
   {
@@ -422,8 +422,8 @@
     "name": "four: the effect hook sees what a game draws: text and the other effects of the golden path",
     "ok": true,
     "detail": {
-      "effects": 93,
-      "texts": 30
+      "effects": 126,
+      "texts": 29
     }
   },
   {

@@ -190,6 +190,24 @@
         else { var pth = textInput((c.path || []).join(' '), 'Path', 200); add(field('Path', pth, 'Steps separated by spaces: up, down, left, right.'), function () { c.who = w.who; c.path = pth.value.toLowerCase().split(/[\s,]+/).filter(function (x) { return !!x; }); }); }
         break;
       }
+      case 'card': {
+        var ct = el('textarea', 'inp'); ct.rows = 3; ct.maxLength = 400; ct.value = c.text || ''; ct.setAttribute('aria-label', 'Card text');
+        var cs = textInput(c.sub || '', 'Smaller line', 200), cst = selectOf([['narration', 'Narration'], ['title', 'Title'], ['chapter', 'Chapter'], ['end', 'The end']], c.style || 'narration', 'Style');
+        var ch0 = numInput(c.hold === undefined ? 180 : c.hold, 'Frames'), cb = { v: c.bgd || '' };
+        add(field('Text', ct, 'Press Enter for a new line. A card fills the screen.')); add(field('Smaller line', cs)); add(field('Style', cst));
+        add(field('Hold (frames, 60 is about a second, 0 waits for a key)', ch0)); add(pickField('Backdrop (optional)', cb, 'v', 'bgd_', 'Choose a backdrop'), function () { c.text = ct.value; if (cs.value.trim()) c.sub = cs.value.trim(); else delete c.sub; c.style = cst.value; c.hold = Math.max(0, intOf(ch0, 180)); if (cb.v) c.bgd = cb.v; else delete c.bgd; });
+        break;
+      }
+      case 'flash': {
+        var fc = selectOf([['white', 'White'], ['red', 'Red'], ['gold', 'Gold']], c.color || 'white', 'Color'), ff2 = numInput(c.frames || 20, 'Frames');
+        add(field('Color', fc)); add(field('Frames', ff2), function () { c.color = fc.value; c.frames = intOf(ff2, 20); });
+        break;
+      }
+      case 'shake': {
+        var sp = selectOf([['1', 'Small'], ['2', 'Medium'], ['3', 'Large']], String(c.power || 2), 'Strength'), sf = numInput(c.frames || 40, 'Frames');
+        add(field('Strength', sp)); add(field('Frames', sf), function () { c.power = intOf(sp, 2); c.frames = intOf(sf, 40); });
+        break;
+      }
       case 'wait': { var fr = numInput(c.frames || 30, 'Frames'); add(field('Frames (60 is about one second)', fr), function () { c.frames = intOf(fr, 30); }); break; }
       case 'fade': {
         var to = selectOf([['out', 'Fade out'], ['in', 'Fade in']], c.to || 'out', 'Fade'), ff = numInput(c.frames || 30, 'Frames');

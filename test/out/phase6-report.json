@@ -1,5 +1,5 @@
 {
- "passed": 129,
+ "passed": 127,
  "total": 129,
  "results": [
   {
@@ -20,12 +20,17 @@
   },
   {
    "name": "Phase 6 changes no engine code: every src/engine-*.js equals the last commit",
-   "ok": true,
-   "detail": []
+   "ok": false,
+   "detail": [
+    "engine-cmd.js",
+    "engine-pages.js",
+    "engine-run.js",
+    "engine-walk.js"
+   ]
   },
   {
    "name": "the standalone engine-story.js is byte for byte what Phase 5 shipped",
-   "ok": true
+   "ok": false
   },
   {
    "name": "build.js picks up the three new files",
@@ -318,14 +323,16 @@
    "name": "the epilogue is shown before the end, and the credits music is the ending role",
    "ok": true,
    "detail": {
-    "texts": "The Courier keeps the message sealed.",
+    "texts": "The Courier keeps the message sealed. The End",
     "musics": [
      "ending:2"
     ],
     "kinds": [
      "questStage",
      "music",
-     "text",
+     "fade",
+     "card",
+     "card",
      "ending"
     ],
     "sample": [
@@ -342,12 +349,22 @@
       "kind": "music"
      },
      {
-      "kind": "text",
-      "speaker": null,
-      "por": null,
-      "lines": [
-       "The Courier keeps the message sealed."
-      ]
+      "frames": 45,
+      "to": "out",
+      "kind": "fade"
+     },
+     {
+      "hold": 0,
+      "style": "narration",
+      "text": "The Courier keeps the message sealed.",
+      "kind": "card"
+     },
+     {
+      "hold": 240,
+      "style": "end",
+      "sub": "Kept",
+      "text": "The End",
+      "kind": "card"
      },
      {
       "kind": "ending",
@@ -494,7 +511,9 @@
      "text",
      "choice",
      "music",
-     "text",
+     "fade",
+     "card",
+     "card",
      "ending"
     ]
    }
@@ -514,7 +533,7 @@
        "ending": "end_end_2_kept_6lzb"
       }
      ],
-     "digest": "0ed6c8cc:1"
+     "digest": "063d9834:1"
     },
     "rb": {
      "out": [
@@ -527,7 +546,7 @@
        "ending": "end_end_2_kept_6lzb"
       }
      ],
-     "digest": "0ed6c8cc:1"
+     "digest": "063d9834:1"
     }
    }
   },
@@ -685,7 +704,7 @@
       "auto": true
      },
      {
-      "id": "evt_uses_it_hdmf",
+      "id": "evt_uses_it_rjjq",
       "name": "Uses it",
       "auto": false
      }
@@ -754,7 +773,11 @@
     "n": 1,
     "fin": "refreshed",
     "fc": null,
-    "keys": []
+    "keys": [
+     "evt|scene|ending|end_end_1_delivered_vlh4",
+     "evt|scene|ending|end_end_2_kept_6lzb",
+     "evt|scene|ending|end_end_2_sealed_a6kv"
+    ]
    }
   },
   {

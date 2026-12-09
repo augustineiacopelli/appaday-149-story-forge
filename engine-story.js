@@ -425,8 +425,12 @@ var ENGINE_STORY = (function () {
   //   changeMap   {map, at [x, y], dir}
   //   vehicle     {kind 'ship' or 'airship', act 'board' or 'leave'}
   //   callEvent   {evt}                                     runs evt's active page, then returns here
+  //   card        {text, sub, style, hold, bgd}             a full screen card: text (and a smaller sub line) on black or a backdrop
+  //                                                         style title|narration|chapter|end; hold frames, 0 waits for a key
+  //   flash       {frames, color}                           the screen flashes white, red, or gold
+  //   shake       {frames, power}                           the screen shakes, power 1 to 3
   //   ending      {end}                                     ends the game on that ending
-  var CMD_OPS = ['addFlag', 'callEvent', 'changeMap', 'choice', 'ending', 'face', 'fade', 'gil', 'giveItem', 'if', 'moveActor', 'music', 'party', 'questStage', 'setFlag', 'sfx', 'startBattle', 'takeItem', 'text', 'vehicle', 'wait'];
+  var CMD_OPS = ['addFlag', 'callEvent', 'changeMap', 'choice', 'ending', 'face', 'fade', 'gil', 'giveItem', 'if', 'moveActor', 'music', 'party', 'questStage', 'setFlag', 'sfx', 'startBattle', 'takeItem', 'text', 'vehicle', 'wait', 'card', 'flash', 'shake'];
   var DIRS = { down: 1, left: 1, right: 1, up: 1 };
   var MAX_NEST = 16;
   // The child lists a command holds, as [path segments, list] pairs, in a fixed order.
@@ -531,6 +535,22 @@ var ENGINE_STORY = (function () {
         if (c.who !== 'player') needRef(c, 'who', ['npc_'], idx, pt, out);
         if (c.op === 'face' && !DIRS[c.dir]) problem(out, pt + '.dir', 'error', 'enum', 'dir is up, down, left, or right.');
         if (c.op === 'moveActor' && (!Array.isArray(c.path) || !c.path.length || !c.path.every(function (d) { return !!DIRS[d]; }))) problem(out, pt + '.path', 'error', 'missing', 'moveActor needs path, a list of up, down, left, and right.');
+        break;
+      case 'card':
+        if (typeof c.text !== 'string' || !c.text.trim()) problem(out, pt + '.text', 'error', 'missing', 'card needs text.');
+        else if (c.text.length > 400) problem(out, pt + '.text', 'error', 'range', 'card text is at most 400 characters.');
+        if (c.sub !== undefined && (typeof c.sub !== 'string' || c.sub.length > 200)) problem(out, pt + '.sub', 'error', 'type', 'sub is text, at most 200 characters.');
+        if (c.style !== undefined && ['title', 'narration', 'chapter', 'end'].indexOf(c.style) < 0) problem(out, pt + '.style', 'error', 'enum', 'style is title, narration, chapter, or end.');
+        if (c.hold !== undefined && (intOr(c.hold, -1) < 0 || c.hold > 600)) problem(out, pt + '.hold', 'error', 'range', 'hold is 0 to 600 frames; 0 waits for a key.');
+        if (c.bgd !== undefined && c.bgd !== '') needRef(c, 'bgd', ['bgd_'], idx, pt, out);
+        break;
+      case 'flash':
+        if (c.frames !== undefined && (intOr(c.frames, 0) < 1 || c.frames > 120)) problem(out, pt + '.frames', 'error', 'range', 'flash frames is 1 to 120.');
+        if (c.color !== undefined && ['white', 'red', 'gold'].indexOf(c.color) < 0) problem(out, pt + '.color', 'error', 'enum', 'color is white, red, or gold.');
+        break;
+      case 'shake':
+        if (c.frames !== undefined && (intOr(c.frames, 0) < 1 || c.frames > 300)) problem(out, pt + '.frames', 'error', 'range', 'shake frames is 1 to 300.');
+        if (c.power !== undefined && (intOr(c.power, 0) < 1 || c.power > 3)) problem(out, pt + '.power', 'error', 'range', 'power is 1 to 3.');
         break;
       case 'wait':
         if (intOr(c.frames, 0) < 1 || c.frames > 600) problem(out, pt + '.frames', 'error', 'range', 'wait needs frames, 1 to 600.');
@@ -790,7 +810,7 @@ var ENGINE_STORY = (function () {
           st.ending = typeof c.end === 'string' ? c.end : null;
           st.run = null;
           return result(st, { kind: 'ending', end: st.ending });
-        case 'moveActor': case 'face': case 'wait': case 'fade': case 'music': case 'sfx': case 'changeMap': case 'vehicle':
+        case 'moveActor': case 'face': case 'wait': case 'fade': case 'music': case 'sfx': case 'changeMap': case 'vehicle': case 'card': case 'flash': case 'shake':
           return result(st, effectOf(c));
         default:
           return fault(st, 'op', 'Unknown command op ' + JSON.stringify(c.op) + ' was skipped.');
@@ -865,8 +885,8 @@ var ENGINE_STORY = (function () {
   // An event is {trigger, map, at, npc, trp, pages [{cond, cmds, once}], priority}. Its active page is the highest
   // numbered page whose condition passes, RPG Maker's rightmost rule, so a later page overrides an earlier one once
   // the story moves on. A once page that has already run is skipped, so the page below it shows through.
-  //   trigger: mapEnter (map), talk (npc), step (map and at), autorun (map), battleEnd (trp), chapterStart (no site)
-  var TRIGGERS = { autorun: 'map', battleEnd: 'trp', chapterStart: '', mapEnter: 'map', step: 'map', talk: 'npc' };
+  //   trigger: mapEnter (map), talk (npc), step (map and at), autorun (map), battleEnd (trp), chapterStart (no site), call (never starts by itself: only a callEvent runs it, a cutscene)
+  var TRIGGERS = { autorun: 'map', battleEnd: 'trp', call: '', chapterStart: '', mapEnter: 'map', step: 'map', talk: 'npc' };
   function seenKey(evt, page) { return evt + '#' + page; }
   function eventOf(evt, idx) { return isObj(evt) ? evt : idx && typeof evt === 'string' ? idx.events[evt] || null : null; }
   function pickPage(evt, state, idx, evtId) {
@@ -1341,7 +1361,7 @@ var ENGINE_STORY = (function () {
   var VOLUNTARY = { autorun: 1, mapEnter: 1, step: 1 };
   // Commands that cannot change an abstract state (gil and party are not part of it). A list made only of these, nested
   // through if and choice, is inert: running it ends exactly where it began, so the walk counts it without playing it.
-  var INERT_OPS = { face: 1, fade: 1, gil: 1, moveActor: 1, music: 1, party: 1, sfx: 1, text: 1, vehicle: 1, wait: 1, changeMap: 1 };
+  var INERT_OPS = { face: 1, fade: 1, gil: 1, moveActor: 1, music: 1, party: 1, sfx: 1, text: 1, vehicle: 1, wait: 1, changeMap: 1, card: 1, flash: 1, shake: 1 };
   function inertList(list, depth) {
     if (!Array.isArray(list)) return true;
     if (depth > MAX_NEST + 1) return false;

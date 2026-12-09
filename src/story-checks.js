@@ -174,7 +174,7 @@
   C.pathText = function (path) { return (path || []).filter(function (s) { return s.by !== 'newGame'; }).map(C.stepText); };
 
   // ---------------------------------------------------------------- static readings for the smells
-  var INERT = { face: 1, fade: 1, gil: 1, moveActor: 1, music: 1, party: 1, sfx: 1, text: 1, vehicle: 1, wait: 1, changeMap: 1 };
+  var INERT = { face: 1, fade: 1, gil: 1, moveActor: 1, music: 1, party: 1, sfx: 1, text: 1, vehicle: 1, wait: 1, changeMap: 1, card: 1, flash: 1, shake: 1 };
   function inertList(list) {
     var ok = true;
     if (!Array.isArray(list)) return true;

@@ -25,7 +25,7 @@
   var VOLUNTARY = { autorun: 1, mapEnter: 1, step: 1 };
   // Commands that cannot change an abstract state (gil and party are not part of it). A list made only of these, nested
   // through if and choice, is inert: running it ends exactly where it began, so the walk counts it without playing it.
-  var INERT_OPS = { face: 1, fade: 1, gil: 1, moveActor: 1, music: 1, party: 1, sfx: 1, text: 1, vehicle: 1, wait: 1, changeMap: 1 };
+  var INERT_OPS = { face: 1, fade: 1, gil: 1, moveActor: 1, music: 1, party: 1, sfx: 1, text: 1, vehicle: 1, wait: 1, changeMap: 1, card: 1, flash: 1, shake: 1 };
   function inertList(list, depth) {
     if (!Array.isArray(list)) return true;
     if (depth > MAX_NEST + 1) return false;

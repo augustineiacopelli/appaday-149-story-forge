@@ -1,6 +1,6 @@
 {
   "forge": 149,
-  "bundleHash": "450714475f56b1647e71bfcffab3969cf3fbea6cd0397574d51de7dbc569ecdb",
+  "bundleHash": "336a39efe4a3cac383a76817edb820ed25da49cc8acbd2d8b0e0df607af0d041",
   "storyVersion": "1.0.0",
   "generator": {
     "name": "appaday-149-story",
@@ -13,7 +13,7 @@
     "generatorVersion": "1.0.0",
     "seed": 42
   },
-  "exportedAt": "2026-10-03T23:51:48.576Z",
+  "exportedAt": "2026-12-09T16:20:19.465Z",
   "created": [
     "flg_flg_done_sdq_frozen_lantern_l6q4_cso1",
     "flg_flg_done_sdq_lost_ring_r3q1_1ma5",
@@ -135,6 +135,26 @@
     "evt_evt_prize_chp_the_lowlands_auem_bp9a",
     "evt_evt_prize_chp_the_marches_m4r2_l1s8",
     "evt_evt_prize_chp_the_sunken_coast_s2c9_y6gr",
+    "evt_evt_scene_boss_chp_the_far_shore_izf4_8gr3",
+    "evt_evt_scene_boss_chp_the_frost_reach_f7k1_q7pk",
+    "evt_evt_scene_boss_chp_the_last_light_l9t3_nyv1",
+    "evt_evt_scene_boss_chp_the_lowlands_auem_x3vr",
+    "evt_evt_scene_boss_chp_the_marches_m4r2_6iml",
+    "evt_evt_scene_boss_chp_the_sunken_coast_s2c9_uq1i",
+    "evt_evt_scene_chapter_chp_the_far_shore_izf4_5s5m",
+    "evt_evt_scene_chapter_chp_the_frost_reach_f7_q4ax",
+    "evt_evt_scene_chapter_chp_the_last_light_l9t_ifa9",
+    "evt_evt_scene_chapter_chp_the_lowlands_auem_ccwq",
+    "evt_evt_scene_chapter_chp_the_marches_m4r2_0esf",
+    "evt_evt_scene_chapter_chp_the_sunken_coast_s_lxvv",
+    "evt_evt_scene_ending_end_end_1_delivered_vlh_aokn",
+    "evt_evt_scene_opening_lqzr",
+    "evt_evt_scene_victory_chp_the_far_shore_izf4_oegd",
+    "evt_evt_scene_victory_chp_the_frost_reach_f7_vmp0",
+    "evt_evt_scene_victory_chp_the_last_light_l9t_go3u",
+    "evt_evt_scene_victory_chp_the_lowlands_auem_5s9n",
+    "evt_evt_scene_victory_chp_the_marches_m4r2_g0of",
+    "evt_evt_scene_victory_chp_the_sunken_coast_s_wvf3",
     "evt_evt_talk_npc_npc_twn_chp_the_far_shore_i_dhh2",
     "evt_evt_talk_npc_npc_twn_chp_the_frost_reach_ctw2",
     "evt_evt_talk_npc_npc_twn_chp_the_last_light_t0j9",
@@ -203,7 +223,7 @@
     "flg_": 38,
     "qst_": 8,
     "dlg_": 50,
-    "evt_": 30,
+    "evt_": 50,
     "end_": 1
   },
   "validation": {
@@ -223,7 +243,7 @@
     "warnings": 22,
     "worldHash": "8e483ed8b4e80c10",
     "worldStamp": "8e483ed8b4e80c10",
-    "storyDigest": "bbd04474:1",
+    "storyDigest": "02bc60cb:1",
     "cards": [
       {
         "key": "references",
@@ -297,7 +317,7 @@
       "ending": "end_end_1_delivered_vlh4"
     },
     "softlocks": 0,
-    "digest": "bbd04474:1"
+    "digest": "02bc60cb:1"
   },
   "day150": {
     "contract": 1,
@@ -309,8 +329,8 @@
         "global": "ENGINE_RENDER",
         "owner": 147,
         "version": "1.0.0",
-        "bytes": 222033,
-        "sha256": "1ad0fc0d07fcb10a4917cc5550822860c6e3aac4a0414d050625ba906fad3281"
+        "bytes": 222224,
+        "sha256": "a0bd495cd498092b02034619f6ea390e94e9ab013c0c31ee61234f50bd2a50b8"
       },
       {
         "key": "audio",
@@ -327,8 +347,8 @@
         "global": "ENGINE_WORLD",
         "owner": 148,
         "version": "1.0.0",
-        "bytes": 170257,
-        "sha256": "146dcdad83307655b3e28288078dfb6fca7de86842ed9ecd13c6f3a61b39180f"
+        "bytes": 171086,
+        "sha256": "31e79fc9424c2c6aab2bc4a5a3e5db6aec38e69aa6aada73eaaabed686ccebaa"
       },
       {
         "key": "battle",
@@ -336,8 +356,8 @@
         "global": "ENGINE_BATTLE",
         "owner": 146,
         "version": "1.0.0",
-        "bytes": 64214,
-        "sha256": "cc091bedd5acb06baf6cf5ef39ce8f3a3a9d02275bb479f4e24b8cde2b80177e"
+        "bytes": 64358,
+        "sha256": "2f522032c65afb8b9497a4d79b388766a42e0691fd612a2e3ce835caf46b67fa"
       },
       {
         "key": "story",
@@ -345,8 +365,8 @@
         "global": "ENGINE_STORY",
         "owner": 149,
         "version": "1.0.0",
-        "bytes": 136967,
-        "sha256": "75451b0ee690b40fdc5658d4f0dfc29c572788d2262622bbff3f1b40284c3786"
+        "bytes": 145705,
+        "sha256": "0428b9144ee4b81d2c5bbc18ac110170247552b178486a88627a2908099f674e"
       }
     ],
     "loadOrder": [
@@ -700,7 +720,10 @@
         "takeItem",
         "text",
         "vehicle",
-        "wait"
+        "wait",
+        "card",
+        "flash",
+        "shake"
       ],
       "host": [
         "end",
@@ -834,7 +857,7 @@
     "endings": [
       {
         "end": "end_end_1_delivered_vlh4",
-        "hash": "465dab203c656015",
+        "hash": "c55fa6d4b1738627",
         "steps": [
           {
             "by": "chapterStart",
@@ -857,6 +880,20 @@
           {
             "by": "step",
             "evt": "evt_evt_prize_chp_the_marches_m4r2_l1s8"
+          },
+          {
+            "by": "dialogue",
+            "choices": [
+              "I will help."
+            ],
+            "npc": "npc_npc_twn_chp_the_lowlands_auem_start_resi_ia27"
+          },
+          {
+            "by": "dialogue",
+            "choices": [
+              "It is done."
+            ],
+            "npc": "npc_npc_twn_chp_the_lowlands_auem_start_resi_ia27"
           },
           {
             "battles": [
@@ -885,6 +922,20 @@
           {
             "by": "step",
             "evt": "evt_evt_prize_chp_the_frost_reach_f7k1_dxgd"
+          },
+          {
+            "by": "dialogue",
+            "choices": [
+              "I will help."
+            ],
+            "npc": "npc_npc_twn_chp_the_frost_reach_f7k1_start_r_nkau"
+          },
+          {
+            "by": "dialogue",
+            "choices": [
+              "It is done."
+            ],
+            "npc": "npc_npc_twn_chp_the_frost_reach_f7k1_start_r_nkau"
           },
           {
             "battles": [
@@ -934,7 +985,7 @@
     "shell": {
       "provides": [
         "input: offer the moves ENGINE_STORY.host.moves(game, state) returns for the map the player stands on, and play the one chosen with ENGINE_STORY.host.play",
-        "render: draw each effect the effect hook receives (text, choice, fade, face, moveActor, changeMap, vehicle, wait) with ENGINE_RENDER on a canvas the shell owns",
+        "render: draw each effect the effect hook receives (text, choice, card, flash, shake, fade, face, moveActor, changeMap, vehicle, wait) with ENGINE_RENDER on a canvas the shell owns",
         "audio: play music (a role key or a mus_) and sfx effects with ENGINE_AUDIO, starting audio only after a user gesture",
         "battle: answer each battle question by running ENGINE_BATTLE on its trp with a party built from state.party, and report the outcome through OUTCOMES",
         "saves: keep ENGINE_STORY.save.toSave(state, game.idx) in storage the shell owns (slot count and keys are the shell's), and restore with ENGINE_STORY.save.fromSave"
@@ -956,7 +1007,7 @@
       "file": "engine-render.js",
       "version": "1.0.0",
       "owner": 147,
-      "sha256": "1ad0fc0d07fcb10a4917cc5550822860c6e3aac4a0414d050625ba906fad3281"
+      "sha256": "a0bd495cd498092b02034619f6ea390e94e9ab013c0c31ee61234f50bd2a50b8"
     },
     {
       "key": "audio",
@@ -972,7 +1023,7 @@
       "file": "engine-world.js",
       "version": "1.0.0",
       "owner": 148,
-      "sha256": "146dcdad83307655b3e28288078dfb6fca7de86842ed9ecd13c6f3a61b39180f"
+      "sha256": "31e79fc9424c2c6aab2bc4a5a3e5db6aec38e69aa6aada73eaaabed686ccebaa"
     },
     {
       "key": "battle",
@@ -980,7 +1031,7 @@
       "file": "engine-battle.js",
       "version": "1.0.0",
       "owner": 146,
-      "sha256": "cc091bedd5acb06baf6cf5ef39ce8f3a3a9d02275bb479f4e24b8cde2b80177e"
+      "sha256": "2f522032c65afb8b9497a4d79b388766a42e0691fd612a2e3ce835caf46b67fa"
     },
     {
       "key": "story",
@@ -988,7 +1039,7 @@
       "file": "engine-story.js",
       "version": "1.0.0",
       "owner": 149,
-      "sha256": "75451b0ee690b40fdc5658d4f0dfc29c572788d2262622bbff3f1b40284c3786"
+      "sha256": "0428b9144ee4b81d2c5bbc18ac110170247552b178486a88627a2908099f674e"
     }
   ],
   "loadOrder": [

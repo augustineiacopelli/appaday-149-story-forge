@@ -53,7 +53,7 @@ async function prepared(text) {
   check('the standalone engine-story.js is byte for byte what Phase 4 shipped', headRoot === null || headRoot === rootEng);
 
   // ---------------------------------------------------------------- 2. The scaffold on both fixtures.
-  const want = { demo: { open: 2, talk: 2, prize: 2, boss: 2, exit: 1, finale: 1 }, four: { open: 6, talk: 6, prize: 6, boss: 6, exit: 5, finale: 1 } };
+  const want = { demo: { open: 2, talk: 2, prize: 2, boss: 2, exit: 1, finale: 1, scene: 7 }, four: { open: 6, talk: 6, prize: 6, boss: 6, exit: 5, finale: 1, scene: 19 } };
   const built = {};
   for (const [fx, text] of [['demo', demoText], ['four', fourText]]) {
     const { win, errors } = await prepared(text);
@@ -208,7 +208,7 @@ async function prepared(text) {
     const t3 = T.move(t2, [0], 1), t4 = T.remove(t3, [0]), t5 = T.put(t2, [0, 'then', 0], { op: 'wait', frames: 7 });
     check('the command tree inserts (creating a missing else), moves, removes, and replaces by path, never touching its input', t1[0]['else'][0].frames === 9 && t2[1].win[0].by === 5 && t3[0].op === 'startBattle' && t4.length === 1 && t4[0].op === 'if' && t5[0].then[0].frames === 7 && J(l0[0]['else']) === undefined && T.count(t2) === 5 && T.get(t2, [1, 'win', 0]).op === 'gil' && T.remove(l0, [5]) === null);
     check('children lists an if\'s then and else, a choice option\'s commands, and a battle\'s win, lose, and escape', J(T.children({ op: 'if', then: [] }).map((k) => k.seg)) === J([['then'], ['else']]) && J(T.children({ op: 'choice', options: [{ text: 'a' }, { text: 'b', cmds: [] }] }).map((k) => k.seg)) === J([['options', 0, 'cmds'], ['options', 1, 'cmds']]) && T.children({ op: 'startBattle', win: [], lose: [], escape: [] }).length === 3);
-    check('cmdText reads all 21 commands as a sentence', ES.cmd.OPS.every((o) => { const t = E.cmdText(E.blank(o)); return typeof t === 'string' && t.length > 3 && !/Unknown/.test(t); }) && ES.cmd.OPS.length === 21);
+    check('cmdText reads all 24 commands as a sentence', ES.cmd.OPS.every((o) => { const t = E.cmdText(E.blank(o)); return typeof t === 'string' && t.length > 3 && !/Unknown/.test(t); }) && ES.cmd.OPS.length === 24);
     // The validator.
     const broken = STORY.authored('evt_', 'Broken call', { kind: 'custom', trigger: 'chapterStart', pages: [{ cmds: [{ op: 'callEvent', evt: 'evt_missing_zzzz' }] }] });
     b.story.records.evt_[broken.id] = broken; Kit.index.invalidate(); Kit.bundle.touch('test');
@@ -226,14 +226,14 @@ async function prepared(text) {
     const btn = (re, root) => Array.from((root || ws()).querySelectorAll('button')).find((x) => re.test(x.textContent));
     check('the Events tab mounts with a build button and no events yet', /Build events from the world/.test(ws().textContent) && /No events yet/.test(ws().textContent));
     btn(/Build events from the world/).click(); await wait(30);
-    check('Build makes 30 events and lists them, up to date', d.querySelectorAll('.ev-item').length === 30 && /up to date/.test(ws().textContent));
+    check('Build makes 49 events and lists them, up to date', d.querySelectorAll('.ev-item').length === 49 && /up to date/.test(ws().textContent));
     check('the empty boss slot card offers a troop for The Marches', d.querySelectorAll('.ev-slot').length === 1 && /The Marches/.test(d.querySelector('.ev-slot').textContent));
     const sel = d.querySelector('.ev-slot select'); sel.value = 'trp_march_wolves_m1w7'; sel.dispatchEvent(new win.Event('change')); await wait(20);
     const mb = Object.values(Kit.bundle.current().story.records.evt_).find((r) => r.kind === 'boss' && r.slot);
     check('choosing a troop in the card updates the boss event', mb.pages[1].cmds.find((c) => c.op === 'startBattle').trp === 'trp_march_wolves_m1w7');
     // Filters and an open event.
     Array.from(d.querySelectorAll('.fg-filter button')).find((x) => x.textContent === 'Bosses').click(); await wait(10);
-    check('the Bosses filter shows the six boss events', /6 of 30 events/.test(d.querySelector('.fg-count').textContent) && d.querySelectorAll('.ev-item').length === 6);
+    check('the Bosses filter shows the six boss events', /6 of 49 events/.test(d.querySelector('.fg-count').textContent) && d.querySelectorAll('.ev-item').length === 6);
     const first = d.querySelector('.ev-item[data-evt="' + mb.id + '"] .fg-head'); first.click(); await wait(20);
     const item = () => d.querySelector('.ev-item[data-evt="' + mb.id + '"]');
     check('an open event shows its trigger, page tabs, a condition editor, and every command as a block, nested lists included', /Stepping on/.test(item().textContent) && item().querySelectorAll('.ev-pages button').length === 3 &&
@@ -326,7 +326,7 @@ async function prepared(text) {
     const { Kit } = p1.win, b7 = Kit.bundle.current();
     const draft = Kit.buildExport('draft');
     const db = JSON.parse(draft.files[0].text);
-    check('the Draft carries the 30 events and the finale flag', Object.keys(db.story.records.evt_).length === 30 && !!db.story.records.flg_[p1.win.STORY.events.finaleFlag()]);
+    check('the Draft carries the 49 events and the finale flag', Object.keys(db.story.records.evt_).length === 49 && !!db.story.records.flg_[p1.win.STORY.events.finaleFlag()]);
     const probe = (how) => async (w, K) => { const cb = K.bundle.current(); let err = null; try { K.buildExport(how, { engines: false }); } catch (e4) { err = e4.message; } return { same: ['charter', 'codex', 'rules', 'art', 'world'].filter((k) => J(cb[k] || null) !== J(db[k] || null)), err }; };
     const r146 = await in146(draft.files[0].text, probe('draft'));
     const r147 = await in147(draft.files[0].text, probe('draft'));

@@ -9,10 +9,10 @@
     6692,
     16119,
     26094,
-    40726,
-    57070,
-    81666,
-    136603
+    42810,
+    59195,
+    83870,
+    145341
    ]
   },
   {
@@ -34,7 +34,7 @@
    "ok": true
   },
   {
-   "name": "the closed vocabularies: 8 condition ops, 21 commands, 6 triggers",
+   "name": "the closed vocabularies: 8 condition ops, 24 commands, 7 triggers",
    "ok": true,
    "detail": [
     [
@@ -68,11 +68,15 @@
      "takeItem",
      "text",
      "vehicle",
-     "wait"
+     "wait",
+     "card",
+     "flash",
+     "shake"
     ],
     [
      "autorun",
      "battleEnd",
+     "call",
      "chapterStart",
      "mapEnter",
      "step",
