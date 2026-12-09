@@ -20,6 +20,9 @@
 .vc-path ol, .vc-path ul { margin: 4px 0 0; padding-left: 1.4em; overflow-wrap: anywhere; }
 .vc-more { margin-top: 8px; min-height: 44px; }
 .vc-wait-line { display: flex; align-items: center; gap: 8px; color: var(--ink2); min-height: 44px; }
+.vc-bar { height: 12px; border-radius: 6px; background: var(--line); overflow: hidden; margin: 4px 0 8px; min-width: 0; }
+.vc-bar-fill { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 6px; transition: width 0.3s ease; }
+.vc-wait-sub { margin: 0; color: var(--ink2); overflow-wrap: anywhere; }
 .vc-gates { margin-top: 8px; }
 .vc-world { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
 .vc-world .btn { min-height: 44px; }

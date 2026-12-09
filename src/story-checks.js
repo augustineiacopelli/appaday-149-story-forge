@@ -80,16 +80,75 @@
   // ---------------------------------------------------------------- the walk
   function mainQuests(b) { return Q.list(b).filter(function (q) { return q.kind === 'main' && Array.isArray(q.stages) && q.stages.length; }); }
   var walkCache = { b: null, key: null, out: null };
+  // What a walk is asked to prove: every chapter entered, every quest completed, every ending reached.
+  function walkTargets(b) {
+    return { chapters: STORY.chapters(b).map(function (c) { return c.id; }), quests: Q.list(b).filter(function (q) { return Array.isArray(q.stages) && q.stages.length; }).map(function (q) { return q.id; }), endings: STORY.records.list('end_', b).map(function (e) { return e.id; }) };
+  }
+  function walkSetup(b) {
+    var W = C.walkWorld(b), idx = STORY.engineIndex(b), cap = Number(b.story.settings.walkCap) || ES.walk.CAP;
+    var opts = { cap: cap, goal: mainQuests(b).map(function (q) { return q.id; }), targets: walkTargets(b) };
+    return { world: W, idx: idx, opts: opts };
+  }
+  function walkOut(b, key, su, res, t0) {
+    var out = { world: su.world, result: res, ms: Date.now() - t0 };
+    if (key) walkCache = { b: b, key: key, out: out };
+    return out;
+  }
   // {world, result, ms}. Memoized per bundle on KIT:CORE's index identity, so any edit runs it again.
   C.walk = function (b) {
     b = b || cur();
     var key = b === cur() ? Kit.index(b) : null;
     if (key && walkCache.b === b && walkCache.key === key) return walkCache.out;
-    var W = C.walkWorld(b), idx = STORY.engineIndex(b), cap = Number(b.story.settings.walkCap) || ES.walk.CAP, t0 = Date.now();
-    var res = ES.walk.run(idx, { sites: W.sites, events: W.events, npcs: W.npcs }, { cap: cap, goal: mainQuests(b).map(function (q) { return q.id; }) });
-    var out = { world: W, result: res, ms: Date.now() - t0 };
-    if (key) walkCache = { b: b, key: key, out: out };
-    return out;
+    var su = walkSetup(b), t0 = Date.now();
+    return walkOut(b, key, su, ES.walk.run(su.idx, { sites: su.world.sites, events: su.world.events, npcs: su.world.npcs }, su.opts), t0);
+  };
+  // The same walk in small slices that give the page back to the browser between them, so it can draw a progress bar and
+  // never looks frozen. onProgress({fraction 0..1, states, cap, reached, total, proved, elapsed ms, left ms or null}).
+  // Returns a promise of the walk, and fills the same memo C.walk reads, so C.run right after it is quick. The result is
+  // the one the single pass gives: the slices never change where the search goes.
+  C.walkAsync = function (b, onProgress) {
+    b = b || cur();
+    var key = b === cur() ? Kit.index(b) : null;
+    if (key && walkCache.b === b && walkCache.key === key) { if (onProgress) onProgress({ fraction: 1, states: 0, cap: 0, reached: 0, total: 0, proved: true, elapsed: 0, left: 0 }); return Promise.resolve(walkCache.out); }
+    return new Promise(function (resolve, reject) {
+      var su, w, t0 = Date.now(), SLICE = 40;
+      try { su = walkSetup(b); w = ES.walk.start(su.idx, { sites: su.world.sites, events: su.world.events, npcs: su.world.npcs }, su.opts); } catch (e) { reject(e); return; }
+      function report() {
+        if (!onProgress) return;
+        var p = w.progress(), el = Date.now() - t0;
+        p.elapsed = el;
+        // Time left is only guessed once there is something to go on, and only as an upper bound: the search often stops sooner.
+        p.left = el > 2500 && p.fraction > 0.05 && p.fraction < 1 ? Math.round(el * (1 - p.fraction) / p.fraction) : null;
+        try { onProgress(p); } catch (e2) {}
+      }
+      function tick() {
+        try {
+          var until = Date.now() + SLICE, over = false;
+          while (!over && Date.now() < until) over = w.advance(5);
+          report();
+          if (!over) { setTimeout(tick, 0); return; }
+          resolve(walkOut(b, key, su, w.finish(), t0));
+        } catch (e3) { reject(e3); }
+      }
+      setTimeout(tick, 0);
+    });
+  };
+  function span(ms) {
+    var t = Math.max(0, Math.round(ms / 1000));
+    return t < 60 ? plural(t, 'second') : Math.floor(t / 60) + ' min ' + (t % 60) + ' s';
+  }
+  // Words for a progress report from walkAsync: {pct 0..100, line, sub}. The time left is only ever an upper bound.
+  C.progressText = function (p) {
+    var pct = Math.max(0, Math.min(100, Math.round((p.fraction || 0) * 100))), line = '';
+    if (p.total) line += 'Reached ' + p.reached + ' of ' + p.total + ' chapters, quests, and endings. ';
+    if (p.states) line += p.states + ' states explored.';
+    var sub = span(p.elapsed || 0) + ' so far' + (p.left != null ? '. At most about ' + span(p.left) + ' left, and often much less' : '');
+    return { pct: pct, line: line.trim(), sub: sub };
+  };
+  // Works the whole checks out in slices (the walk is the slow part), then resolves with C.run's result.
+  C.runAsync = function (b, onProgress) {
+    b = b || cur();
+    return C.walkAsync(b, onProgress).then(function () { return C.run(b); });
   };
 
   // ---------------------------------------------------------------- reading a path
@@ -237,17 +296,18 @@
 
   function walkCard(b, run, cd) {
     var R = run.result, S = R.stats;
-    if (S.capped) item(cd, 'warning', 'cap', 'The walk stopped at its cap of ' + S.cap + ' states (story.settings.walkCap). States past it were not explored, so the proofs below cover only what was reached.', {});
+    if (S.proved) item(cd, 'warning', 'cap', 'Every chapter, quest, and ending was reached, so the walk stopped after ' + S.extra + ' more states instead of exploring every order the side quests can be done in. States it did not explore count as able to finish.', {});
+    else if (S.capped) item(cd, 'warning', 'cap', 'The walk stopped at its cap of ' + S.cap + ' states (story.settings.walkCap). States past it were not explored, so the proofs below cover only what was reached.', {});
     R.errors.forEach(function (e) {
       var level = e.code === 'fork-cap' || e.code === 'chain' ? 'warning' : 'error';
       item(cd, level, 'run-' + e.code, (e.evt ? nameOf(e.evt, e.evt) + ': ' : e.npc ? nameOf(e.npc, e.npc) + ': ' : '') + e.message, { recordId: e.evt || e.dlg || null, npc: e.evt ? null : e.npc, path: C.pathText(e.path) });
     });
-    cd.facts.push(['States', String(S.states) + (S.capped ? ' (cap ' + S.cap + ')' : '')], ['Moves between them', String(S.edges)], ['Longest shortest path', plural(S.maxDepth, 'move')],
+    cd.facts.push(['States', String(S.states) + (S.proved ? ' (stopped early, everything reached)' : S.capped ? ' (cap ' + S.cap + ')' : '')], ['Moves between them', String(S.edges)], ['Deepest path', plural(S.maxDepth, 'move')],
       ['Runs played', String(S.runs)], ['Moves that change nothing', String(S.selfLoops)], ['Game overs (reloads)', String(S.gameovers)], ['Time', run.ms + ' ms']);
   }
 
   function proofs(b, run, cd) {
-    var R = run.result, W = run.world, capped = R.stats.capped, why = capped ? ' before the walk reached its cap' : '';
+    var R = run.result, W = run.world, capped = R.stats.capped && !R.stats.proved, why = capped ? ' before the walk reached its cap' : '';
     var chs = STORY.chapters(b), mains = mainQuests(b), mainOf = {};
     mains.forEach(function (q) { mainOf[q.chapter] = q; });
     chs.forEach(function (c, i) {
@@ -296,7 +356,7 @@
 
   function softlock(b, run, cd) {
     var R = run.result, L = R.softlock;
-    if (R.stats.capped) item(cd, 'warning', 'cap', 'States past the cap were not explored, so they count as able to finish. Raise the cap to prove them too.', {});
+    if (R.stats.capped && !R.stats.proved) item(cd, 'warning', 'cap', 'States past the cap were not explored, so they count as able to finish. Raise the cap to prove them too.', {});
     if (!Object.keys(R.endings).length && L.deepest) {
       item(cd, 'error', 'no-finish', 'No playthrough reaches any ending. Progress stops here.', { path: pathOf(L.deepest), quests: questsText(L.deepest) });
     } else L.reported.forEach(function (w) {

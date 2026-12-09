@@ -73,15 +73,31 @@
     var box = el('section', 'vc-card vc-wait');
     box.setAttribute('data-check', 'waiting');
     box.appendChild(el('h4', 'vc-title', '<span>' + esc('Checking the story') + '</span>'));
-    box.appendChild(el('p', 'vc-wait-line', esc('Walking every playthrough the story allows. This takes a moment on a large story.')));
+    box.appendChild(el('p', 'vc-wait-line', esc('Walking every playthrough the story allows. A large story can take a minute or two, and the page stays usable.')));
+    var bar = el('div', 'vc-bar', '<span class="vc-bar-fill"></span>');
+    bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-valuemin', '0'); bar.setAttribute('aria-valuemax', '100'); bar.setAttribute('aria-valuenow', '0');
+    box.appendChild(bar);
+    box.appendChild(el('p', 'vc-wait-sub', esc('Starting')));
     return box;
   }
-  // Works the checks out after this frame, then draws again. Once per bundle state.
+  // Draws a progress report from the walk into the waiting card, wherever it stands in the page right now.
+  function paintProgress(p) {
+    var box = document.querySelector('[data-check="waiting"]');
+    if (!box) return;
+    var t = C.progressText(p), bar = box.querySelector('.vc-bar'), fill = box.querySelector('.vc-bar-fill'), sub = box.querySelector('.vc-wait-sub');
+    if (fill) fill.style.width = t.pct + '%';
+    if (bar) bar.setAttribute('aria-valuenow', String(t.pct));
+    if (sub) sub.textContent = t.pct + ' percent. ' + t.line + ' ' + t.sub + '.';
+  }
+  // Works the checks out after this frame, in slices with a progress bar, then draws again. Once per bundle state.
   function schedule() {
     var b = cur(), key = b ? Kit.index(b) : null;
     if (!key || st.scheduled === key) return;
     st.scheduled = key;
-    setTimeout(function () { if (cur() !== b || Kit.index(b) !== key) return; C.run(b); Kit.rerender(); }, 30);
+    setTimeout(function () {
+      if (cur() !== b || Kit.index(b) !== key) return;
+      C.runAsync(b, paintProgress).then(function () { if (cur() === b && Kit.index(b) === key) Kit.rerender(); }, function (e) { st.scheduled = null; Kit.ui.toast('The story checks failed: ' + (e && e.message ? e.message : e), 'error', 7000); });
+    }, 30);
   }
   // The checks part of the Validation panel: a status line and the six cards. Returns the element.
   st.cards = function () {
