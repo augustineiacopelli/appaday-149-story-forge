@@ -48,6 +48,10 @@ The host follows the walk's own rules (chapter openers on a chapter change, batt
 
 One thing stays with Day 150: building a battle party with gear and materia. Day 146 does that in its page (`WSX.buildParty`), outside its engine. The Phase 8 tests run every golden path battle through the real `ENGINE_BATTLE` with a gearless party at the chapter's expected level; the engine runs real fights, but several bosses are not winnable that way, so Day 150 should port the party builder.
 
+## Cutscenes
+
+Events can run scenes. The command vocabulary gained card (a full screen text card), flash and shake, and a call trigger so a scene event runs only when another event calls it. The Scenes tab lists every scene, shows its screenplay as plain lines you can edit, and imports and exports them. Update events builds default scenes for the premise and for each ending, edited scenes are kept on rebuild, and the story checks treat the new commands as inert for the reachability walk. The battle engine here is Day 146's copy with items, revives and flee chance; run `node build.js --revendor` after Day 146 changes.
+
 ## Status
 
 | Phase | What | State |
