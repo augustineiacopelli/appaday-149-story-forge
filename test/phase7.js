@@ -103,7 +103,7 @@ const status = (res, key) => (res.cards.find((c) => c.key === key) || {}).status
     check(fx + ': every event and person the story uses has a site the walk can place', !W.unknown.length, W.unknown);
     check(fx + ': the results are memoized until the bundle changes', C.run(b) === res && C.ready(b) && (() => { Kit.bundle.touch('test'); return !C.ready(b); })());
     // The walk again in bare vm contexts, from the Draft export and the page's world picture.
-    const draft = Kit.buildExport('draft', { engines: true }), db = JSON.parse(draft.files[0].text), engFile = draft.files[2].text;
+    C.run(Kit.bundle.current()); const draft = Kit.buildExport('draft', { engines: true }), db = JSON.parse(draft.files[0].text), engFile = draft.files[2].text;
     const world = JSON.parse(J({ sites: W.sites, events: W.events, npcs: W.npcs }));
     const bare = (text) => { const box = vm.createContext({}); vm.runInContext(text, box); const E2 = box.ENGINE_STORY; const ext2 = JSON.parse(J(STORY.engineExt(Kit.bundle.current()))); const I = E2.index.build({ records: db.story.records, bindings: db.story.bindings, npcDialogue: db.story.npcDialogue }, ext2); return J(E2.walk.run(I, world, { cap: 50000, goal: mains.map((q) => q.id) })); };
     const a1 = bare(engFile), a2 = bare(engFile);
@@ -230,10 +230,10 @@ const status = (res, key) => (res.cards.find((c) => c.key === key) || {}).status
     const { win } = built.demo, { Kit, STORY } = win;
     const b0 = JSON.parse(J(Kit.bundle.current()));
     b0.story.settings.walkCap = 4; Kit.bundle.load(JSON.parse(J(b0))); await wait(10);
-    let err = null; try { Kit.buildExport('final'); } catch (e) { err = e.message; }
+    STORY.checks.run(Kit.bundle.current()); let err = null; try { Kit.buildExport('final'); } catch (e) { err = e.message; }
     check('Final is refused while a story check fails, naming the card and the first reason', /story checks? fails?/.test(err || '') && /The proofs/.test(err || '') && Kit.bundle.current().kit.opened.indexOf('story') < 0, err);
     b0.story.settings.walkCap = 50000; Kit.bundle.load(JSON.parse(J(b0))); await wait(10);
-    const fin = Kit.buildExport('final');
+    STORY.checks.run(Kit.bundle.current()); const fin = Kit.buildExport('final');
     const fb = JSON.parse(fin.files[0].text), fman = JSON.parse(fin.files[1].text);
     check('a proven story exports Final: story opened, forge 149 final, the manifest proven with its walk', fb.kit.opened.indexOf('story') >= 0 && fb.kit.forges['149'].status === 'final' && fman.checks.proven === true && fman.checks.cards.length === 6 && fman.walk.states === 13 && fman.walk.softlocks === 0 && !fman.unresolved.length, { opened: fb.kit.opened, checks: fman.checks && fman.checks.errors });
     check('the Final carries the world stamp, equal to the hash of its world', fb.story.settings.worldHash === fman.checks.worldHash && fman.checks.worldHash === fman.checks.worldStamp);
