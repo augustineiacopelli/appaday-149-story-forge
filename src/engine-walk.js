@@ -21,7 +21,7 @@
   // States are keyed by a 64 bit hash of their canonical JSON (FNV-1a and xmur3 side by side), because a 32 bit hash
   // would likely collide somewhere in 50000 states. The search is best first (see advance), so the path found to anything is not always
   // a shortest one, but the golden path is the shallowest found. Reaching the cap stops the search and is reported; it is never a silent pass.
-  var WALK_CAP = 50000, WALK_EXTRA = 2000, WALK_FORKS = 4096, WALK_CHAIN = 64, WALK_STEPS = 20000, WALK_REPORT = 5;
+  var WALK_CAP = 50000, WALK_EXTRA = 2000, WALK_STALL = 6000, WALK_FORKS = 4096, WALK_CHAIN = 64, WALK_STEPS = 20000, WALK_REPORT = 5;
   var VOLUNTARY = { autorun: 1, mapEnter: 1, step: 1 };
   // Commands that cannot change an abstract state (gil and party are not part of it). A list made only of these, nested
   // through if and choice, is inert: running it ends exactly where it began, so the walk counts it without playing it.
@@ -63,7 +63,7 @@
     var goal = Array.isArray(opts.goal) ? opts.goal.filter(function (q) { return !!idx.quests[q]; }) : [];
     // opts.targets {chapters [], quests [], endings []}: once every one has been reached, and a playthrough has finished
     // every goal quest and reached an ending, the search goes on for opts.extra more states (default 2000) and stops.
-    var targets = isObj(opts.targets) ? opts.targets : null, extra = Math.max(0, intOr(opts.extra, WALK_EXTRA));
+    var targets = isObj(opts.targets) ? opts.targets : null, extra = Math.max(0, intOr(opts.extra, WALK_EXTRA)), stall = Math.max(1, intOr(opts.stall, WALK_STALL));
     var pidx = dlPlayIndex(idx);
     // The events by role, each list in the order the host checks them.
     var voluntary = [], chapterStart = [], battleEnd = [], autoruns = [], talkBy = {}, npcSet = {};
@@ -356,7 +356,14 @@
     }
     // The search, best first, in slices: advance(n) expands up to n states and says whether the search is over, so a page
     // can draw between slices. Nothing here reads a clock, so a result never depends on how the slices fell.
-    var satisfiedAt = -1, stoppedEarly = false, expandedCount = 0, over = false;
+    var satisfiedAt = -1, stoppedEarly = false, stalled = false, lastReached = -1, lastGain = 0, expandedCount = 0, over = false;
+    function reachedNow() {
+      var n = 0, i, l;
+      l = Array.isArray(targets.chapters) ? targets.chapters : []; for (i = 0; i < l.length; i++) if (facts.chapters[l[i]] !== undefined) n++;
+      l = Array.isArray(targets.quests) ? targets.quests : []; for (i = 0; i < l.length; i++) if (facts.questsDone[l[i]] !== undefined) n++;
+      l = Array.isArray(targets.endings) ? targets.endings : []; for (i = 0; i < l.length; i++) if (facts.endings[l[i]] !== undefined) n++;
+      return n;
+    }
     function targetsMet() {
       if (!targets) return false;
       var i, l;
@@ -390,6 +397,14 @@
         if (targets) {
           if (satisfiedAt < 0 && targetsMet()) satisfiedAt = nodes.length;
           if (satisfiedAt >= 0 && nodes.length >= satisfiedAt + extra) { stoppedEarly = true; capped = true; over = true; }
+          // A playthrough has finished every goal quest and reached an ending, but some targets stay out of reach: once the search has
+          // gone opts.stall states (default 6000) without reaching anything new, it stops instead of spending the whole cap on
+          // them. What it did not reach is reported as not reached, and unexplored states still count as able to finish.
+          if (!over && satisfiedAt < 0 && goldenHit) {
+            var rc = reachedNow();
+            if (rc > lastReached) { lastReached = rc; lastGain = nodes.length; }
+            else if (nodes.length - lastGain >= stall) { stalled = true; capped = true; over = true; }
+          }
         }
       }
       if (!heap.length) over = true;
@@ -474,7 +489,7 @@
     return {
       version: S.version, digest: idx.digest,
       stats: { states: nodes.length, edges: edges.length, expanded: nodes.length - frontier, frontier: frontier, capped: capped, cap: cap, maxDepth: stats.maxDepth, runs: stats.runs,
-        selfLoops: stats.selfLoops, gameovers: stats.gameovers, forkCaps: stats.forkCaps, chainCaps: stats.chainCaps, autorunLoops: stats.autorunLoops, boot: booted, proved: stoppedEarly, extra: extra },
+        selfLoops: stats.selfLoops, gameovers: stats.gameovers, forkCaps: stats.forkCaps, chainCaps: stats.chainCaps, autorunLoops: stats.autorunLoops, boot: booted, proved: stoppedEarly, extra: extra, stalled: stalled, stall: stall },
       endings: firstMap(facts.endings, true), chapters: firstMap(facts.chapters, true), questsDone: firstMap(facts.questsDone, true),
       questsStarted: firstMap(facts.questsStarted, false), questsFailed: firstMap(facts.questsFailed, false), flags: firstMap(facts.flags, false),
       pages: firstMap(facts.pages, false), dialogueNodes: firstMap(facts.nodesSeen, false), npcPages: firstMap(facts.npcPages, false), setters: setters,
