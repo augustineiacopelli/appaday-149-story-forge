@@ -5115,7 +5115,7 @@ var ENGINE_STORY = (function () {
   // States are keyed by a 64 bit hash of their canonical JSON (FNV-1a and xmur3 side by side), because a 32 bit hash
   // would likely collide somewhere in 50000 states. The search is best first (see advance), so the path found to anything is not always
   // a shortest one, but the golden path is the shallowest found. Reaching the cap stops the search and is reported; it is never a silent pass.
-  var WALK_CAP = 50000, WALK_EXTRA = 2000, WALK_FORKS = 4096, WALK_CHAIN = 64, WALK_STEPS = 20000, WALK_REPORT = 5;
+  var WALK_CAP = 50000, WALK_EXTRA = 2000, WALK_STALL = 6000, WALK_FORKS = 4096, WALK_CHAIN = 64, WALK_STEPS = 20000, WALK_REPORT = 5;
   var VOLUNTARY = { autorun: 1, mapEnter: 1, step: 1 };
   // Commands that cannot change an abstract state (gil and party are not part of it). A list made only of these, nested
   // through if and choice, is inert: running it ends exactly where it began, so the walk counts it without playing it.
@@ -5157,7 +5157,7 @@ var ENGINE_STORY = (function () {
     var goal = Array.isArray(opts.goal) ? opts.goal.filter(function (q) { return !!idx.quests[q]; }) : [];
     // opts.targets {chapters [], quests [], endings []}: once every one has been reached, and a playthrough has finished
     // every goal quest and reached an ending, the search goes on for opts.extra more states (default 2000) and stops.
-    var targets = isObj(opts.targets) ? opts.targets : null, extra = Math.max(0, intOr(opts.extra, WALK_EXTRA));
+    var targets = isObj(opts.targets) ? opts.targets : null, extra = Math.max(0, intOr(opts.extra, WALK_EXTRA)), stall = Math.max(1, intOr(opts.stall, WALK_STALL));
     var pidx = dlPlayIndex(idx);
     // The events by role, each list in the order the host checks them.
     var voluntary = [], chapterStart = [], battleEnd = [], autoruns = [], talkBy = {}, npcSet = {};
@@ -5450,7 +5450,14 @@ var ENGINE_STORY = (function () {
     }
     // The search, best first, in slices: advance(n) expands up to n states and says whether the search is over, so a page
     // can draw between slices. Nothing here reads a clock, so a result never depends on how the slices fell.
-    var satisfiedAt = -1, stoppedEarly = false, expandedCount = 0, over = false;
+    var satisfiedAt = -1, stoppedEarly = false, stalled = false, lastReached = -1, lastGain = 0, expandedCount = 0, over = false;
+    function reachedNow() {
+      var n = 0, i, l;
+      l = Array.isArray(targets.chapters) ? targets.chapters : []; for (i = 0; i < l.length; i++) if (facts.chapters[l[i]] !== undefined) n++;
+      l = Array.isArray(targets.quests) ? targets.quests : []; for (i = 0; i < l.length; i++) if (facts.questsDone[l[i]] !== undefined) n++;
+      l = Array.isArray(targets.endings) ? targets.endings : []; for (i = 0; i < l.length; i++) if (facts.endings[l[i]] !== undefined) n++;
+      return n;
+    }
     function targetsMet() {
       if (!targets) return false;
       var i, l;
@@ -5484,6 +5491,14 @@ var ENGINE_STORY = (function () {
         if (targets) {
           if (satisfiedAt < 0 && targetsMet()) satisfiedAt = nodes.length;
           if (satisfiedAt >= 0 && nodes.length >= satisfiedAt + extra) { stoppedEarly = true; capped = true; over = true; }
+          // A playthrough has finished every goal quest and reached an ending, but some targets stay out of reach: once the search has
+          // gone opts.stall states (default 6000) without reaching anything new, it stops instead of spending the whole cap on
+          // them. What it did not reach is reported as not reached, and unexplored states still count as able to finish.
+          if (!over && satisfiedAt < 0 && goldenHit) {
+            var rc = reachedNow();
+            if (rc > lastReached) { lastReached = rc; lastGain = nodes.length; }
+            else if (nodes.length - lastGain >= stall) { stalled = true; capped = true; over = true; }
+          }
         }
       }
       if (!heap.length) over = true;
@@ -5568,7 +5583,7 @@ var ENGINE_STORY = (function () {
     return {
       version: S.version, digest: idx.digest,
       stats: { states: nodes.length, edges: edges.length, expanded: nodes.length - frontier, frontier: frontier, capped: capped, cap: cap, maxDepth: stats.maxDepth, runs: stats.runs,
-        selfLoops: stats.selfLoops, gameovers: stats.gameovers, forkCaps: stats.forkCaps, chainCaps: stats.chainCaps, autorunLoops: stats.autorunLoops, boot: booted, proved: stoppedEarly, extra: extra },
+        selfLoops: stats.selfLoops, gameovers: stats.gameovers, forkCaps: stats.forkCaps, chainCaps: stats.chainCaps, autorunLoops: stats.autorunLoops, boot: booted, proved: stoppedEarly, extra: extra, stalled: stalled, stall: stall },
       endings: firstMap(facts.endings, true), chapters: firstMap(facts.chapters, true), questsDone: firstMap(facts.questsDone, true),
       questsStarted: firstMap(facts.questsStarted, false), questsFailed: firstMap(facts.questsFailed, false), flags: firstMap(facts.flags, false),
       pages: firstMap(facts.pages, false), dialogueNodes: firstMap(facts.nodesSeen, false), npcPages: firstMap(facts.npcPages, false), setters: setters,
@@ -9887,17 +9902,18 @@ var ENGINE_STORY = (function () {
   function walkCard(b, run, cd) {
     var R = run.result, S = R.stats;
     if (S.proved) item(cd, 'warning', 'cap', 'Every chapter, quest, and ending was reached, so the walk stopped after ' + S.extra + ' more states instead of exploring every order the side quests can be done in. States it did not explore count as able to finish.', {});
+    else if (S.stalled) item(cd, 'warning', 'cap', 'The walk finished a full playthrough, then stopped after ' + S.stall + ' states with nothing new reached. What it did not reach is listed below as not reached. States it did not explore count as able to finish.', {});
     else if (S.capped) item(cd, 'warning', 'cap', 'The walk stopped at its cap of ' + S.cap + ' states (story.settings.walkCap). States past it were not explored, so the proofs below cover only what was reached.', {});
     R.errors.forEach(function (e) {
       var level = e.code === 'fork-cap' || e.code === 'chain' ? 'warning' : 'error';
       item(cd, level, 'run-' + e.code, (e.evt ? nameOf(e.evt, e.evt) + ': ' : e.npc ? nameOf(e.npc, e.npc) + ': ' : '') + e.message, { recordId: e.evt || e.dlg || null, npc: e.evt ? null : e.npc, path: C.pathText(e.path) });
     });
-    cd.facts.push(['States', String(S.states) + (S.proved ? ' (stopped early, everything reached)' : S.capped ? ' (cap ' + S.cap + ')' : '')], ['Moves between them', String(S.edges)], ['Deepest path', plural(S.maxDepth, 'move')],
+    cd.facts.push(['States', String(S.states) + (S.proved ? ' (stopped early, everything reached)' : S.stalled ? ' (stopped, nothing new reached)' : S.capped ? ' (cap ' + S.cap + ')' : '')], ['Moves between them', String(S.edges)], ['Deepest path', plural(S.maxDepth, 'move')],
       ['Runs played', String(S.runs)], ['Moves that change nothing', String(S.selfLoops)], ['Game overs (reloads)', String(S.gameovers)], ['Time', run.ms + ' ms']);
   }
 
   function proofs(b, run, cd) {
-    var R = run.result, W = run.world, capped = R.stats.capped && !R.stats.proved, why = capped ? ' before the walk reached its cap' : '';
+    var R = run.result, W = run.world, capped = R.stats.capped && !R.stats.proved, why = capped ? (R.stats.stalled ? ' in the states the walk explored' : ' before the walk reached its cap') : '';
     var chs = STORY.chapters(b), mains = mainQuests(b), mainOf = {};
     mains.forEach(function (q) { mainOf[q.chapter] = q; });
     chs.forEach(function (c, i) {
@@ -9946,7 +9962,7 @@ var ENGINE_STORY = (function () {
 
   function softlock(b, run, cd) {
     var R = run.result, L = R.softlock;
-    if (R.stats.capped && !R.stats.proved) item(cd, 'warning', 'cap', 'States past the cap were not explored, so they count as able to finish. Raise the cap to prove them too.', {});
+    if (R.stats.capped && !R.stats.proved) item(cd, 'warning', 'cap', '' + (R.stats.stalled ? 'States the walk stopped before exploring' : 'States past the cap') + ' were not explored, so they count as able to finish.' + (R.stats.stalled ? '' : ' Raise the cap to prove them too.') + '', {});
     if (!Object.keys(R.endings).length && L.deepest) {
       item(cd, 'error', 'no-finish', 'No playthrough reaches any ending. Progress stops here.', { path: pathOf(L.deepest), quests: questsText(L.deepest) });
     } else L.reported.forEach(function (w) {
@@ -12583,7 +12599,7 @@ var ENGINE_STORY = (function () {
   // are built from parts so this fence never finds itself.
   // FILES is the game kit, written in by build.js: every engine a game loads, in load order, with its owner, version,
   // size, and sha256 (over the file with any bundle hash line removed).
-  var ENG = STORY.engines = { FILE: 'engine-story.js', GLOBAL: 'ENGINE_STORY', FILES: [{"key":"render","file":"engine-render.js","global":"ENGINE_RENDER","owner":147,"version":"1.0.0","bytes":222033,"sha256":"1ad0fc0d07fcb10a4917cc5550822860c6e3aac4a0414d050625ba906fad3281"},{"key":"audio","file":"engine-audio.js","global":"ENGINE_AUDIO","owner":147,"version":"1.0.0","bytes":52509,"sha256":"4b77f7e557628e21330c7ca742cfb6664f0fd615f33bb40a9e5b16fb6751207a"},{"key":"world","file":"engine-world.js","global":"ENGINE_WORLD","owner":148,"version":"1.0.0","bytes":171086,"sha256":"31e79fc9424c2c6aab2bc4a5a3e5db6aec38e69aa6aada73eaaabed686ccebaa"},{"key":"battle","file":"engine-battle.js","global":"ENGINE_BATTLE","owner":146,"version":"1.0.0","bytes":64358,"sha256":"2f522032c65afb8b9497a4d79b388766a42e0691fd612a2e3ce835caf46b67fa"},{"key":"story","file":"engine-story.js","global":"ENGINE_STORY","owner":149,"version":"1.0.0","bytes":142151,"sha256":"43eea7407f95e901990c99f8de2511b7d6f79ab70c56564f7599d3036e15fb5a"}] };
+  var ENG = STORY.engines = { FILE: 'engine-story.js', GLOBAL: 'ENGINE_STORY', FILES: [{"key":"render","file":"engine-render.js","global":"ENGINE_RENDER","owner":147,"version":"1.0.0","bytes":222033,"sha256":"1ad0fc0d07fcb10a4917cc5550822860c6e3aac4a0414d050625ba906fad3281"},{"key":"audio","file":"engine-audio.js","global":"ENGINE_AUDIO","owner":147,"version":"1.0.0","bytes":52509,"sha256":"4b77f7e557628e21330c7ca742cfb6664f0fd615f33bb40a9e5b16fb6751207a"},{"key":"world","file":"engine-world.js","global":"ENGINE_WORLD","owner":148,"version":"1.0.0","bytes":171086,"sha256":"31e79fc9424c2c6aab2bc4a5a3e5db6aec38e69aa6aada73eaaabed686ccebaa"},{"key":"battle","file":"engine-battle.js","global":"ENGINE_BATTLE","owner":146,"version":"1.0.0","bytes":64358,"sha256":"2f522032c65afb8b9497a4d79b388766a42e0691fd612a2e3ce835caf46b67fa"},{"key":"story","file":"engine-story.js","global":"ENGINE_STORY","owner":149,"version":"1.0.0","bytes":143472,"sha256":"752780347ba7abdd9aedfaa5b13e7df2877cb0c304aac6ae98da5af299f482f9"}] };
   ENG.LOAD_ORDER = (ENG.FILES || []).map(function (f) { return f.file; });
   ENG.markers = function () { var f = '// === ENGINE:' + 'STORY '; return [f + 'BEGIN ===', f + 'END ===']; };
   ENG.cut = function (text) {

@@ -297,17 +297,18 @@
   function walkCard(b, run, cd) {
     var R = run.result, S = R.stats;
     if (S.proved) item(cd, 'warning', 'cap', 'Every chapter, quest, and ending was reached, so the walk stopped after ' + S.extra + ' more states instead of exploring every order the side quests can be done in. States it did not explore count as able to finish.', {});
+    else if (S.stalled) item(cd, 'warning', 'cap', 'The walk finished a full playthrough, then stopped after ' + S.stall + ' states with nothing new reached. What it did not reach is listed below as not reached. States it did not explore count as able to finish.', {});
     else if (S.capped) item(cd, 'warning', 'cap', 'The walk stopped at its cap of ' + S.cap + ' states (story.settings.walkCap). States past it were not explored, so the proofs below cover only what was reached.', {});
     R.errors.forEach(function (e) {
       var level = e.code === 'fork-cap' || e.code === 'chain' ? 'warning' : 'error';
       item(cd, level, 'run-' + e.code, (e.evt ? nameOf(e.evt, e.evt) + ': ' : e.npc ? nameOf(e.npc, e.npc) + ': ' : '') + e.message, { recordId: e.evt || e.dlg || null, npc: e.evt ? null : e.npc, path: C.pathText(e.path) });
     });
-    cd.facts.push(['States', String(S.states) + (S.proved ? ' (stopped early, everything reached)' : S.capped ? ' (cap ' + S.cap + ')' : '')], ['Moves between them', String(S.edges)], ['Deepest path', plural(S.maxDepth, 'move')],
+    cd.facts.push(['States', String(S.states) + (S.proved ? ' (stopped early, everything reached)' : S.stalled ? ' (stopped, nothing new reached)' : S.capped ? ' (cap ' + S.cap + ')' : '')], ['Moves between them', String(S.edges)], ['Deepest path', plural(S.maxDepth, 'move')],
       ['Runs played', String(S.runs)], ['Moves that change nothing', String(S.selfLoops)], ['Game overs (reloads)', String(S.gameovers)], ['Time', run.ms + ' ms']);
   }
 
   function proofs(b, run, cd) {
-    var R = run.result, W = run.world, capped = R.stats.capped && !R.stats.proved, why = capped ? ' before the walk reached its cap' : '';
+    var R = run.result, W = run.world, capped = R.stats.capped && !R.stats.proved, why = capped ? (R.stats.stalled ? ' in the states the walk explored' : ' before the walk reached its cap') : '';
     var chs = STORY.chapters(b), mains = mainQuests(b), mainOf = {};
     mains.forEach(function (q) { mainOf[q.chapter] = q; });
     chs.forEach(function (c, i) {
@@ -356,7 +357,7 @@
 
   function softlock(b, run, cd) {
     var R = run.result, L = R.softlock;
-    if (R.stats.capped && !R.stats.proved) item(cd, 'warning', 'cap', 'States past the cap were not explored, so they count as able to finish. Raise the cap to prove them too.', {});
+    if (R.stats.capped && !R.stats.proved) item(cd, 'warning', 'cap', '' + (R.stats.stalled ? 'States the walk stopped before exploring' : 'States past the cap') + ' were not explored, so they count as able to finish.' + (R.stats.stalled ? '' : ' Raise the cap to prove them too.') + '', {});
     if (!Object.keys(R.endings).length && L.deepest) {
       item(cd, 'error', 'no-finish', 'No playthrough reaches any ending. Progress stops here.', { path: pathOf(L.deepest), quests: questsText(L.deepest) });
     } else L.reported.forEach(function (w) {
