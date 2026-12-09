@@ -536,7 +536,7 @@ var ENGINE_BATTLE = (function () {
   function foeUnits(db, R, troopId) {
     var t = rec(R, troopId), out = [], names = {};
     if (!t) { db.warnings.push('Troop ' + troopId + ' was not found.'); return out; }
-    db.troop = { id: troopId, name: String(t.name || troopId), noEscape: !!(t.flags && t.flags.noEscape), preemptive: num(t.flags && t.flags.preemptiveChance) };
+    db.troop = { id: troopId, name: String(t.name || troopId), noEscape: !!(t.flags && t.flags.noEscape), preemptive: num(t.flags && t.flags.preemptiveChance), fleeChance: (t.flags && typeof t.flags.fleeChance === 'number') ? clampN(t.flags.fleeChance, 0, 1) : null };
     var bst = {};
     Object.keys(isObj(R.bst_) ? R.bst_ : {}).forEach(function (id) { var b = R.bst_[id]; if (isObj(b) && b.boss && !bst[b.boss]) bst[b.boss] = id; });
     arr(t.members).forEach(function (mb, i) {
@@ -587,6 +587,14 @@ var ENGINE_BATTLE = (function () {
       db: db, units: [], readyQueue: [], awaiting: null, round: null, preemptive: false, result: null,
       res: { mpSpent: 0, hpStart: 0, hpMax: 0, mpMax: 0, itemsUsed: 0 }, damageLog: [], lastAttacker: {}, noLog: !!opts.noDamageLog
     };
+    S.inv = {}; S.itemFx = {};
+    if (isObj(data.inventory)) Object.keys(data.inventory).forEach(function (id) {
+      var q = Math.floor(num(data.inventory[id])), r = rec(R, id), fx = r && r.kind === 'consumable' ? addAbl(db, R, r.effect) : null;
+      if (q > 0 && fx) {
+        var cp = JSON.parse(JSON.stringify(fx)); cp.id = 'item:' + id; cp.name = String(r.name || id); cp.cost = {}; cp.chargeTicks = 0; cp.baseId = fx.id;
+        db.abl[cp.id] = cp; S.inv[id] = q; S.itemFx[id] = { abl: cp.id, name: cp.name };
+      }
+    });
     arr(data.party).forEach(function (m, i) { if (isObj(m)) { var u = partyUnit(db, R, m, i, prog); if (u) S.units.push(u); } });
     foeUnits(db, R, data.troopId).forEach(function (u) { S.units.push(u); });
     S.units.forEach(function (u) {
@@ -876,7 +884,7 @@ var ENGINE_BATTLE = (function () {
   function defaultPolicy(S, u) {
     var aw = S.awaiting, allies = sideOf(S, 'party', true), foes = sideOf(S, 'foe', true), heals = [], hurt, best = null, bestV = -1, target;
     if (!foes.length) return null;
-    aw.commands.forEach(function (c) { c.abls.forEach(function (x) { var a = ablOf(S, x.id); if (x.ok && a && a.kind === 'heal' && a.targeting.side !== 'foe') heals.push(a); }); });
+    aw.commands.forEach(function (c) { if (c.key === 'item') return; c.abls.forEach(function (x) { var a = ablOf(S, x.id); if (x.ok && a && a.kind === 'heal' && a.targeting.side !== 'foe') heals.push(a); }); });
     hurt = allies.filter(function (y) { return frac(y) < 0.35; }).sort(function (a, b) { return frac(a) - frac(b); });
     if (hurt.length && heals.length) {
       heals.sort(function (a, b) { return b.power - a.power; });
@@ -884,7 +892,7 @@ var ENGINE_BATTLE = (function () {
     }
     target = foes.slice().sort(function (a, b) { return a.hp - b.hp || (a.uid < b.uid ? -1 : 1); })[0];
     aw.commands.forEach(function (c) {
-      if (c.key === 'flee') return;
+      if (c.key === 'flee' || c.key === 'item') return;
       c.abls.forEach(function (x) {
         var a = ablOf(S, x.id), v;
         if (!x.ok || !a || a.kind === 'heal' || a.kind === 'status' || a.targeting.side === 'ally' || a.targeting.side === 'self') return;
@@ -915,6 +923,13 @@ var ENGINE_BATTLE = (function () {
     if (lim) out.push({ key: 'limit', label: 'Limit', abls: [row(lim.abl)] });
     else out.push({ key: 'attack', label: 'Attack', abls: [row('_attack')] });
     u.commands.forEach(function (c) { out.push({ key: c.key, label: c.label, abls: c.abls.filter(function (id) { return ablOf(S, id); }).map(row) }); });
+    if (u.side === 'party') {
+      var itemRows = Object.keys(S.inv || {}).filter(function (id) { return S.inv[id] > 0 && ablOf(S, S.itemFx[id].abl); }).sort().map(function (id) {
+        var a = ablOf(S, S.itemFx[id].abl);
+        return { id: a.id, item: id, name: S.itemFx[id].name, qty: S.inv[id], mp: 0, ok: true, side: a.targeting.side, scope: a.targeting.scope, element: a.element, kind: a.kind };
+      });
+      if (itemRows.length) out.push({ key: 'item', label: 'Item', abls: itemRows });
+    }
     if (!(S.db.troop && S.db.troop.noEscape)) out.push({ key: 'flee', label: 'Flee', abls: [] });
     return out;
   }
@@ -968,7 +983,7 @@ var ENGINE_BATTLE = (function () {
     if (outcome === 'win') foesOf(S).forEach(function (u) { rewards.gil += u.gil; rewards.exp += u.exp; rewards.ap += u.ap; });
     S.awaiting = null; S.readyQueue = [];
     var r = {
-      outcome: outcome, ticks: S.t, turns: S.turns, preemptive: S.preemptive, rngCalls: S.rng.calls, rewards: rewards,
+      outcome: outcome, ticks: S.t, turns: S.turns, preemptive: S.preemptive, rngCalls: S.rng.calls, rewards: rewards, inventory: clone(S.inv || {}),
       partyEnd: party.map(function (u) { return { uid: u.uid, chr: u.ref, name: u.name, hp: u.hp, maxHp: u.maxHp, mp: u.mp, maxMp: u.maxMp, ko: u.ko, limitLevel: u.limit ? u.limit.level : 1, limitUses: u.limit ? u.limit.uses : 0, kills: u.kills }; }),
       resourcesUsed: {
         hpLost: Math.max(0, S.res.hpStart - hpEnd), mpSpent: S.res.mpSpent, items: S.res.itemsUsed,
@@ -1044,7 +1059,7 @@ var ENGINE_BATTLE = (function () {
       if (S.db.troop && S.db.troop.noEscape) { emit(S, 'miss', { actor: u.uid, value: 'flee', name: 'Cannot escape' }); return false; }
       var ps = sideOf(S, 'party', true), fs = sideOf(S, 'foe', true);
       var avg = function (l) { return l.reduce(function (s, x) { return s + num(x.stats.spd); }, 0) / Math.max(1, l.length); };
-      var chance = clampN(0.5 + (avg(ps) - avg(fs)) / 100, 0.1, 0.9);
+      var chance = S.db.troop && S.db.troop.fleeChance != null ? S.db.troop.fleeChance : clampN(0.5 + (avg(ps) - avg(fs)) / 100, 0.1, 0.9);
       u.ready = false; u.gauge = 0; S.readyQueue.shift(); S.awaiting = null; u.turns++; S.turns++;
       emit(S, 'command', { actor: u.uid, value: 'flee', name: 'Flee' });
       if (rnd(S) < chance) { S.result = finish(S, 'flee'); return true; }
@@ -1054,7 +1069,7 @@ var ENGINE_BATTLE = (function () {
     }
     a = ablOf(S, input.abl);
     var allowed = false;
-    aw.commands.forEach(function (c) { c.abls.forEach(function (x) { if (x.id === input.abl && x.ok) allowed = true; }); });
+    aw.commands.forEach(function (c) { c.abls.forEach(function (x) { if (x.id === input.abl && x.ok && (!x.item || x.item === input.item)) allowed = true; }); });
     if (!a || !allowed) { emit(S, 'miss', { actor: u.uid, value: 'rejected', name: 'That ability is not available.' }); return false; }
     if (Array.isArray(input.targets) && input.targets.length) list = input.targets.map(function (id) { return unit(S, id); }).filter(function (x) { return x && !x.ko; });
     else {
@@ -1069,11 +1084,46 @@ var ENGINE_BATTLE = (function () {
     if (a.targeting.side === 'self') list = [u];
     if (!list.length) { emit(S, 'miss', { actor: u.uid, value: 'rejected', name: 'No target.' }); return false; }
     u.ready = false; S.readyQueue.shift(); S.awaiting = null;
+    if (input.item && S.inv[input.item] > 0) { S.inv[input.item]--; S.res.itemsUsed++; }
     commit(S, u, a.id, list.map(function (x) { return x.uid; }));
     nextAwaiting(S);
     refreshAwaiting(S);
     r = true;
     return r;
+  }
+
+  // Outside a battle: the party's own abilities and items that help allies (heals, revives). data is the same object init
+  // takes, without a troop. Returns [{ actor, abls: [{ id, name, mp, kind, item?, qty? }] }] by party index.
+  function outsideAbilities(data) {
+    var S = init(data, 1, { waitMode: true }), out = [];
+    S.units.forEach(function (u) {
+      if (u.side !== 'party') return;
+      var rows = [];
+      u.commands.forEach(function (c) { c.abls.forEach(function (id) { var a = ablOf(S, id); if (a && a.kind === 'heal' && a.targeting.side !== 'foe') rows.push({ id: id, name: a.name, mp: num(a.cost && a.cost.mp), kind: a.kind, revive: !!a.revive }); }); });
+      out.push({ actor: u.uid, name: u.name, abls: rows });
+    });
+    Object.keys(S.inv).sort().forEach(function (id) { var a = ablOf(S, S.itemFx[id].abl); if (a && a.kind === 'heal' && a.targeting.side !== 'foe') out.push({ item: id, name: S.itemFx[id].name, qty: S.inv[id], abl: a.id, revive: !!a.revive }); });
+    return out;
+  }
+  // Fires one ability from the menu. req: { actor: party index, abl, target: party index, item?: id }. Returns the party as
+  // it stands afterwards plus the changed inventory, or { error }.
+  function useOutside(data, seed, req) {
+    var S = init(data, seed, { waitMode: true }), actor = unit(S, 'p' + Math.floor(num(req.actor))), tg = unit(S, 'p' + Math.floor(num(req.target))), a;
+    if (!actor || !tg) return { error: 'No such party member.' };
+    a = ablOf(S, req.abl);
+    if (!a) return { error: 'That ability is not available.' };
+    if (req.item) { if (!(S.inv[req.item] > 0)) return { error: 'None left.' }; }
+    else if (actor.ko) return { error: actor.name + ' cannot act.' };
+    else if (actor.mp < num(a.cost && a.cost.mp)) return { error: 'Not enough MP.' };
+    if (tg.ko && !a.revive) return { error: 'That one has fallen.' };
+    if (!tg.ko && a.revive) return { error: 'That one has not fallen.' };
+    S.result = null; S.units.forEach(function (u) { if (u.side === 'foe') u.ko = true; });
+    var before = tg.hp;
+    EV = [];
+    perform(S, actor, a.id, [tg.uid]);
+    var evs = EV; EV = null;
+    if (req.item) S.inv[req.item]--;
+    return { party: S.units.filter(function (u) { return u.side === 'party'; }).map(function (u) { return { chr: u.ref, hp: u.hp, mp: u.mp, ko: u.ko }; }), inventory: clone(S.inv), gained: tg.hp - before, events: evs };
   }
 
   function skipAwaiting(S) {
@@ -1156,6 +1206,6 @@ var ENGINE_BATTLE = (function () {
   return {
     version: VERSION, templates: TEMPLATES, evalExpr: expr, gaugeMax: GAUGE_MAX,
     schedulers: Object.keys(SCHEDULERS), progressions: Object.keys(PROGRESSIONS),
-    init: init, advance: advance, run: run, replay: replay, forecast: forecast, suggest: suggest
+    init: init, advance: advance, run: run, replay: replay, forecast: forecast, suggest: suggest, useOutside: useOutside, outsideAbilities: outsideAbilities
   };
 })();
