@@ -919,14 +919,14 @@ var ENGINE_BATTLE = (function () {
   // ------------------------------------------------------------------ turns
   function commandsFor(S, u) {
     var out = [], lim = u.limit && u.limit.gauge >= 1 ? currentLimit(u) : null;
-    function row(id) { var a = ablOf(S, id); return { id: id, name: a.name, mp: num(a.cost.mp), ok: affordable(u, a), side: a.targeting.side, scope: (u.mods[id] && u.mods[id].all) ? 'all' : a.targeting.scope, element: id === '_attack' ? u.attackElement : a.element, kind: a.kind }; }
+    function row(id) { var a = ablOf(S, id); return { id: id, name: a.name, mp: num(a.cost.mp), ok: affordable(u, a), side: a.targeting.side, scope: (u.mods[id] && u.mods[id].all) ? 'all' : a.targeting.scope, element: id === '_attack' ? u.attackElement : a.element, kind: a.kind, revive: !!a.revive }; }
     if (lim) out.push({ key: 'limit', label: 'Limit', abls: [row(lim.abl)] });
     else out.push({ key: 'attack', label: 'Attack', abls: [row('_attack')] });
     u.commands.forEach(function (c) { out.push({ key: c.key, label: c.label, abls: c.abls.filter(function (id) { return ablOf(S, id); }).map(row) }); });
     if (u.side === 'party') {
       var itemRows = Object.keys(S.inv || {}).filter(function (id) { return S.inv[id] > 0 && ablOf(S, S.itemFx[id].abl); }).sort().map(function (id) {
         var a = ablOf(S, S.itemFx[id].abl);
-        return { id: a.id, item: id, name: S.itemFx[id].name, qty: S.inv[id], mp: 0, ok: true, side: a.targeting.side, scope: a.targeting.scope, element: a.element, kind: a.kind };
+        return { id: a.id, item: id, name: S.itemFx[id].name, qty: S.inv[id], mp: 0, ok: true, side: a.targeting.side, scope: a.targeting.scope, element: a.element, kind: a.kind, revive: !!a.revive };
       });
       if (itemRows.length) out.push({ key: 'item', label: 'Item', abls: itemRows });
     }
@@ -938,7 +938,7 @@ var ENGINE_BATTLE = (function () {
     while (S.readyQueue.length) {
       var u = unit(S, S.readyQueue[0]);
       if (u && !u.ko && u.ready) {
-        S.awaiting = { actor: u.uid, commands: commandsFor(S, u), targets: { foe: sideOf(S, 'foe', true).map(function (x) { return x.uid; }), party: sideOf(S, 'party', true).map(function (x) { return x.uid; }) } };
+        S.awaiting = { actor: u.uid, commands: commandsFor(S, u), targets: { foe: sideOf(S, 'foe', true).map(function (x) { return x.uid; }), party: sideOf(S, 'party', true).map(function (x) { return x.uid; }), fallen: S.units.filter(function (x) { return x.side === 'party' && x.ko; }).map(function (x) { return x.uid; }) } };
         return;
       }
       S.readyQueue.shift();
@@ -949,7 +949,7 @@ var ENGINE_BATTLE = (function () {
     var u = unit(S, S.awaiting.actor);
     if (!u || u.ko) { S.awaiting = null; S.readyQueue.shift(); nextAwaiting(S); return; }
     S.awaiting.commands = commandsFor(S, u);
-    S.awaiting.targets = { foe: sideOf(S, 'foe', true).map(function (x) { return x.uid; }), party: sideOf(S, 'party', true).map(function (x) { return x.uid; }) };
+    S.awaiting.targets = { foe: sideOf(S, 'foe', true).map(function (x) { return x.uid; }), party: sideOf(S, 'party', true).map(function (x) { return x.uid; }), fallen: S.units.filter(function (x) { return x.side === 'party' && x.ko; }).map(function (x) { return x.uid; }) };
   }
   // A unit's turn begins: statuses tick, then party members wait for input and foes act.
   function beginTurn(S, u) {
@@ -1074,10 +1074,10 @@ var ENGINE_BATTLE = (function () {
     if (Array.isArray(input.targets) && input.targets.length) list = input.targets.map(function (id) { return unit(S, id); }).filter(function (x) { return x && !x.ko; });
     else {
       tg = input.target ? unit(S, input.target) : null;
-      if (!tg || tg.ko) {
+      if (!tg || (tg.ko && !a.revive) || (a.revive && !tg.ko)) {
         var side = a.targeting.side === 'foe' ? 'foe' : 'party';
         if (a.targeting.side === 'self') tg = u;
-        else { var pool = sideOf(S, side, true); tg = pool[0] || null; }
+        else { var pool = a.revive ? S.units.filter(function (x) { return x.side === 'party' && x.ko; }) : sideOf(S, side, true); tg = pool[0] || null; }
       }
       list = tg ? expand(S, u, a, [tg]) : [];
     }
