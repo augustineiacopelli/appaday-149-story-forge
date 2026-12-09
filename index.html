@@ -1060,6 +1060,10 @@ code.id { color: var(--muted); background: var(--accent-soft); padding: 1px 6px;
 .ev-gsteps li { margin: 2px 0; overflow-wrap: anywhere; }
 .ev-glink { min-height: 44px; padding: 0 6px; text-align: left; white-space: normal; height: auto; }
 /* === STORY:EVENTS CSS END === */
+
+/* Scenes tab */
+.sc-script { width: 100%; font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; font-size: 0.9em; line-height: 1.45; resize: vertical; white-space: pre; overflow: auto; min-height: 96px; }
+.sc-help { margin: 8px 0 0; padding: 10px 12px; overflow: auto; white-space: pre-wrap; font-size: 0.85em; background: rgba(0, 0, 0, 0.06); border-radius: 6px; }
 /* === STORY:ENDINGS CSS BEGIN === */
 .en-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; min-width: 0; }
 .en-row .field { min-width: 0; flex: 1 1 12em; }
@@ -4203,8 +4207,12 @@ var ENGINE_STORY = (function () {
   //   changeMap   {map, at [x, y], dir}
   //   vehicle     {kind 'ship' or 'airship', act 'board' or 'leave'}
   //   callEvent   {evt}                                     runs evt's active page, then returns here
+  //   card        {text, sub, style, hold, bgd}             a full screen card: text (and a smaller sub line) on black or a backdrop
+  //                                                         style title|narration|chapter|end; hold frames, 0 waits for a key
+  //   flash       {frames, color}                           the screen flashes white, red, or gold
+  //   shake       {frames, power}                           the screen shakes, power 1 to 3
   //   ending      {end}                                     ends the game on that ending
-  var CMD_OPS = ['addFlag', 'callEvent', 'changeMap', 'choice', 'ending', 'face', 'fade', 'gil', 'giveItem', 'if', 'moveActor', 'music', 'party', 'questStage', 'setFlag', 'sfx', 'startBattle', 'takeItem', 'text', 'vehicle', 'wait'];
+  var CMD_OPS = ['addFlag', 'callEvent', 'changeMap', 'choice', 'ending', 'face', 'fade', 'gil', 'giveItem', 'if', 'moveActor', 'music', 'party', 'questStage', 'setFlag', 'sfx', 'startBattle', 'takeItem', 'text', 'vehicle', 'wait', 'card', 'flash', 'shake'];
   var DIRS = { down: 1, left: 1, right: 1, up: 1 };
   var MAX_NEST = 16;
   // The child lists a command holds, as [path segments, list] pairs, in a fixed order.
@@ -4309,6 +4317,22 @@ var ENGINE_STORY = (function () {
         if (c.who !== 'player') needRef(c, 'who', ['npc_'], idx, pt, out);
         if (c.op === 'face' && !DIRS[c.dir]) problem(out, pt + '.dir', 'error', 'enum', 'dir is up, down, left, or right.');
         if (c.op === 'moveActor' && (!Array.isArray(c.path) || !c.path.length || !c.path.every(function (d) { return !!DIRS[d]; }))) problem(out, pt + '.path', 'error', 'missing', 'moveActor needs path, a list of up, down, left, and right.');
+        break;
+      case 'card':
+        if (typeof c.text !== 'string' || !c.text.trim()) problem(out, pt + '.text', 'error', 'missing', 'card needs text.');
+        else if (c.text.length > 400) problem(out, pt + '.text', 'error', 'range', 'card text is at most 400 characters.');
+        if (c.sub !== undefined && (typeof c.sub !== 'string' || c.sub.length > 200)) problem(out, pt + '.sub', 'error', 'type', 'sub is text, at most 200 characters.');
+        if (c.style !== undefined && ['title', 'narration', 'chapter', 'end'].indexOf(c.style) < 0) problem(out, pt + '.style', 'error', 'enum', 'style is title, narration, chapter, or end.');
+        if (c.hold !== undefined && (intOr(c.hold, -1) < 0 || c.hold > 600)) problem(out, pt + '.hold', 'error', 'range', 'hold is 0 to 600 frames; 0 waits for a key.');
+        if (c.bgd !== undefined && c.bgd !== '') needRef(c, 'bgd', ['bgd_'], idx, pt, out);
+        break;
+      case 'flash':
+        if (c.frames !== undefined && (intOr(c.frames, 0) < 1 || c.frames > 120)) problem(out, pt + '.frames', 'error', 'range', 'flash frames is 1 to 120.');
+        if (c.color !== undefined && ['white', 'red', 'gold'].indexOf(c.color) < 0) problem(out, pt + '.color', 'error', 'enum', 'color is white, red, or gold.');
+        break;
+      case 'shake':
+        if (c.frames !== undefined && (intOr(c.frames, 0) < 1 || c.frames > 300)) problem(out, pt + '.frames', 'error', 'range', 'shake frames is 1 to 300.');
+        if (c.power !== undefined && (intOr(c.power, 0) < 1 || c.power > 3)) problem(out, pt + '.power', 'error', 'range', 'power is 1 to 3.');
         break;
       case 'wait':
         if (intOr(c.frames, 0) < 1 || c.frames > 600) problem(out, pt + '.frames', 'error', 'range', 'wait needs frames, 1 to 600.');
@@ -4568,7 +4592,7 @@ var ENGINE_STORY = (function () {
           st.ending = typeof c.end === 'string' ? c.end : null;
           st.run = null;
           return result(st, { kind: 'ending', end: st.ending });
-        case 'moveActor': case 'face': case 'wait': case 'fade': case 'music': case 'sfx': case 'changeMap': case 'vehicle':
+        case 'moveActor': case 'face': case 'wait': case 'fade': case 'music': case 'sfx': case 'changeMap': case 'vehicle': case 'card': case 'flash': case 'shake':
           return result(st, effectOf(c));
         default:
           return fault(st, 'op', 'Unknown command op ' + JSON.stringify(c.op) + ' was skipped.');
@@ -4643,8 +4667,8 @@ var ENGINE_STORY = (function () {
   // An event is {trigger, map, at, npc, trp, pages [{cond, cmds, once}], priority}. Its active page is the highest
   // numbered page whose condition passes, RPG Maker's rightmost rule, so a later page overrides an earlier one once
   // the story moves on. A once page that has already run is skipped, so the page below it shows through.
-  //   trigger: mapEnter (map), talk (npc), step (map and at), autorun (map), battleEnd (trp), chapterStart (no site)
-  var TRIGGERS = { autorun: 'map', battleEnd: 'trp', chapterStart: '', mapEnter: 'map', step: 'map', talk: 'npc' };
+  //   trigger: mapEnter (map), talk (npc), step (map and at), autorun (map), battleEnd (trp), chapterStart (no site), call (never starts by itself: only a callEvent runs it, a cutscene)
+  var TRIGGERS = { autorun: 'map', battleEnd: 'trp', call: '', chapterStart: '', mapEnter: 'map', step: 'map', talk: 'npc' };
   function seenKey(evt, page) { return evt + '#' + page; }
   function eventOf(evt, idx) { return isObj(evt) ? evt : idx && typeof evt === 'string' ? idx.events[evt] || null : null; }
   function pickPage(evt, state, idx, evtId) {
@@ -5119,7 +5143,7 @@ var ENGINE_STORY = (function () {
   var VOLUNTARY = { autorun: 1, mapEnter: 1, step: 1 };
   // Commands that cannot change an abstract state (gil and party are not part of it). A list made only of these, nested
   // through if and choice, is inert: running it ends exactly where it began, so the walk counts it without playing it.
-  var INERT_OPS = { face: 1, fade: 1, gil: 1, moveActor: 1, music: 1, party: 1, sfx: 1, text: 1, vehicle: 1, wait: 1, changeMap: 1 };
+  var INERT_OPS = { face: 1, fade: 1, gil: 1, moveActor: 1, music: 1, party: 1, sfx: 1, text: 1, vehicle: 1, wait: 1, changeMap: 1, card: 1, flash: 1, shake: 1 };
   function inertList(list, depth) {
     if (!Array.isArray(list)) return true;
     if (depth > MAX_NEST + 1) return false;
@@ -8264,12 +8288,13 @@ var ENGINE_STORY = (function () {
   var U = Kit.util, ES = ENGINE_STORY, F = STORY.flags, Q = STORY.quests;
   function cur() { return Kit.bundle.current(); }
   var E = STORY.events = {};
-  E.KINDS = ['open', 'talk', 'arrive', 'prize', 'boss', 'exit', 'finale', 'custom'];
-  E.KIND_LABEL = { open: 'Opener', talk: 'Talk', arrive: 'Arrival', prize: 'Seal chest', boss: 'Boss', exit: 'Exit', finale: 'Finale', custom: 'Yours' };
+  E.KINDS = ['open', 'talk', 'arrive', 'prize', 'boss', 'exit', 'finale', 'scene', 'custom'];
+  E.SCENES = ['opening', 'chapter', 'boss', 'victory', 'ending', 'custom'];
+  E.KIND_LABEL = { open: 'Opener', talk: 'Talk', arrive: 'Arrival', prize: 'Seal chest', boss: 'Boss', exit: 'Exit', finale: 'Finale', scene: 'Scene', custom: 'Yours' };
   E.TRIGGERS = ES.pages.TRIGGERS.slice();
-  E.TRIGGER_LABEL = { mapEnter: 'Entering a map', talk: 'Talking to a person', step: 'Stepping on a cell', autorun: 'At once on a map', battleEnd: 'After a battle', chapterStart: 'When a chapter starts' };
+  E.TRIGGER_LABEL = { mapEnter: 'Entering a map', talk: 'Talking to a person', step: 'Stepping on a cell', autorun: 'At once on a map', battleEnd: 'After a battle', chapterStart: 'When a chapter starts', call: 'Only when another event runs it' };
   E.FINALE_FLAG_KEY = 'flg|story|finale';
-  E.PRIORITY = { finale: 20, boss: 10, prize: 10, exit: 5, open: 0, talk: 0, arrive: 0, custom: 0 };
+  E.PRIORITY = { finale: 20, boss: 10, prize: 10, exit: 5, open: 0, talk: 0, arrive: 0, scene: 0, custom: 0 };
   var ENVELOPE = { id: 1, key: 1, origin: 1, tags: 1, gen: 1 };
   function trim(s) { return String(s === undefined || s === null ? '' : s).trim(); }
   function cut(s, n) { s = trim(s); if (s.length <= n) return s; return s.slice(0, n - 3).replace(/\s+\S*$/, '') + '...'; }
@@ -8289,6 +8314,7 @@ var ENGINE_STORY = (function () {
     { key: 'trp', label: 'Troop', type: 'ref', refPrefix: 'trp_', help: 'For battleEnd: only after this troop. Empty means any battle.' },
     { key: 'dgn', label: 'Boss dungeon', type: 'ref', refPrefix: 'dgn_', help: 'The dungeon a boss event stands for. Day 150 uses its battle troop when the world left the slot empty.' },
     { key: 'slot', label: 'Fills an empty slot', type: 'bool' },
+    { key: 'scene', label: 'Scene', type: 'enum', values: E.SCENES, help: 'For a scene event: the moment it stages. A scene runs only when another event calls it.' },
     { key: 'site', label: 'Site', type: 'text', max: 160, help: 'The Day 148 progression node or region this event stands on.' },
     { key: 'priority', label: 'Priority', type: 'int', min: -999, max: 999, help: 'When two events fire on the same spot, the higher priority runs first.' },
     { key: 'pages', label: 'Pages', type: 'list', itemLabel: 'Page', help: 'The highest page whose condition passes runs. A once page runs one time and then steps aside.', of: [
@@ -8310,8 +8336,10 @@ var ENGINE_STORY = (function () {
     prize: function (chp) { return 'evt|prize|' + chp; },
     boss: function (chp) { return 'evt|boss|' + chp; },
     exit: function (chp) { return 'evt|exit|' + chp; },
-    finale: function () { return 'evt|finale'; }
+    finale: function () { return 'evt|finale'; },
+    scene: function (what) { return 'evt|scene|' + what; }
   };
+  E.sceneId = function (what) { return E.idFor(E.keys.scene(what)); };
   E.finaleFlag = function () { return F.idFor(E.FINALE_FLAG_KEY); };
   function strip(rec) { var o = {}; Object.keys(rec || {}).forEach(function (k) { if (!ENVELOPE[k]) o[k] = rec[k]; }); return o; }
   E.genOf = function (rec) { return ES.util.digest(ES.util.canon(strip(rec))); };
@@ -8414,7 +8442,8 @@ var ENGINE_STORY = (function () {
     var e = list[0], then = [];
     if (typeof e.music === 'string' && e.music) then.push(/^mus_/.test(e.music) ? { op: 'music', mus: e.music } : { op: 'music', role: e.music });
     var lines = (Array.isArray(e.epilogue) ? e.epilogue : []).filter(function (l) { return typeof l === 'string' && trim(l); });
-    if (lines.length) then.push({ op: 'text', lines: lines.map(trim) });
+    // Cutscene: the ending's own scene (cards for the epilogue, then The End) runs before the end screen.
+    if (lines.length) then.push({ op: 'callEvent', evt: E.sceneId('ending|' + e.id) });
     then.push({ op: 'ending', end: e.id });
     if (alwaysTrue(e.cond)) return then;
     var rest = endingCmds(list.slice(1)), c = { op: 'if', cond: clone(e.cond), then: then };
@@ -8428,6 +8457,15 @@ var ENGINE_STORY = (function () {
     var n = town && g ? g.nodes.filter(function (x) { return x.record === town.id; })[0] : null;
     return n ? n.key : null;
   }
+  // The opening of the first chapter: the Charter's premise, two sentences to a card, as the story's prologue.
+  function premiseCards(b) {
+    var p = b && b.charter && b.charter.sections && b.charter.sections.premise, text = trim(p && p.premise), out = [];
+    if (!text) return out;
+    var sent = text.match(/[^.!?]+[.!?]+(\s|$)/g) || [text];
+    sent = sent.map(trim).filter(Boolean);
+    for (var k = 0; k < sent.length && out.length < 4; k += 2) out.push({ op: 'card', style: 'narration', text: cut(sent.slice(k, k + 2).join(' '), 380), hold: 0 });
+    return out;
+  }
   function narrate(lines) { return { op: 'text', lines: lines.filter(function (l) { return !!trim(l); }) }; }
   // {events [{key, id, name, kind, chapter, body}], flags [{key, id, name, body}]}: every event and managed flag the world,
   // the quests, and the endings ask for, in a stable order. Pure: reads the bundle, writes nothing.
@@ -8436,6 +8474,7 @@ var ENGINE_STORY = (function () {
     var out = [], flags = [], g = STORY.world.graph(b), chs = STORY.chapters(b), ow = STORY.world.overworld(b), bosses = E.bosses(b), givers = {};
     if (!g) return { events: out, flags: flags };
     var finaleFlag = E.finaleFlag(), finaleBoss = null;
+    function sceneWant(what, name, chp, scene, cmds) { add('scene', E.keys.scene(what), name, chp, { trigger: 'call', scene: scene, pages: [{ cmds: cmds }], notes: 'A cutscene. It plays only when another event runs it. Edit it in the Scenes tab, or write your own and add a Run another event command where it should play.' }); }
     function add(kind, key, name, chp, body) {
       body.kind = kind;
       if (chp) body.chapter = chp;
@@ -8447,7 +8486,14 @@ var ENGINE_STORY = (function () {
       var first = q ? q.stages[0] : null, second = q && first ? stageAfter(q, first.key) : null, giver = q && typeof q.giver === 'string' && STORY.world.get(q.giver, b) ? q.giver : null;
       var townMap = townRec && Array.isArray(townRec.maps) && townRec.maps.length ? townRec.maps[0] : null;
       // The chapter opener.
-      var open = [{ op: 'fade', to: 'out', frames: 30 }, { op: 'music', role: E.fieldRole(c.id, b) }, narrate(['Chapter ' + (i + 1) + ': ' + cn + '.', cut(c.summary, 220)]), { op: 'fade', to: 'in', frames: 30 }];
+      // Cutscene: the first chapter opens on the premise (its opening scene); every chapter opens on its chapter card scene.
+      var open = [{ op: 'fade', to: 'out', frames: 30 }, { op: 'music', role: E.fieldRole(c.id, b) }];
+      if (i === 0 && premiseCards(b).length) open.push({ op: 'callEvent', evt: E.sceneId('opening') });
+      open.push({ op: 'callEvent', evt: E.sceneId('chapter|' + c.id) });
+      open.push({ op: 'fade', to: 'in', frames: 30 });
+      if (trim(c.summary)) open.push(narrate([cut(c.summary, 220)]));
+      sceneWant('chapter|' + c.id, 'Scene: chapter card, ' + cn, c.id, 'chapter', [{ op: 'card', style: 'chapter', text: 'Chapter ' + (i + 1), sub: cn, hold: 180 }]);
+      if (i === 0 && premiseCards(b).length) sceneWant('opening', 'Scene: the opening', c.id, 'opening', premiseCards(b));
       if (q && first) {
         open.push(moveTo(q, first.key));
         if (!giver && !townMap && second && !first.exitWhen) open.push(moveTo(q, second.key));
@@ -8515,7 +8561,9 @@ var ENGINE_STORY = (function () {
     // Bosses, and the finale after the last one.
     bosses.forEach(function (bs) {
       var cn = (chs.filter(function (c) { return c.id === bs.chapter; })[0] || {}).name || bs.chapter, flags = bs.grants.map(function (k) { return gateFlag(b, k); });
-      var win = [{ op: 'music', role: 'victory' }];
+      var win = [{ op: 'music', role: 'victory' }, { op: 'callEvent', evt: E.sceneId('victory|' + bs.chapter) }];
+      sceneWant('boss|' + bs.chapter, 'Scene: the boss appears, ' + cn, bs.chapter, 'boss', [{ op: 'shake', frames: 50, power: 2 }, { op: 'flash', frames: 24, color: 'red' }, { op: 'card', style: 'chapter', text: bs.troop ? nameOf(bs.troop, 'The enemy') : 'A shadow stirs', hold: 100 }]);
+      sceneWant('victory|' + bs.chapter, 'Scene: the boss falls, ' + cn, bs.chapter, 'victory', [{ op: 'flash', frames: 30, color: 'gold' }]);
       flags.forEach(function (f) { win.push({ op: 'setFlag', flg: f, value: 1 }); });
       var words = ['The ' + (nameOf(bs.troop, 'enemy') || 'enemy') + ' falls.'];
       if (bs.grants.indexOf('vehicle:ship') >= 0) words.push('A ship waits at the shore. It is yours now.');
@@ -8525,7 +8573,7 @@ var ENGINE_STORY = (function () {
       var battle = { op: 'startBattle', win: win };
       if (bs.troop) battle.trp = bs.troop;
       var notYet = bs.finale ? flagIs(finaleFlag, 'lt', 1) : anyOf(flags.map(function (f) { return flagIs(f, 'lt', 1); }));
-      var body = { dgn: bs.dgn, site: bs.node, pages: [{ cmds: [narrate(['All is quiet now.'])] }, { cond: notYet, cmds: [{ op: 'music', role: 'boss' }, narrate(['Something stirs in the dark ahead.']), battle] }] };
+      var body = { dgn: bs.dgn, site: bs.node, pages: [{ cmds: [narrate(['All is quiet now.'])] }, { cond: notYet, cmds: [{ op: 'music', role: 'boss' }, narrate(['Something stirs in the dark ahead.']), { op: 'callEvent', evt: E.sceneId('boss|' + bs.chapter) }, battle] }] };
       if (bs.slot) body.slot = true;
       if (bs.at && bs.map) { body.trigger = 'step'; body.map = bs.map; body.at = bs.at; } else { body.trigger = 'mapEnter'; body.map = bs.map; }
       body.notes = (bs.slot ? 'Day 148 left this boss slot empty, so the story fills it with ' + (bs.troop ? nameOf(bs.troop, bs.troop) : 'a troop you choose') + '. ' : '') + 'A win sets ' + (bs.finale ? 'the finale flag' : 'the gates the boss opens') + '; a loss is game over.';
@@ -8536,6 +8584,13 @@ var ENGINE_STORY = (function () {
     var lastCh = chs.length ? chs[chs.length - 1] : null, lastQ = lastCh ? mainQuest(lastCh.id, b) : null;
     var fin = [];
     if (lastQ) fin.push(moveTo(lastQ, lastQ.stages[lastQ.stages.length - 1].key));
+    E.endingOrder(b).forEach(function (e) {
+      var ls = (Array.isArray(e.epilogue) ? e.epilogue : []).filter(function (l) { return typeof l === 'string' && trim(l); });
+      if (!ls.length) return;
+      var sc = [{ op: 'fade', to: 'out', frames: 45 }]; ls.forEach(function (l) { sc.push({ op: 'card', style: 'narration', text: cut(l, 380), hold: 0 }); });
+      sc.push({ op: 'card', style: 'end', text: 'The End', sub: e.name || '', hold: 240 });
+      sceneWant('ending|' + e.id, 'Scene: ' + (e.name || 'an ending'), lastCh ? lastCh.id : null, 'ending', sc);
+    });
     var ends = endingCmds(E.endingOrder(b)), fc = STORY.ends && STORY.ends.flagChoices ? STORY.ends.flagChoices(b) : null;
     if (!ends.length) fin.push(narrate(['The tale is told.']));
     // An earned ending with no quests to read waits on a managed flag; the finale asks the player which ending they choose, and
@@ -8646,15 +8701,25 @@ var ENGINE_STORY = (function () {
   // has edited it), 'current' (nothing to change), or 'missing' (the events are not built, or the finale is not asked for).
   E.refreshFinale = function (b) {
     b = b || cur();
-    var w = E.wanted(b).events.filter(function (x) { return x.kind === 'finale'; })[0], R = b.story.records.evt_, rec = w && R[w.id];
+    var W = E.wanted(b).events, w = W.filter(function (x) { return x.kind === 'finale'; })[0], R = b.story.records.evt_, rec = w && R[w.id], scaf = b.story.scaffold, scenes = false;
     if (!w || !rec) return 'missing';
-    if (rec.origin !== 'generated') return 'kept';
-    if (E.isEdited(rec)) return 'kept';
-    var fresh = generated(w);
-    if (fresh.gen === rec.gen) return 'current';
-    R[w.id] = fresh;
-    if (b === cur()) { Kit.index.invalidate(); Kit.bundle.touch('story-events'); }
-    return 'refreshed';
+    // The ending scenes the finale calls are made or refreshed with it, so the finale never calls a scene that is not there.
+    W.filter(function (x) { return x.kind === 'scene' && x.body.scene === 'ending'; }).forEach(function (x) {
+      var have = R[x.id], fresh = generated(x);
+      if (!have) { R[x.id] = fresh; scenes = true; }
+      else if (have.origin === 'generated' && !E.isEdited(have) && fresh.gen !== have.gen) { R[x.id] = fresh; scenes = true; }
+      if (scaf && scaf[x.key] !== x.id) { scaf[x.key] = x.id; scenes = true; }
+    });
+    var out;
+    if (rec.origin !== 'generated') out = 'kept';
+    else if (E.isEdited(rec)) out = 'kept';
+    else {
+      var fresh2 = generated(w);
+      if (fresh2.gen === rec.gen) out = 'current'; else { R[w.id] = fresh2; out = 'refreshed'; }
+    }
+    if (scenes && out === 'current') out = 'refreshed';
+    if (out === 'refreshed' || scenes) { if (b === cur()) { Kit.index.invalidate(); Kit.bundle.touch('story-events'); } }
+    return out;
   };
 
   // ---------------------------------------------------------------- checks
@@ -8727,7 +8792,7 @@ var ENGINE_STORY = (function () {
     return { ok: true, record: next };
   };
   // Event level fields. null or '' removes an optional field. A trigger change drops the site fields it no longer needs.
-  var NEEDS = { mapEnter: ['map'], step: ['map', 'at'], autorun: ['map'], talk: ['npc'], battleEnd: ['trp'], chapterStart: [] };
+  var NEEDS = { call: [], mapEnter: ['map'], step: ['map', 'at'], autorun: ['map'], talk: ['npc'], battleEnd: ['trp'], chapterStart: [] };
   E.update = function (id, patch, b) {
     patch = patch || {};
     return E.edit(id, function (rec) {
@@ -8838,6 +8903,9 @@ var ENGINE_STORY = (function () {
       case 'startBattle': return { op: op, trp: '', win: [] };
       case 'moveActor': return { op: op, who: 'player', path: ['down'] };
       case 'face': return { op: op, who: 'player', dir: 'down' };
+      case 'card': return { op: op, text: 'Title', style: 'narration', hold: 180 };
+      case 'flash': return { op: op, frames: 20, color: 'white' };
+      case 'shake': return { op: op, frames: 40, power: 2 };
       case 'wait': return { op: op, frames: 30 };
       case 'fade': return { op: op, to: 'out', frames: 30 };
       case 'music': return { op: op, role: 'town' };
@@ -8850,8 +8918,8 @@ var ENGINE_STORY = (function () {
     return null;
   };
   E.OP_LABEL = { text: 'Show text', choice: 'Offer a choice', 'if': 'If a condition passes', setFlag: 'Set a flag', addFlag: 'Add to a flag', giveItem: 'Give an item', takeItem: 'Take an item', gil: 'Give or take gil', questStage: 'Move a quest', party: 'Party member joins or leaves',
-    startBattle: 'Start a battle', moveActor: 'Move someone', face: 'Turn someone', wait: 'Wait', fade: 'Fade the screen', music: 'Play music', sfx: 'Play a sound', changeMap: 'Change map', vehicle: 'Board or leave a vehicle', callEvent: 'Run another event', ending: 'End the game' };
-  E.OP_GROUPS = [['Story', ['text', 'choice', 'if', 'questStage', 'callEvent', 'ending']], ['State', ['setFlag', 'addFlag', 'giveItem', 'takeItem', 'gil', 'party']], ['Battle', ['startBattle']], ['Staging', ['moveActor', 'face', 'wait', 'fade', 'music', 'sfx', 'changeMap', 'vehicle']]];
+    startBattle: 'Start a battle', moveActor: 'Move someone', face: 'Turn someone', wait: 'Wait', fade: 'Fade the screen', card: 'Show a card', flash: 'Flash the screen', shake: 'Shake the screen', music: 'Play music', sfx: 'Play a sound', changeMap: 'Change map', vehicle: 'Board or leave a vehicle', callEvent: 'Run another event', ending: 'End the game' };
+  E.OP_GROUPS = [['Story', ['text', 'choice', 'if', 'questStage', 'callEvent', 'ending']], ['State', ['setFlag', 'addFlag', 'giveItem', 'takeItem', 'gil', 'party']], ['Battle', ['startBattle']], ['Staging', ['card', 'flash', 'shake', 'moveActor', 'face', 'wait', 'fade', 'music', 'sfx', 'changeMap', 'vehicle']]];
   function who(v) { return v === 'player' ? 'the player' : nameOf(v, v || 'someone'); }
   function stageLabel(qst, key) { var q = cur() && cur().story.records.qst_[qst], s = q && Array.isArray(q.stages) ? q.stages.filter(function (x) { return x.key === key; })[0] : null; return s ? (s.label || key) : key; }
   // A command as one plain sentence, for the editor and the playtester.
@@ -8871,6 +8939,9 @@ var ENGINE_STORY = (function () {
       case 'startBattle': return 'Battle: ' + (c.trp ? nameOf(c.trp, c.trp) : 'no troop chosen') + (Array.isArray(c.lose) ? '' : ' (a loss is game over)');
       case 'moveActor': return 'Move ' + who(c.who) + ' ' + (Array.isArray(c.path) ? c.path.join(' ') : '');
       case 'face': return 'Turn ' + who(c.who) + ' ' + (c.dir || '?');
+      case 'card': return 'Card (' + (c.style || 'narration') + '): ' + cut(String(c.text || '').replace(/\n/g, ' / '), 70) + (c.sub ? ' | ' + cut(c.sub, 30) : '');
+      case 'flash': return 'Flash ' + (c.color || 'white');
+      case 'shake': return 'Shake the screen';
       case 'wait': return 'Wait ' + (c.frames || 0) + ' frames';
       case 'fade': return 'Fade ' + (c.to || '?') + (c.frames ? ' over ' + c.frames + ' frames' : '');
       case 'music': return c.stop ? 'Stop the music' : 'Music: ' + (c.mus ? nameOf(c.mus, c.mus) : c.role || '?');
@@ -9011,7 +9082,7 @@ var ENGINE_STORY = (function () {
     return ES.util.copy(st);
   };
   // Effects that need nobody: the playtester logs them and carries on. Text, choices, battles, and the end stop it.
-  var PASS = { music: 1, sfx: 1, fade: 1, wait: 1, moveActor: 1, face: 1, changeMap: 1, vehicle: 1, giveItem: 1, takeItem: 1, gil: 1, party: 1, questStage: 1, error: 1 };
+  var PASS = { card: 1, flash: 1, shake: 1, music: 1, sfx: 1, fade: 1, wait: 1, moveActor: 1, face: 1, changeMap: 1, vehicle: 1, giveItem: 1, takeItem: 1, gil: 1, party: 1, questStage: 1, error: 1 };
   E.effectLine = function (e) {
     if (!U.isObj(e)) return null;
     switch (e.kind) {
@@ -9024,6 +9095,9 @@ var ENGINE_STORY = (function () {
       case 'giveItem': case 'takeItem': return { cls: 'fx', text: (e.kind === 'takeItem' ? 'Lost ' : 'Got ') + (e.qty || 1) + ' ' + nameOf(e.itm, e.itm || 'an item') };
       case 'music': return { cls: 'stage', text: e.stop ? 'Music stops.' : 'Music: ' + (e.mus ? nameOf(e.mus, e.mus) : e.role) };
       case 'sfx': return { cls: 'stage', text: 'Sound: ' + nameOf(e.sfx, e.sfx) };
+      case 'card': return { cls: 'say', who: '', text: String(e.text || '') + (e.sub ? ' (' + e.sub + ')' : '') };
+      case 'flash': return { cls: 'stage', text: 'The screen flashes.' };
+      case 'shake': return { cls: 'stage', text: 'The screen shakes.' };
       case 'fade': return { cls: 'stage', text: 'Fade ' + e.to + '.' };
       case 'wait': return { cls: 'stage', text: 'Wait ' + e.frames + ' frames.' };
       case 'moveActor': return { cls: 'stage', text: who(e.who) + ' moves ' + (e.path || []).join(' ') + '.' };
@@ -9119,6 +9193,213 @@ var ENGINE_STORY = (function () {
   };
 })();
 // === STORY:EVENTS END ===
+// === STORY:SCENES BEGIN ===
+(function () {
+  'use strict';
+  // Cutscenes. A scene is an evt_ record of kind scene whose trigger is call: it starts only when another event runs it with
+  // a callEvent command, so the chapter openers, the boss events, and the finale call the scenes the scaffold makes, and an
+  // author's own scene plays wherever a Run another event command points at it. A scene is written here as a screenplay,
+  // one command to a line, and read back from the same text, so a scene can be edited as words, exported, and imported:
+  //   CARD narration: The kingdom is falling.            a full screen card (style narration, title, chapter, end)
+  //   CARD chapter 180: Chapter 1 | The Vale             a number after the style is the hold in frames (0 waits for a key)
+  //   CARD end bg=bgd_x: The End | Kept                  bg= names a backdrop; the words after | are the smaller line
+  //   SAY Agustin: Hello. / We leave at dawn.            a text box (speaker by name or ID), / starts a new line
+  //   NARRATE: The wind rises.                           a text box with no speaker
+  //   FADE out 30        FLASH red 24        SHAKE 2 50        WAIT 60        (frames, 60 is about a second)
+  //   MUSIC town        MUSIC mus_x        MUSIC STOP        SFX sfx_x        RUN evt_x
+  // Lines that start with # are notes and are left out. A command the screenplay cannot write (a choice, a condition, a battle)
+  // is kept when a scene holds one: such a scene is edited in the Events tab, and Scenes shows it read only.
+  var U = Kit.util, ES = ENGINE_STORY, E = STORY.events;
+  var S = STORY.scenes = {};
+  function cur() { return Kit.bundle.current(); }
+  function trim(s) { return String(s === undefined || s === null ? '' : s).trim(); }
+  function isInt(v) { return typeof v === 'number' && isFinite(v) && Math.floor(v) === v; }
+  var STYLE_HOLD = { narration: 0, title: 180, chapter: 180, end: 240 };
+  S.SIMPLE = { card: 1, flash: 1, shake: 1, wait: 1, fade: 1, music: 1, sfx: 1, text: 1, callEvent: 1 };
+
+  S.list = function (b) {
+    b = b || cur();
+    var R = b && b.story && b.story.records.evt_ || {};
+    return Object.keys(R).map(function (k) { return R[k]; }).filter(function (r) { return r.kind === 'scene'; }).sort(function (a, c) { return String(a.name).localeCompare(String(c.name)); });
+  };
+  S.cmdsOf = function (rec) { var p = rec && Array.isArray(rec.pages) ? rec.pages[0] : null; return p && Array.isArray(p.cmds) ? p.cmds : []; };
+  // True when every command of the scene's first page, and only one page, is something the screenplay writes.
+  S.simple = function (rec) {
+    if (!rec || !Array.isArray(rec.pages) || rec.pages.length !== 1) return false;
+    var p = rec.pages[0];
+    if (U.isObj(p) && p.cond !== undefined && p.cond !== null && !(U.isObj(p.cond) && p.cond.op === 'true')) return false;
+    return S.cmdsOf(rec).every(function (c) { return U.isObj(c) && S.SIMPLE[c.op]; });
+  };
+
+  // ---------------------------------------------------------------- speakers by name
+  function speakers(b) {
+    var out = [];
+    try { (STORY.rules ? STORY.rules('chr_', b) : []).forEach(function (r) { out.push({ id: r.id, name: r.name }); }); } catch (e) { /* none */ }
+    try { (STORY.world.list ? STORY.world.list('npc_', b) : []).forEach(function (r) { out.push({ id: r.id, name: r.name }); }); } catch (e) { /* none */ }
+    return out;
+  }
+  function speakerId(name, b) {
+    var n = trim(name).toLowerCase();
+    if (!n) return null;
+    if (/^(chr|npc)_/.test(n)) return trim(name);
+    var all = speakers(b), hit = all.filter(function (x) { return trim(x.name).toLowerCase() === n; })[0] || all.filter(function (x) { return trim(x.name).toLowerCase().split(' ')[0] === n; })[0];
+    return hit ? hit.id : trim(name);
+  }
+  function speakerName(id, b) { return STORY.nameOf ? STORY.nameOf(id, id) : id; }
+
+  // ---------------------------------------------------------------- screenplay to commands
+  function lines2(s) { return String(s).split(/\s*\/\s*/).map(trim).filter(Boolean); }
+  // parse(text, b) -> {cmds, problems [{line, message}]}
+  S.parse = function (text, b) {
+    b = b || cur();
+    var cmds = [], problems = [], rows = String(text || '').split(/\r?\n/);
+    rows.forEach(function (raw, i) {
+      var ln = trim(raw);
+      if (!ln || ln.charAt(0) === '#') return;
+      var m = /^([A-Za-z]+)\b\s*(.*)$/.exec(ln), op = m ? m[1].toUpperCase() : '', rest = m ? m[2] : '';
+      function bad(msg) { problems.push({ line: i + 1, message: 'Line ' + (i + 1) + ': ' + msg }); }
+      var nums = function (s) { return (s.match(/-?\d+/g) || []).map(Number); };
+      switch (op) {
+        case 'CARD': {
+          var c = /^([^:]*):\s*(.*)$/.exec(rest);
+          if (!c || !trim(c[2])) { bad('CARD needs a colon and its words, like CARD narration: The kingdom falls.'); break; }
+          var head = trim(c[1]).split(/\s+/).filter(Boolean), card = { op: 'card', style: 'narration' }, hold = null;
+          head.forEach(function (t) {
+            var tl = t.toLowerCase();
+            if (STYLE_HOLD[tl] !== undefined) card.style = tl;
+            else if (/^\d+$/.test(t)) hold = Number(t);
+            else if (/^bg=/i.test(t)) card.bgd = t.slice(3);
+            else bad('"' + t + '" is not a card style, a hold number, or bg=<backdrop>.');
+          });
+          var parts = c[2].split(/\s*\|\s*/);
+          card.text = trim(parts[0]).replace(/\s*\\n\s*/g, '\n'); if (trim(parts[1])) card.sub = trim(parts[1]);
+          card.hold = hold === null ? STYLE_HOLD[card.style] : Math.max(0, Math.min(600, hold));
+          cmds.push(card); break;
+        }
+        case 'SAY': case 'NARRATE': {
+          var t = /^([^:]*):\s*(.*)$/.exec(rest);
+          if (op === 'SAY' && (!t || !trim(t[1]))) { bad('SAY needs a speaker and a colon, like SAY Agustin: Hello.'); break; }
+          var words = op === 'SAY' ? t[2] : (t ? t[2] : rest), ls = lines2(words);
+          if (!ls.length) { bad(op + ' needs words.'); break; }
+          var tx = { op: 'text', lines: ls };
+          if (op === 'SAY') tx.speaker = speakerId(t[1], b);
+          cmds.push(tx); break;
+        }
+        case 'FADE': { var f = /^(out|in)\b\s*(\d*)/i.exec(rest); if (!f) { bad('FADE is out or in, then frames.'); break; } cmds.push({ op: 'fade', to: f[1].toLowerCase(), frames: Math.max(1, Math.min(600, Number(f[2]) || 30)) }); break; }
+        case 'FLASH': { var fl = /^(white|red|gold)?\s*(\d*)/i.exec(rest); cmds.push({ op: 'flash', color: (fl && fl[1] || 'white').toLowerCase(), frames: Math.max(1, Math.min(120, Number(fl && fl[2]) || 20)) }); break; }
+        case 'SHAKE': { var n = nums(rest); cmds.push({ op: 'shake', power: Math.max(1, Math.min(3, n.length > 1 ? n[0] : 2)), frames: Math.max(1, Math.min(300, n.length > 1 ? n[1] : n[0] || 40)) }); break; }
+        case 'WAIT': { var w = nums(rest)[0]; cmds.push({ op: 'wait', frames: Math.max(1, Math.min(600, w || 30)) }); break; }
+        case 'MUSIC': { var mu = trim(rest); if (!mu) { bad('MUSIC needs a role, a track, or STOP.'); break; } if (/^stop$/i.test(mu)) cmds.push({ op: 'music', stop: true }); else if (/^mus_/.test(mu)) cmds.push({ op: 'music', mus: mu }); else cmds.push({ op: 'music', role: mu }); break; }
+        case 'SFX': { if (!trim(rest)) { bad('SFX needs a sound ID.'); break; } cmds.push({ op: 'sfx', sfx: trim(rest) }); break; }
+        case 'RUN': { if (!trim(rest)) { bad('RUN needs an event ID.'); break; } cmds.push({ op: 'callEvent', evt: runTarget(trim(rest), b) }); break; }
+        default: bad('"' + ln.split(/\s+/)[0] + '" is not a screenplay command. Use CARD, SAY, NARRATE, FADE, FLASH, SHAKE, WAIT, MUSIC, SFX, or RUN.');
+      }
+    });
+    return { cmds: cmds, problems: problems };
+  };
+  function runTarget(t, b) {
+    if (/^evt_/.test(t)) return t;
+    var low = t.toLowerCase(), hit = (S.list(b).concat(E.list ? E.list(b) : [])).filter(function (r) { return trim(r.name).toLowerCase() === low; })[0];
+    return hit ? hit.id : t;
+  }
+
+  // ---------------------------------------------------------------- commands to screenplay
+  S.format = function (cmds, b) {
+    b = b || cur();
+    return (Array.isArray(cmds) ? cmds : []).map(function (c) {
+      if (!U.isObj(c)) return '# unreadable command';
+      switch (c.op) {
+        case 'card': {
+          var st = c.style || 'narration', hold = c.hold === undefined ? STYLE_HOLD[st] : c.hold, head = 'CARD ' + st + (hold !== STYLE_HOLD[st] ? ' ' + hold : '') + (c.bgd ? ' bg=' + c.bgd : '');
+          return head + ': ' + String(c.text || '').replace(/\n/g, ' \\n ') + (c.sub ? ' | ' + c.sub : '');
+        }
+        case 'text': return (c.speaker ? 'SAY ' + speakerName(c.speaker, b) : 'NARRATE') + ': ' + (Array.isArray(c.lines) ? c.lines : []).join(' / ');
+        case 'fade': return 'FADE ' + (c.to || 'out') + ' ' + (c.frames || 30);
+        case 'flash': return 'FLASH ' + (c.color || 'white') + ' ' + (c.frames || 20);
+        case 'shake': return 'SHAKE ' + (c.power || 2) + ' ' + (c.frames || 40);
+        case 'wait': return 'WAIT ' + (c.frames || 30);
+        case 'music': return 'MUSIC ' + (c.stop ? 'STOP' : c.mus || c.role || '');
+        case 'sfx': return 'SFX ' + (c.sfx || '');
+        case 'callEvent': { var r = cur() && cur().story.records.evt_[c.evt]; return 'RUN ' + (r ? r.name : c.evt); }
+      }
+      return '# ' + (E.cmdText ? E.cmdText(c) : c.op) + ' (edit this in the Events tab)';
+    }).join('\n');
+  };
+
+  // ---------------------------------------------------------------- saving
+  // Writes a scene's screenplay: parse it, refuse on a problem, then replace the scene's one page of commands.
+  S.save = function (id, text, b) {
+    b = b || cur();
+    var rec = b && b.story.records.evt_[id];
+    if (!rec || rec.kind !== 'scene') return { ok: false, problems: [{ level: 'error', message: 'That scene does not exist.' }] };
+    var r = S.parse(text, b);
+    if (r.problems.length) return { ok: false, problems: r.problems.map(function (p) { return { level: 'error', message: p.message }; }) };
+    return E.updatePage(id, 0, { cmds: r.cmds }, b);
+  };
+  S.add = function (spec, b) {
+    b = b || cur();
+    spec = spec || {};
+    var nm = trim(spec.name);
+    if (!nm) return { ok: false, problems: [{ level: 'error', message: 'A scene needs a name.' }] };
+    var r = E.add({ name: nm, trigger: 'call', chapter: spec.chapter || '' }, b);
+    if (!r.ok) return r;
+    var parsed = spec.text ? S.parse(spec.text, b) : { cmds: [], problems: [] };
+    if (parsed.problems.length) { E.remove(r.record.id, b); return { ok: false, problems: parsed.problems.map(function (p) { return { level: 'error', message: p.message }; }) }; }
+    var e = E.edit(r.record.id, function (rec) { rec.kind = 'scene'; rec.scene = E.SCENES.indexOf(spec.scene) >= 0 ? spec.scene : 'custom'; rec.pages = [{ cmds: parsed.cmds }]; delete rec.priority; }, b);
+    return e;
+  };
+  S.remove = function (id, b) { var rec = (b || cur()).story.records.evt_[id]; return rec && rec.kind === 'scene' ? E.remove(id, b) : { ok: false, message: 'That is not a scene.' }; };
+
+  // ---------------------------------------------------------------- export and import
+  // One file for every scene:  == Name | slot | chapter name  then the screenplay, scenes in name order.
+  S.exportText = function (b) {
+    b = b || cur();
+    var out = ['# Saga Studio scenes. A line starting with == begins a scene: == Name | slot | chapter. Slots: ' + E.SCENES.join(', ') + '.', ''];
+    S.list(b).forEach(function (r) {
+      var ch = r.chapter && STORY.chapters(b).filter(function (c) { return c.id === r.chapter; })[0];
+      out.push('== ' + r.name + ' | ' + (r.scene || 'custom') + (ch ? ' | ' + (ch.name || ch.id) : ''));
+      out.push(S.simple(r) ? S.format(S.cmdsOf(r), b) : '# This scene holds commands a screenplay cannot write. Edit it in the Events tab.');
+      out.push('');
+    });
+    return out.join('\n');
+  };
+  // Reads exportText's format (or any text with == headers). A scene whose name matches an existing scene replaces its commands;
+  // a new name makes a custom scene. Nothing is written when any scene has a problem. Returns {ok, made, updated, skipped, problems}.
+  S.importText = function (text, b) {
+    b = b || cur();
+    var blocks = [], curB = null;
+    String(text || '').split(/\r?\n/).forEach(function (ln) {
+      var h = /^==\s*(.+)$/.exec(ln);
+      if (h) { var p = h[1].split('|').map(trim); curB = { name: p[0], scene: p[1] || '', chapter: p[2] || '', lines: [] }; blocks.push(curB); }
+      else if (curB) curB.lines.push(ln);
+    });
+    if (!blocks.length) return { ok: false, problems: [{ level: 'error', message: 'No scenes found. Each scene starts with a line like == The Opening | opening.' }], made: [], updated: [], skipped: [] };
+    var problems = [], plan = [];
+    var chapters = STORY.chapters(b);
+    blocks.forEach(function (bl) {
+      if (!bl.name) { problems.push({ level: 'error', message: 'A scene has no name after ==.' }); return; }
+      var body = bl.lines.join('\n'), onlyNote = !body.split('\n').some(function (l) { return trim(l) && trim(l).charAt(0) !== '#'; }), r = S.parse(body, b);
+      if (r.problems.length) { r.problems.forEach(function (p) { problems.push({ level: 'error', message: bl.name + ': ' + p.message }); }); return; }
+      var have = S.list(b).filter(function (x) { return trim(x.name).toLowerCase() === trim(bl.name).toLowerCase(); })[0];
+      var ch = bl.chapter ? chapters.filter(function (c) { return trim(c.name || c.id).toLowerCase() === bl.chapter.toLowerCase() || c.id === bl.chapter; })[0] : null;
+      plan.push({ bl: bl, cmds: r.cmds, have: have, ch: ch ? ch.id : '', note: onlyNote });
+    });
+    if (problems.length) return { ok: false, problems: problems, made: [], updated: [], skipped: [] };
+    var made = [], updated = [], skipped = [];
+    plan.forEach(function (p) {
+      if (p.have) {
+        if (!S.simple(p.have) && p.note) { skipped.push(p.bl.name); return; }
+        var r = E.updatePage(p.have.id, 0, { cmds: p.cmds }, b);
+        if (r.ok) updated.push(p.bl.name); else skipped.push(p.bl.name);
+      } else {
+        var a = S.add({ name: p.bl.name, scene: p.bl.scene, chapter: p.ch, text: S.format(p.cmds, b) }, b);
+        if (a.ok) made.push(p.bl.name); else skipped.push(p.bl.name);
+      }
+    });
+    return { ok: true, made: made, updated: updated, skipped: skipped, problems: [] };
+  };
+})();
+// === STORY:SCENES END ===
 // === STORY:ENDINGS BEGIN ===
 (function () {
   'use strict';
@@ -9779,7 +10060,7 @@ var ENGINE_STORY = (function () {
   C.pathText = function (path) { return (path || []).filter(function (s) { return s.by !== 'newGame'; }).map(C.stepText); };
 
   // ---------------------------------------------------------------- static readings for the smells
-  var INERT = { face: 1, fade: 1, gil: 1, moveActor: 1, music: 1, party: 1, sfx: 1, text: 1, vehicle: 1, wait: 1, changeMap: 1 };
+  var INERT = { face: 1, fade: 1, gil: 1, moveActor: 1, music: 1, party: 1, sfx: 1, text: 1, vehicle: 1, wait: 1, changeMap: 1, card: 1, flash: 1, shake: 1 };
   function inertList(list) {
     var ok = true;
     if (!Array.isArray(list)) return true;
@@ -10067,7 +10348,7 @@ var ENGINE_STORY = (function () {
   D.SHELL = {
     provides: [
       'input: offer the moves ENGINE_STORY.host.moves(game, state) returns for the map the player stands on, and play the one chosen with ENGINE_STORY.host.play',
-      'render: draw each effect the effect hook receives (text, choice, fade, face, moveActor, changeMap, vehicle, wait) with ENGINE_RENDER on a canvas the shell owns',
+      'render: draw each effect the effect hook receives (text, choice, card, flash, shake, fade, face, moveActor, changeMap, vehicle, wait) with ENGINE_RENDER on a canvas the shell owns',
       'audio: play music (a role key or a mus_) and sfx effects with ENGINE_AUDIO, starting audio only after a user gesture',
       'battle: answer each battle question by running ENGINE_BATTLE on its trp with a party built from state.party, and report the outcome through OUTCOMES',
       'saves: keep ENGINE_STORY.save.toSave(state, game.idx) in storage the shell owns (slot count and keys are the shell\'s), and restore with ENGINE_STORY.save.fromSave'
@@ -11845,6 +12126,24 @@ var ENGINE_STORY = (function () {
         else { var pth = textInput((c.path || []).join(' '), 'Path', 200); add(field('Path', pth, 'Steps separated by spaces: up, down, left, right.'), function () { c.who = w.who; c.path = pth.value.toLowerCase().split(/[\s,]+/).filter(function (x) { return !!x; }); }); }
         break;
       }
+      case 'card': {
+        var ct = el('textarea', 'inp'); ct.rows = 3; ct.maxLength = 400; ct.value = c.text || ''; ct.setAttribute('aria-label', 'Card text');
+        var cs = textInput(c.sub || '', 'Smaller line', 200), cst = selectOf([['narration', 'Narration'], ['title', 'Title'], ['chapter', 'Chapter'], ['end', 'The end']], c.style || 'narration', 'Style');
+        var ch0 = numInput(c.hold === undefined ? 180 : c.hold, 'Frames'), cb = { v: c.bgd || '' };
+        add(field('Text', ct, 'Press Enter for a new line. A card fills the screen.')); add(field('Smaller line', cs)); add(field('Style', cst));
+        add(field('Hold (frames, 60 is about a second, 0 waits for a key)', ch0)); add(pickField('Backdrop (optional)', cb, 'v', 'bgd_', 'Choose a backdrop'), function () { c.text = ct.value; if (cs.value.trim()) c.sub = cs.value.trim(); else delete c.sub; c.style = cst.value; c.hold = Math.max(0, intOf(ch0, 180)); if (cb.v) c.bgd = cb.v; else delete c.bgd; });
+        break;
+      }
+      case 'flash': {
+        var fc = selectOf([['white', 'White'], ['red', 'Red'], ['gold', 'Gold']], c.color || 'white', 'Color'), ff2 = numInput(c.frames || 20, 'Frames');
+        add(field('Color', fc)); add(field('Frames', ff2), function () { c.color = fc.value; c.frames = intOf(ff2, 20); });
+        break;
+      }
+      case 'shake': {
+        var sp = selectOf([['1', 'Small'], ['2', 'Medium'], ['3', 'Large']], String(c.power || 2), 'Strength'), sf = numInput(c.frames || 40, 'Frames');
+        add(field('Strength', sp)); add(field('Frames', sf), function () { c.power = intOf(sp, 2); c.frames = intOf(sf, 40); });
+        break;
+      }
       case 'wait': { var fr = numInput(c.frames || 30, 'Frames'); add(field('Frames (60 is about one second)', fr), function () { c.frames = intOf(fr, 30); }); break; }
       case 'fade': {
         var to = selectOf([['out', 'Fade out'], ['in', 'Fade in']], c.to || 'out', 'Fade'), ff = numInput(c.frames || 30, 'Frames');
@@ -12252,6 +12551,140 @@ var ENGINE_STORY = (function () {
   Kit.jump.register({ test: function (rid) { return Kit.ids.prefixOf(rid) === 'evt_'; }, name: function (rid) { return nameOf(rid, rid); }, go: function (rid) { if (!Kit.go('events')) return false; focus(rid); return true; } });
 })();
 // === WS:EVENTS END ===
+// === WS:SCENES BEGIN ===
+(function () {
+  'use strict';
+  // The Scenes tab: every cutscene as a screenplay you can edit as words, plus a new scene, an import, and an export. The
+  // scaffold writes a scene for the opening, each chapter card, each boss's arrival and fall, and each ending; yours play
+  // wherever an event runs them. Logic lives in STORY.scenes (src/story-scenes.js). The title screen is the Art stage's.
+  var U = Kit.util, el = U.el, esc = U.esc, S = STORY.scenes, E = STORY.events;
+  function cur() { return Kit.bundle.current(); }
+  function UI() { return STORY.ui; }
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : (many || one + 's')); }
+  function chName(id) { var c = STORY.chapters().filter(function (x) { return x.id === id; })[0]; return c ? c.name || id : id; }
+  var st = STORY.scenesUi = { open: {}, draft: {}, help: false };
+  var SLOT_LABEL = { opening: 'Opening', chapter: 'Chapter cards', boss: 'Boss arrives', victory: 'Boss falls', ending: 'Endings', custom: 'Yours' };
+  var HELP = [
+    'CARD narration: The kingdom is falling.', 'CARD chapter 180: Chapter 1 | The Vale of Saint Anselm', 'CARD end: The End | The Open Sky',
+    'SAY Agustin: Hello. / We leave at dawn.', 'NARRATE: The wind rises.', 'FADE out 30     FLASH red 24     SHAKE 2 50     WAIT 60',
+    'MUSIC town     MUSIC STOP     SFX sfx_id     RUN Another Scene'
+  ];
+
+  function redraw() {
+    var host = document.getElementById('ws'), top = host ? host.scrollTop : 0, win = window.pageYOffset || 0;
+    Kit.rerender();
+    var h2 = document.getElementById('ws');
+    if (h2) h2.scrollTop = top;
+    if (win > 0) window.scrollTo(0, win);
+  }
+  function problemText(res) { return (res.problems || []).map(function (p) { return p.message; }).join(' ') || res.message || 'That change was not saved.'; }
+
+  function sceneItem(rec, b) {
+    var wrap = el('div', 'fg-item ev-item'), open = !!st.open[rec.id], simple = S.simple(rec), users = E.usedBy ? E.usedBy(rec.id, b) : [];
+    wrap.dataset.scene = rec.id;
+    var meta = UI().chip('chip-accent', SLOT_LABEL[rec.scene] || 'Scene') + (rec.chapter ? ' ' + UI().chip('chip-muted', chName(rec.chapter)) : '') +
+      (rec.origin === 'user' ? ' ' + UI().chip('chip-muted', 'yours') : E.isEdited(rec) ? ' ' + UI().chip('chip-muted', 'edited') : '') +
+      (users.length ? '' : ' ' + UI().chip('chip-warning', 'nothing plays it', 'No event runs this scene. Add a Run another event command that points at it.'));
+    var head = el('button', 'btn fg-head', '<span class="fg-name">' + esc(rec.name) + '</span><span class="fg-meta">' + meta + '</span>');
+    head.type = 'button'; head.setAttribute('aria-expanded', open ? 'true' : 'false');
+    var body = el('div', 'fg-body'); body.hidden = !open;
+    function fill() {
+      U.clear(body);
+      if (rec.notes && rec.origin !== 'user') body.appendChild(el('p', 'ev-notes muted', esc(rec.notes)));
+      var ta = el('textarea', 'inp sc-script'); ta.rows = Math.min(16, Math.max(5, S.cmdsOf(rec).length + 2)); ta.spellcheck = false; ta.setAttribute('aria-label', 'Screenplay for ' + rec.name);
+      ta.value = st.draft[rec.id] !== undefined ? st.draft[rec.id] : S.format(S.cmdsOf(rec), b);
+      var msg = el('div', 'field-msg');
+      if (!simple) {
+        ta.readOnly = true;
+        body.appendChild(el('p', 'msg msg-warning', 'This scene holds a choice, a condition, a battle, or more than one page, which a screenplay cannot write. Edit it in the Events tab.'));
+      } else ta.addEventListener('input', function () { st.draft[rec.id] = ta.value; });
+      body.appendChild(ta); body.appendChild(msg);
+      var row = el('div', 'btn-row');
+      if (simple) row.appendChild(UI().button('Save scene', 'check', 'btn-primary', function () {
+        var r = S.save(rec.id, ta.value, cur());
+        if (!r.ok) { msg.innerHTML = '<span class="msg msg-error">' + esc(problemText(r)) + '</span>'; return; }
+        delete st.draft[rec.id]; Kit.ui.toast('Scene saved.', 'ok'); redraw();
+      }));
+      row.appendChild(UI().button('Open in Events', 'spark', '', function () { if (Kit.go('events') !== false && STORY.WS && STORY.WS.events && STORY.WS.events.focus) STORY.WS.events.focus(rec.id); }));
+      if (rec.origin === 'generated') row.appendChild(UI().button('Reset to generated', 'undo', '', function () { var r = E.reset(rec.id, cur()); if (!r.ok) Kit.ui.toast(problemText(r), 'warn', 5000); else { delete st.draft[rec.id]; Kit.ui.toast('Scene reset.', 'ok'); redraw(); } }));
+      if (rec.origin === 'user') row.appendChild(UI().button('Delete', 'x', '', function () { Kit.ui.confirm({ title: 'Delete ' + rec.name + '?', okLabel: 'Delete scene', message: users.length ? plural(users.length, 'event') + ' run it and will point at nothing.' : 'Nothing runs it.' }).then(function (ok) { if (!ok) return; S.remove(rec.id, cur()); Kit.ui.toast('Scene deleted.', 'ok'); redraw(); }); }));
+      body.appendChild(row);
+      if (users.length) body.appendChild(el('p', 'muted', 'Played by ' + users.map(function (u) { return esc(u.name); }).join(', ') + '.'));
+    }
+    if (open) fill();
+    head.addEventListener('click', function () {
+      st.open[rec.id] = body.hidden;
+      if (body.hidden) fill();
+      body.hidden = !body.hidden; head.setAttribute('aria-expanded', body.hidden ? 'false' : 'true');
+    });
+    wrap.appendChild(head); wrap.appendChild(body);
+    return wrap;
+  }
+
+  function newScene() {
+    var body = el('div', 'ev-dlg'), nm = el('input', 'inp'), slot = el('select', 'inp'), ch = el('select', 'inp');
+    nm.type = 'text'; nm.maxLength = 120; nm.setAttribute('aria-label', 'Name');
+    E.SCENES.forEach(function (k) { var o = el('option', null, esc(SLOT_LABEL[k])); o.value = k; slot.appendChild(o); }); slot.value = 'custom';
+    var o0 = el('option', null, 'No chapter'); o0.value = ''; ch.appendChild(o0);
+    STORY.chapters().forEach(function (c) { var o = el('option', null, esc(c.name || c.id)); o.value = c.id; ch.appendChild(o); });
+    [['Name', nm], ['What it is for', slot], ['Chapter', ch]].forEach(function (x) { var f = el('div', 'field'); f.appendChild(el('label', 'field-label', x[0])); f.appendChild(x[1]); body.appendChild(f); });
+    var msg = el('div', 'field-msg'); body.appendChild(msg);
+    Kit.ui.dialog({ title: 'New scene', body: body, actions: [{ label: 'Cancel', kind: 'ghost', value: null }, { label: 'Add', kind: 'primary', onClick: function () {
+      var r = S.add({ name: nm.value, scene: slot.value, chapter: ch.value, text: 'CARD narration: ...' }, cur());
+      if (!r.ok) { msg.innerHTML = '<span class="msg msg-error">' + esc(problemText(r)) + '</span>'; return false; }
+      st.open[r.record.id] = true; Kit.ui.toast('Scene added. Add a Run another event command where it should play.', 'ok', 6000); redraw();
+    } }] });
+  }
+  function importScenes() {
+    var inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.txt,.md,text/plain'; inp.style.display = 'none';
+    inp.addEventListener('change', function () {
+      var f = inp.files && inp.files[0];
+      if (!f) return;
+      var rd = new FileReader();
+      rd.onload = function () {
+        var r = S.importText(String(rd.result || ''), cur());
+        if (!r.ok) { Kit.ui.toast(problemText(r), 'warn', 9000); return; }
+        Kit.ui.toast(plural(r.made.length, 'scene') + ' added, ' + plural(r.updated.length, 'scene') + ' replaced' + (r.skipped.length ? ', ' + r.skipped.length + ' skipped' : '') + '.', 'ok', 6000); redraw();
+      };
+      rd.readAsText(f);
+    });
+    document.body.appendChild(inp); inp.click(); setTimeout(function () { U.detach(inp); }, 60000);
+  }
+
+  function render(host) {
+    var b = cur(), list = S.list(b), exp = E.expected(b);
+    var head = el('section', 'panel');
+    head.innerHTML = '<h2 class="panel-title">Scenes</h2><p class="muted fg-lead">Cutscenes: full screen cards, flashes, shakes, fades, music, and spoken lines, written as a screenplay. The game opens on the premise, shows a card for each chapter, stages each boss, and ends with cards for the epilogue. Edit any of them here, write your own, or import a whole set from a text file.</p>';
+    head.appendChild(el('div', 'fg-stats', UI().chip('chip-accent', plural(list.length, 'scene')) + (exp.missing || exp.stale ? ' ' + UI().chip('chip-warning', exp.missing ? 'not built yet' : 'out of date', 'Press Update events on the Events tab to build the scenes the story asks for.') : '')));
+    var row = el('div', 'btn-row');
+    row.appendChild(UI().button('New scene', 'plus', 'btn-primary', newScene));
+    row.appendChild(UI().button('Import scenes', 'upload', '', importScenes));
+    row.appendChild(UI().button('Export scenes', 'download', '', function () { U.download('scenes.txt', S.exportText(cur()), 'text/plain'); }));
+    row.appendChild(UI().button(st.help ? 'Hide the screenplay guide' : 'Screenplay guide', 'book', '', function () { st.help = !st.help; redraw(); }));
+    head.appendChild(row);
+    if (st.help) head.appendChild(el('pre', 'sc-help', esc(HELP.join('\n') + '\n\nOne command to a line. A card number is its hold in frames (60 is about a second); 0 waits for a key. The words after | are a smaller line. Lines starting with # are notes. Import files start each scene with == Name | slot | chapter.')));
+    host.appendChild(head);
+    var title = el('section', 'panel fg-card');
+    title.appendChild(el('h3', 'section-h', 'Title screen'));
+    title.appendChild(el('p', 'muted', 'The title screen belongs to the Art stage: its text, size, layout, colors, credit line, and backdrop are set in Art and Audio, under the UI kit. This tab stages everything after it.'));
+    host.appendChild(title);
+    var groups = {};
+    list.forEach(function (r) { (groups[r.scene || 'custom'] = groups[r.scene || 'custom'] || []).push(r); });
+    E.SCENES.forEach(function (k) {
+      if (!groups[k]) return;
+      var p = el('section', 'panel fg-card');
+      p.appendChild(el('h3', 'section-h', SLOT_LABEL[k]));
+      var items = el('div', 'fg-list');
+      groups[k].forEach(function (r) { items.appendChild(sceneItem(r, b)); });
+      p.appendChild(items); host.appendChild(p);
+    });
+    if (!list.length) host.appendChild(el('div', 'empty-line', 'No scenes yet. Build the events from the world on the Events tab and the opening, chapter, boss, and ending scenes appear here.'));
+  }
+  function focus(id) { if (id) { st.open[id] = true; } }
+  STORY.WS = STORY.WS || {};
+  STORY.WS.scenes = { render: render, focus: focus };
+})();
+// === WS:SCENES END ===
 // === WS:ENDINGS BEGIN ===
 (function () {
   'use strict';
@@ -12599,7 +13032,7 @@ var ENGINE_STORY = (function () {
   // are built from parts so this fence never finds itself.
   // FILES is the game kit, written in by build.js: every engine a game loads, in load order, with its owner, version,
   // size, and sha256 (over the file with any bundle hash line removed).
-  var ENG = STORY.engines = { FILE: 'engine-story.js', GLOBAL: 'ENGINE_STORY', FILES: [{"key":"render","file":"engine-render.js","global":"ENGINE_RENDER","owner":147,"version":"1.0.0","bytes":222224,"sha256":"a0bd495cd498092b02034619f6ea390e94e9ab013c0c31ee61234f50bd2a50b8"},{"key":"audio","file":"engine-audio.js","global":"ENGINE_AUDIO","owner":147,"version":"1.0.0","bytes":52509,"sha256":"4b77f7e557628e21330c7ca742cfb6664f0fd615f33bb40a9e5b16fb6751207a"},{"key":"world","file":"engine-world.js","global":"ENGINE_WORLD","owner":148,"version":"1.0.0","bytes":171086,"sha256":"31e79fc9424c2c6aab2bc4a5a3e5db6aec38e69aa6aada73eaaabed686ccebaa"},{"key":"battle","file":"engine-battle.js","global":"ENGINE_BATTLE","owner":146,"version":"1.0.0","bytes":64358,"sha256":"2f522032c65afb8b9497a4d79b388766a42e0691fd612a2e3ce835caf46b67fa"},{"key":"story","file":"engine-story.js","global":"ENGINE_STORY","owner":149,"version":"1.0.0","bytes":143472,"sha256":"752780347ba7abdd9aedfaa5b13e7df2877cb0c304aac6ae98da5af299f482f9"}] };
+  var ENG = STORY.engines = { FILE: 'engine-story.js', GLOBAL: 'ENGINE_STORY', FILES: [{"key":"render","file":"engine-render.js","global":"ENGINE_RENDER","owner":147,"version":"1.0.0","bytes":222224,"sha256":"a0bd495cd498092b02034619f6ea390e94e9ab013c0c31ee61234f50bd2a50b8"},{"key":"audio","file":"engine-audio.js","global":"ENGINE_AUDIO","owner":147,"version":"1.0.0","bytes":52509,"sha256":"4b77f7e557628e21330c7ca742cfb6664f0fd615f33bb40a9e5b16fb6751207a"},{"key":"world","file":"engine-world.js","global":"ENGINE_WORLD","owner":148,"version":"1.0.0","bytes":171086,"sha256":"31e79fc9424c2c6aab2bc4a5a3e5db6aec38e69aa6aada73eaaabed686ccebaa"},{"key":"battle","file":"engine-battle.js","global":"ENGINE_BATTLE","owner":146,"version":"1.0.0","bytes":64358,"sha256":"2f522032c65afb8b9497a4d79b388766a42e0691fd612a2e3ce835caf46b67fa"},{"key":"story","file":"engine-story.js","global":"ENGINE_STORY","owner":149,"version":"1.0.0","bytes":145705,"sha256":"0428b9144ee4b81d2c5bbc18ac110170247552b178486a88627a2908099f674e"}] };
   ENG.LOAD_ORDER = (ENG.FILES || []).map(function (f) { return f.file; });
   ENG.markers = function () { var f = '// === ENGINE:' + 'STORY '; return [f + 'BEGIN ===', f + 'END ===']; };
   ENG.cut = function (text) {
@@ -13029,7 +13462,8 @@ var ENGINE_STORY = (function () {
     ['flags', 'Flags', 'key', 'Every story flag with who reads and who sets it, and the table binding each Day 148 gate key to a flag, unbound keys first.', 'Phase 2'],
     ['quests', 'Quests', 'scroll', 'Main, side, and B story quests as state machines: stages left to right, exclusive branches fanning out, failure in red, and a stage editor.', 'Phase 3'],
     ['dialogue', 'Dialogue', 'book', 'Dialogue graphs per speaker with a node list, a graph, a line editor, a preview runner, and optional drafting with Claude.', 'Phase 4'],
-    ['events', 'Events', 'spark', 'Events and cutscenes as nested command lists, with a text playtester, a live flag and quest inspector, and Win and Lose for battles.', 'Phase 5']
+    ['events', 'Events', 'spark', 'Events and cutscenes as nested command lists, with a text playtester, a live flag and quest inspector, and Win and Lose for battles.', 'Phase 5'],
+    ['scenes', 'Scenes', 'book', 'Cutscenes written as a screenplay: the opening, chapter cards, boss moments, and endings, with import and export.', 'Phase 5']
   ];
 
   // ---------------------------------------------------------------- mount

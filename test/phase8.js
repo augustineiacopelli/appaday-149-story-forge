@@ -116,7 +116,7 @@ const stripSdqFlag = (b) => { const c = JSON.parse(J(b)); Object.values((c.rules
     check(fx + ': the manifest names forge 149, the bundle hash, nothing unresolved, and the five engine load order', man.forge === 149 && man.bundleHash === fin.hash && man.unresolved.length === 0 && J(man.loadOrder) === J(KIT) && man.engines.length === 5);
     check(fx + ': the day150 block is complete: contract 1, engines with sha256, api, new game, opening, saves, bosses, battle, effects, golden, endings, shell',
       !!d && d.contract === 1 && J(d.loadOrder) === J(KIT) && d.engines.every((e) => /^[0-9a-f]{64}$/.test(e.sha256)) && !!d.api.load && !!d.newGame && d.opening.steps.length > 0 && d.opening.faults === 0 &&
-      d.opening.firstMoves.length > 0 && d.saves.derived.length > 0 && d.bosses.length > 0 && d.bosses.every((x) => x.troop && x.evt) && !!d.battle.outcomes && d.effects.commands.length === 21 &&
+      d.opening.firstMoves.length > 0 && d.saves.derived.length > 0 && d.bosses.length > 0 && d.bosses.every((x) => x.troop && x.evt) && !!d.battle.outcomes && d.effects.commands.length === 24 &&
       !!d.golden && d.golden.full && d.golden.steps.length > 0 && d.endings.length >= 1 && d.shell.provides.length === 5 && d.shell.never.indexOf('Kit or STORY') >= 0, d && { opening: d.opening.steps.length, bosses: d.bosses });
     check(fx + ': the opening starts in the first chapter, and the start is the overworld', d.opening.chapter === fb.charter.sections.chapters[0].id && !!d.start.overworld);
     check(fx + ': every boss names its troop source, and an empty world slot is filled from the story side only', d.bosses.every((x) => {

@@ -17,7 +17,7 @@
   D.SHELL = {
     provides: [
       'input: offer the moves ENGINE_STORY.host.moves(game, state) returns for the map the player stands on, and play the one chosen with ENGINE_STORY.host.play',
-      'render: draw each effect the effect hook receives (text, choice, fade, face, moveActor, changeMap, vehicle, wait) with ENGINE_RENDER on a canvas the shell owns',
+      'render: draw each effect the effect hook receives (text, choice, card, flash, shake, fade, face, moveActor, changeMap, vehicle, wait) with ENGINE_RENDER on a canvas the shell owns',
       'audio: play music (a role key or a mus_) and sfx effects with ENGINE_AUDIO, starting audio only after a user gesture',
       'battle: answer each battle question by running ENGINE_BATTLE on its trp with a party built from state.party, and report the outcome through OUTCOMES',
       'saves: keep ENGINE_STORY.save.toSave(state, game.idx) in storage the shell owns (slot count and keys are the shell\'s), and restore with ENGINE_STORY.save.fromSave'

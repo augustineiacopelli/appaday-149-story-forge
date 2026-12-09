@@ -133,7 +133,7 @@ function playEvent(ES, idx, state, evt, choices) {
       const ends = [s0, sA, sB, sAB].map((s) => { const o = run(s); return o.r.state.ending; });
       check('the finale event, run by the engine, plays the same ending X.pick names for each of the four states', ends.join() === [byOrder[0].id, byOrder[1].id, byOrder[2].id, byOrder[2].id].join(), ends);
       const keptRun = run(sA);
-      const texts = keptRun.effects.filter((e) => e && e.kind === 'text').map((e) => (e.lines || []).join(' ')).join(' ');
+      const texts = keptRun.effects.filter((e) => e && (e.kind === 'text' || e.kind === 'card')).map((e) => e.kind === 'card' ? String(e.text || '') : (e.lines || []).join(' ')).join(' ');
       const musics = keptRun.effects.filter((e) => e && e.kind === 'music').map((e) => e.role || e.mus);
       check('the epilogue is shown before the end, and the credits music is the ending role', /The Courier keeps the message sealed\./.test(texts) && musics.indexOf('ending:2') >= 0, { texts, musics, kinds: keptRun.effects.map((e) => e && e.kind), sample: keptRun.effects.slice(0, 6) });
       check('three endings: the validator has no errors, with the earned quests resolving; the only findings are unscored credits music', Kit.validate.summary(Kit.refreshValidation()).errors === 0 && X.problems(b).every((p2) => p2.level === 'warning' && p2.code === 'unscored'), { sum: Kit.validate.summary(Kit.refreshValidation()), p: X.problems(b) });
@@ -193,7 +193,7 @@ function playEvent(ES, idx, state, evt, choices) {
     check('demo: the first option plays Delivered and the second plays Kept', o0.r.state.ending === del.id && o1.r.state.ending === kept.id);
     check('demo: X.pick agrees with the engine for both states', X.pick(o0.r.state, b).id === del.id && X.pick(o1.r.state, b).id === kept.id);
     const musicOf = (o) => o.effects.filter((e) => e && e.kind === 'music').map((e) => e.role).join();
-    check('demo: each ending plays its credits music and shows its epilogue before it ends', musicOf(o0) === 'ending:1' && musicOf(o1) === 'ending:2' && o1.effects.some((e) => e && e.kind === 'text' && /Courier keeps the message sealed/.test((e.lines || []).join(' '))) && o0.effects.some((e) => e && e.kind === 'text' && /read aloud/.test((e.lines || []).join(' '))), { m0: musicOf(o0), m1: musicOf(o1), kinds: o1.effects.map((e) => e && e.kind) });
+    check('demo: each ending plays its credits music and shows its epilogue before it ends', musicOf(o0) === 'ending:1' && musicOf(o1) === 'ending:2' && o1.effects.some((e) => e && (e.kind === 'text' || e.kind === 'card') && /Courier keeps the message sealed/.test((e.kind === 'card' ? [e.text] : (e.lines || [])).join(' '))) && o0.effects.some((e) => e && (e.kind === 'text' || e.kind === 'card') && /read aloud/.test((e.kind === 'card' ? [e.text] : (e.lines || [])).join(' '))), { m0: musicOf(o0), m1: musicOf(o1), kinds: o1.effects.map((e) => e && e.kind) });
     const draft = JSON.parse(Kit.buildExport('draft', { engines: false }).files[0].text);
     const replay = (X2) => {
       const ix = X2.index.build({ records: draft.story.records, bindings: draft.story.bindings, npcDialogue: draft.story.npcDialogue }, ext(draft));

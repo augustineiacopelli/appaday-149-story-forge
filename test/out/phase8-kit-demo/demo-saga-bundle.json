@@ -5,8 +5,8 @@
     "bundleId": "bnd_ambj39rvralg",
     "title": "Demo Saga",
     "createdAt": "2026-10-01T18:12:57.020Z",
-    "updatedAt": "2026-10-03T23:51:41.337Z",
-    "contentHash": "01cc6d6d5f11c9f86c06cec62f6d4920edca2498817293f9c5f6606f20cf931b",
+    "updatedAt": "2026-12-09T16:20:13.511Z",
+    "contentHash": "67c30a9d894a947d51f99c853ad059d667c50fefdad7a2d87ea72e7f2a38d9d9",
     "opened": [
       "charter",
       "rules",
@@ -35,7 +35,7 @@
       },
       "149": {
         "status": "final",
-        "exportedAt": "2026-10-03T23:51:41.338Z",
+        "exportedAt": "2026-12-09T16:20:13.511Z",
         "storyVersion": "1.0.0",
         "engineVersion": "1.0.0",
         "charterVersion": 1,
@@ -22150,11 +22150,19 @@
                   ]
                 },
                 {
+                  "op": "callEvent",
+                  "evt": "evt_evt_scene_boss_chp_the_far_shore_izf4_8gr3"
+                },
+                {
                   "op": "startBattle",
                   "win": [
                     {
                       "op": "music",
                       "role": "victory"
+                    },
+                    {
+                      "op": "callEvent",
+                      "evt": "evt_evt_scene_victory_chp_the_far_shore_izf4_oegd"
                     },
                     {
                       "op": "setFlag",
@@ -22183,7 +22191,7 @@
           "kind": "boss",
           "chapter": "chp_the_far_shore_izf4",
           "priority": 10,
-          "gen": "86881e58:1"
+          "gen": "f63a862e:1"
         },
         "evt_evt_boss_chp_the_lowlands_auem_kkvs": {
           "id": "evt_evt_boss_chp_the_lowlands_auem_kkvs",
@@ -22235,11 +22243,19 @@
                   ]
                 },
                 {
+                  "op": "callEvent",
+                  "evt": "evt_evt_scene_boss_chp_the_lowlands_auem_x3vr"
+                },
+                {
                   "op": "startBattle",
                   "win": [
                     {
                       "op": "music",
                       "role": "victory"
+                    },
+                    {
+                      "op": "callEvent",
+                      "evt": "evt_evt_scene_victory_chp_the_lowlands_auem_5s9n"
                     },
                     {
                       "op": "setFlag",
@@ -22274,7 +22290,7 @@
           "kind": "boss",
           "chapter": "chp_the_lowlands_auem",
           "priority": 10,
-          "gen": "b4d2284c:1"
+          "gen": "5a17f1d5:1"
         },
         "evt_evt_exit_chp_the_lowlands_auem_2248": {
           "id": "evt_evt_exit_chp_the_lowlands_auem_2248",
@@ -22409,10 +22425,8 @@
                       "role": "ending:2"
                     },
                     {
-                      "op": "text",
-                      "lines": [
-                        "The Courier keeps the message sealed."
-                      ]
+                      "op": "callEvent",
+                      "evt": "evt_evt_scene_ending_end_end_2_kept_6lzb_0ac6"
                     },
                     {
                       "op": "ending",
@@ -22425,10 +22439,8 @@
                       "role": "ending:1"
                     },
                     {
-                      "op": "text",
-                      "lines": [
-                        "The message is read aloud."
-                      ]
+                      "op": "callEvent",
+                      "evt": "evt_evt_scene_ending_end_end_1_delivered_vlh_aokn"
                     },
                     {
                       "op": "ending",
@@ -22443,7 +22455,7 @@
           "kind": "finale",
           "chapter": "chp_the_far_shore_izf4",
           "priority": 20,
-          "gen": "3dcc1ac5:1"
+          "gen": "af149628:1"
         },
         "evt_evt_open_chp_the_far_shore_izf4_rlyf": {
           "id": "evt_evt_open_chp_the_far_shore_izf4_rlyf",
@@ -22482,16 +22494,19 @@
                   "role": "field:eastland"
                 },
                 {
-                  "op": "text",
-                  "lines": [
-                    "Chapter 2: The Far Shore.",
-                    "Across the pass, the message finds its reader."
-                  ]
+                  "op": "callEvent",
+                  "evt": "evt_evt_scene_chapter_chp_the_far_shore_izf4_5s5m"
                 },
                 {
                   "op": "fade",
                   "to": "in",
                   "frames": 30
+                },
+                {
+                  "op": "text",
+                  "lines": [
+                    "Across the pass, the message finds its reader."
+                  ]
                 },
                 {
                   "op": "questStage",
@@ -22505,7 +22520,7 @@
           "kind": "open",
           "chapter": "chp_the_far_shore_izf4",
           "priority": 0,
-          "gen": "5e7ed83b:1"
+          "gen": "f4914bc6:1"
         },
         "evt_evt_open_chp_the_lowlands_auem_7aom": {
           "id": "evt_evt_open_chp_the_lowlands_auem_7aom",
@@ -22534,16 +22549,23 @@
                   "role": "field:westland"
                 },
                 {
-                  "op": "text",
-                  "lines": [
-                    "Chapter 1: The Lowlands.",
-                    "The message is handed over and the journey begins."
-                  ]
+                  "op": "callEvent",
+                  "evt": "evt_evt_scene_opening_lqzr"
+                },
+                {
+                  "op": "callEvent",
+                  "evt": "evt_evt_scene_chapter_chp_the_lowlands_auem_ccwq"
                 },
                 {
                   "op": "fade",
                   "to": "in",
                   "frames": 30
+                },
+                {
+                  "op": "text",
+                  "lines": [
+                    "The message is handed over and the journey begins."
+                  ]
                 },
                 {
                   "op": "questStage",
@@ -22557,7 +22579,7 @@
           "kind": "open",
           "chapter": "chp_the_lowlands_auem",
           "priority": 0,
-          "gen": "9dca47d9:1"
+          "gen": "5c6d9960:1"
         },
         "evt_evt_prize_chp_the_far_shore_izf4_ykaj": {
           "id": "evt_evt_prize_chp_the_far_shore_izf4_ykaj",
@@ -22679,6 +22701,284 @@
           "chapter": "chp_the_lowlands_auem",
           "priority": 10,
           "gen": "c3372aea:1"
+        },
+        "evt_evt_scene_boss_chp_the_far_shore_izf4_8gr3": {
+          "id": "evt_evt_scene_boss_chp_the_far_shore_izf4_8gr3",
+          "name": "Scene: the boss appears, The Far Shore",
+          "key": "evt|scene|boss|chp_the_far_shore_izf4",
+          "origin": "generated",
+          "notes": "A cutscene. It plays only when another event runs it. Edit it in the Scenes tab, or write your own and add a Run another event command where it should play.",
+          "tags": [],
+          "trigger": "call",
+          "scene": "boss",
+          "pages": [
+            {
+              "cmds": [
+                {
+                  "op": "shake",
+                  "frames": 50,
+                  "power": 2
+                },
+                {
+                  "op": "flash",
+                  "frames": 24,
+                  "color": "red"
+                },
+                {
+                  "op": "card",
+                  "style": "chapter",
+                  "text": "The Warden",
+                  "hold": 100
+                }
+              ]
+            }
+          ],
+          "kind": "scene",
+          "chapter": "chp_the_far_shore_izf4",
+          "priority": 0,
+          "gen": "8cb655ec:1"
+        },
+        "evt_evt_scene_boss_chp_the_lowlands_auem_x3vr": {
+          "id": "evt_evt_scene_boss_chp_the_lowlands_auem_x3vr",
+          "name": "Scene: the boss appears, The Lowlands",
+          "key": "evt|scene|boss|chp_the_lowlands_auem",
+          "origin": "generated",
+          "notes": "A cutscene. It plays only when another event runs it. Edit it in the Scenes tab, or write your own and add a Run another event command where it should play.",
+          "tags": [],
+          "trigger": "call",
+          "scene": "boss",
+          "pages": [
+            {
+              "cmds": [
+                {
+                  "op": "shake",
+                  "frames": 50,
+                  "power": 2
+                },
+                {
+                  "op": "flash",
+                  "frames": 24,
+                  "color": "red"
+                },
+                {
+                  "op": "card",
+                  "style": "chapter",
+                  "text": "Lowland Pack",
+                  "hold": 100
+                }
+              ]
+            }
+          ],
+          "kind": "scene",
+          "chapter": "chp_the_lowlands_auem",
+          "priority": 0,
+          "gen": "bbc1e0ce:1"
+        },
+        "evt_evt_scene_chapter_chp_the_far_shore_izf4_5s5m": {
+          "id": "evt_evt_scene_chapter_chp_the_far_shore_izf4_5s5m",
+          "name": "Scene: chapter card, The Far Shore",
+          "key": "evt|scene|chapter|chp_the_far_shore_izf4",
+          "origin": "generated",
+          "notes": "A cutscene. It plays only when another event runs it. Edit it in the Scenes tab, or write your own and add a Run another event command where it should play.",
+          "tags": [],
+          "trigger": "call",
+          "scene": "chapter",
+          "pages": [
+            {
+              "cmds": [
+                {
+                  "op": "card",
+                  "style": "chapter",
+                  "text": "Chapter 2",
+                  "sub": "The Far Shore",
+                  "hold": 180
+                }
+              ]
+            }
+          ],
+          "kind": "scene",
+          "chapter": "chp_the_far_shore_izf4",
+          "priority": 0,
+          "gen": "cb6a8f0b:1"
+        },
+        "evt_evt_scene_chapter_chp_the_lowlands_auem_ccwq": {
+          "id": "evt_evt_scene_chapter_chp_the_lowlands_auem_ccwq",
+          "name": "Scene: chapter card, The Lowlands",
+          "key": "evt|scene|chapter|chp_the_lowlands_auem",
+          "origin": "generated",
+          "notes": "A cutscene. It plays only when another event runs it. Edit it in the Scenes tab, or write your own and add a Run another event command where it should play.",
+          "tags": [],
+          "trigger": "call",
+          "scene": "chapter",
+          "pages": [
+            {
+              "cmds": [
+                {
+                  "op": "card",
+                  "style": "chapter",
+                  "text": "Chapter 1",
+                  "sub": "The Lowlands",
+                  "hold": 180
+                }
+              ]
+            }
+          ],
+          "kind": "scene",
+          "chapter": "chp_the_lowlands_auem",
+          "priority": 0,
+          "gen": "9455ba92:1"
+        },
+        "evt_evt_scene_ending_end_end_1_delivered_vlh_aokn": {
+          "id": "evt_evt_scene_ending_end_end_1_delivered_vlh_aokn",
+          "name": "Scene: Delivered",
+          "key": "evt|scene|ending|end_end_1_delivered_vlh4",
+          "origin": "generated",
+          "notes": "A cutscene. It plays only when another event runs it. Edit it in the Scenes tab, or write your own and add a Run another event command where it should play.",
+          "tags": [],
+          "trigger": "call",
+          "scene": "ending",
+          "pages": [
+            {
+              "cmds": [
+                {
+                  "op": "fade",
+                  "to": "out",
+                  "frames": 45
+                },
+                {
+                  "op": "card",
+                  "style": "narration",
+                  "text": "The message is read aloud.",
+                  "hold": 0
+                },
+                {
+                  "op": "card",
+                  "style": "end",
+                  "text": "The End",
+                  "sub": "Delivered",
+                  "hold": 240
+                }
+              ]
+            }
+          ],
+          "kind": "scene",
+          "chapter": "chp_the_far_shore_izf4",
+          "priority": 0,
+          "gen": "2045c3dc:1"
+        },
+        "evt_evt_scene_ending_end_end_2_kept_6lzb_0ac6": {
+          "id": "evt_evt_scene_ending_end_end_2_kept_6lzb_0ac6",
+          "name": "Scene: Kept",
+          "key": "evt|scene|ending|end_end_2_kept_6lzb",
+          "origin": "generated",
+          "notes": "A cutscene. It plays only when another event runs it. Edit it in the Scenes tab, or write your own and add a Run another event command where it should play.",
+          "tags": [],
+          "trigger": "call",
+          "scene": "ending",
+          "pages": [
+            {
+              "cmds": [
+                {
+                  "op": "fade",
+                  "to": "out",
+                  "frames": 45
+                },
+                {
+                  "op": "card",
+                  "style": "narration",
+                  "text": "The Courier keeps the message sealed.",
+                  "hold": 0
+                },
+                {
+                  "op": "card",
+                  "style": "end",
+                  "text": "The End",
+                  "sub": "Kept",
+                  "hold": 240
+                }
+              ]
+            }
+          ],
+          "kind": "scene",
+          "chapter": "chp_the_far_shore_izf4",
+          "priority": 0,
+          "gen": "2f701331:1"
+        },
+        "evt_evt_scene_opening_lqzr": {
+          "id": "evt_evt_scene_opening_lqzr",
+          "name": "Scene: the opening",
+          "key": "evt|scene|opening",
+          "origin": "generated",
+          "notes": "A cutscene. It plays only when another event runs it. Edit it in the Scenes tab, or write your own and add a Run another event command where it should play.",
+          "tags": [],
+          "trigger": "call",
+          "scene": "opening",
+          "pages": [
+            {
+              "cmds": [
+                {
+                  "op": "card",
+                  "style": "narration",
+                  "text": "A small company of travelers carries a sealed message across two lands to the one person who can read it.",
+                  "hold": 0
+                }
+              ]
+            }
+          ],
+          "kind": "scene",
+          "chapter": "chp_the_lowlands_auem",
+          "priority": 0,
+          "gen": "567e21fb:1"
+        },
+        "evt_evt_scene_victory_chp_the_far_shore_izf4_oegd": {
+          "id": "evt_evt_scene_victory_chp_the_far_shore_izf4_oegd",
+          "name": "Scene: the boss falls, The Far Shore",
+          "key": "evt|scene|victory|chp_the_far_shore_izf4",
+          "origin": "generated",
+          "notes": "A cutscene. It plays only when another event runs it. Edit it in the Scenes tab, or write your own and add a Run another event command where it should play.",
+          "tags": [],
+          "trigger": "call",
+          "scene": "victory",
+          "pages": [
+            {
+              "cmds": [
+                {
+                  "op": "flash",
+                  "frames": 30,
+                  "color": "gold"
+                }
+              ]
+            }
+          ],
+          "kind": "scene",
+          "chapter": "chp_the_far_shore_izf4",
+          "priority": 0,
+          "gen": "eb3308ce:1"
+        },
+        "evt_evt_scene_victory_chp_the_lowlands_auem_5s9n": {
+          "id": "evt_evt_scene_victory_chp_the_lowlands_auem_5s9n",
+          "name": "Scene: the boss falls, The Lowlands",
+          "key": "evt|scene|victory|chp_the_lowlands_auem",
+          "origin": "generated",
+          "notes": "A cutscene. It plays only when another event runs it. Edit it in the Scenes tab, or write your own and add a Run another event command where it should play.",
+          "tags": [],
+          "trigger": "call",
+          "scene": "victory",
+          "pages": [
+            {
+              "cmds": [
+                {
+                  "op": "flash",
+                  "frames": 30,
+                  "color": "gold"
+                }
+              ]
+            }
+          ],
+          "kind": "scene",
+          "chapter": "chp_the_lowlands_auem",
+          "priority": 0,
+          "gen": "b332ced4:1"
         },
         "evt_evt_talk_npc_npc_twn_chp_the_far_shore_i_dhh2": {
           "id": "evt_evt_talk_npc_npc_twn_chp_the_far_shore_i_dhh2",
@@ -22849,6 +23149,15 @@
       "evt|open|chp_the_lowlands_auem": "evt_evt_open_chp_the_lowlands_auem_7aom",
       "evt|prize|chp_the_far_shore_izf4": "evt_evt_prize_chp_the_far_shore_izf4_ykaj",
       "evt|prize|chp_the_lowlands_auem": "evt_evt_prize_chp_the_lowlands_auem_bp9a",
+      "evt|scene|boss|chp_the_far_shore_izf4": "evt_evt_scene_boss_chp_the_far_shore_izf4_8gr3",
+      "evt|scene|boss|chp_the_lowlands_auem": "evt_evt_scene_boss_chp_the_lowlands_auem_x3vr",
+      "evt|scene|chapter|chp_the_far_shore_izf4": "evt_evt_scene_chapter_chp_the_far_shore_izf4_5s5m",
+      "evt|scene|chapter|chp_the_lowlands_auem": "evt_evt_scene_chapter_chp_the_lowlands_auem_ccwq",
+      "evt|scene|ending|end_end_1_delivered_vlh4": "evt_evt_scene_ending_end_end_1_delivered_vlh_aokn",
+      "evt|scene|ending|end_end_2_kept_6lzb": "evt_evt_scene_ending_end_end_2_kept_6lzb_0ac6",
+      "evt|scene|opening": "evt_evt_scene_opening_lqzr",
+      "evt|scene|victory|chp_the_far_shore_izf4": "evt_evt_scene_victory_chp_the_far_shore_izf4_oegd",
+      "evt|scene|victory|chp_the_lowlands_auem": "evt_evt_scene_victory_chp_the_lowlands_auem_5s9n",
       "evt|talk|npc_npc_twn_chp_the_far_shore_izf4_start_res_hbfb": "evt_evt_talk_npc_npc_twn_chp_the_far_shore_i_dhh2",
       "evt|talk|npc_npc_twn_chp_the_lowlands_auem_start_resi_ia27": "evt_evt_talk_npc_npc_twn_chp_the_lowlands_au_2drs",
       "flg|ending|2": "flg_flg_ending_2_614w",

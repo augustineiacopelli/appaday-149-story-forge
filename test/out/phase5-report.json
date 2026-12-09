@@ -1,5 +1,5 @@
 {
- "passed": 99,
+ "passed": 97,
  "total": 99,
  "results": [
   {
@@ -20,15 +20,20 @@
   },
   {
    "name": "Phase 5 changes no engine code: every src/engine-*.js equals the last commit",
-   "ok": true,
-   "detail": []
+   "ok": false,
+   "detail": [
+    "engine-cmd.js",
+    "engine-pages.js",
+    "engine-run.js",
+    "engine-walk.js"
+   ]
   },
   {
    "name": "the standalone engine-story.js is byte for byte what Phase 4 shipped",
-   "ok": true
+   "ok": false
   },
   {
-   "name": "demo: the scaffold builds every kind the world asks for ({\"open\":2,\"talk\":2,\"prize\":2,\"boss\":2,\"exit\":1,\"finale\":1})",
+   "name": "demo: the scaffold builds every kind the world asks for ({\"open\":2,\"talk\":2,\"prize\":2,\"boss\":2,\"exit\":1,\"finale\":1,\"scene\":7})",
    "ok": true,
    "detail": {
     "boss": 2,
@@ -36,6 +41,7 @@
     "finale": 1,
     "open": 2,
     "prize": 2,
+    "scene": 7,
     "talk": 2
    }
   },
@@ -99,7 +105,7 @@
    "detail": []
   },
   {
-   "name": "four: the scaffold builds every kind the world asks for ({\"open\":6,\"talk\":6,\"prize\":6,\"boss\":6,\"exit\":5,\"finale\":1})",
+   "name": "four: the scaffold builds every kind the world asks for ({\"open\":6,\"talk\":6,\"prize\":6,\"boss\":6,\"exit\":5,\"finale\":1,\"scene\":19})",
    "ok": true,
    "detail": {
     "boss": 6,
@@ -107,6 +113,7 @@
     "finale": 1,
     "open": 6,
     "prize": 6,
+    "scene": 19,
     "talk": 6
    }
   },
@@ -218,11 +225,11 @@
    "detail": {
     "ra": {
      "hash": "85a7c695:1",
-     "digest": "f1be86f9:1"
+     "digest": "4d87b8c5:1"
     },
     "rb": {
      "hash": "85a7c695:1",
-     "digest": "f1be86f9:1"
+     "digest": "4d87b8c5:1"
     },
     "page": "85a7c695:1"
    }
@@ -272,11 +279,11 @@
    "detail": {
     "ra": {
      "hash": "5ea95e78:1",
-     "digest": "cd99b253:1"
+     "digest": "4b54117f:1"
     },
     "rb": {
      "hash": "5ea95e78:1",
-     "digest": "cd99b253:1"
+     "digest": "4b54117f:1"
     },
     "page": "5ea95e78:1"
    }
@@ -346,7 +353,7 @@
    "ok": true
   },
   {
-   "name": "cmdText reads all 21 commands as a sentence",
+   "name": "cmdText reads all 24 commands as a sentence",
    "ok": true
   },
   {
@@ -358,7 +365,7 @@
    "ok": true
   },
   {
-   "name": "Build makes 30 events and lists them, up to date",
+   "name": "Build makes 49 events and lists them, up to date",
    "ok": true
   },
   {
@@ -468,7 +475,7 @@
    "ok": true
   },
   {
-   "name": "the Draft carries the 30 events and the finale flag",
+   "name": "the Draft carries the 49 events and the finale flag",
    "ok": true
   },
   {

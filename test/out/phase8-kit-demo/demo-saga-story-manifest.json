@@ -1,6 +1,6 @@
 {
   "forge": 149,
-  "bundleHash": "01cc6d6d5f11c9f86c06cec62f6d4920edca2498817293f9c5f6606f20cf931b",
+  "bundleHash": "67c30a9d894a947d51f99c853ad059d667c50fefdad7a2d87ea72e7f2a38d9d9",
   "storyVersion": "1.0.0",
   "generator": {
     "name": "appaday-149-story",
@@ -13,7 +13,7 @@
     "generatorVersion": "1.0.0",
     "seed": 42
   },
-  "exportedAt": "2026-10-03T23:51:41.390Z",
+  "exportedAt": "2026-12-09T16:20:13.543Z",
   "created": [
     "flg_flg_ending_2_614w",
     "flg_flg_gate_chapter_chp_the_far_shore_izf4_qdn1",
@@ -55,6 +55,15 @@
     "evt_evt_open_chp_the_lowlands_auem_7aom",
     "evt_evt_prize_chp_the_far_shore_izf4_ykaj",
     "evt_evt_prize_chp_the_lowlands_auem_bp9a",
+    "evt_evt_scene_boss_chp_the_far_shore_izf4_8gr3",
+    "evt_evt_scene_boss_chp_the_lowlands_auem_x3vr",
+    "evt_evt_scene_chapter_chp_the_far_shore_izf4_5s5m",
+    "evt_evt_scene_chapter_chp_the_lowlands_auem_ccwq",
+    "evt_evt_scene_ending_end_end_1_delivered_vlh_aokn",
+    "evt_evt_scene_ending_end_end_2_kept_6lzb_0ac6",
+    "evt_evt_scene_opening_lqzr",
+    "evt_evt_scene_victory_chp_the_far_shore_izf4_oegd",
+    "evt_evt_scene_victory_chp_the_lowlands_auem_5s9n",
     "evt_evt_talk_npc_npc_twn_chp_the_far_shore_i_dhh2",
     "evt_evt_talk_npc_npc_twn_chp_the_lowlands_au_2drs",
     "end_end_1_delivered_vlh4",
@@ -82,7 +91,7 @@
     "flg_": 14,
     "qst_": 2,
     "dlg_": 16,
-    "evt_": 10,
+    "evt_": 19,
     "end_": 2
   },
   "validation": {
@@ -102,7 +111,7 @@
     "warnings": 3,
     "worldHash": "50a3539b63a6addf",
     "worldStamp": "50a3539b63a6addf",
-    "storyDigest": "0ed6c8cc:1",
+    "storyDigest": "063d9834:1",
     "cards": [
       {
         "key": "references",
@@ -176,7 +185,7 @@
       "ending": "end_end_1_delivered_vlh4"
     },
     "softlocks": 0,
-    "digest": "0ed6c8cc:1"
+    "digest": "063d9834:1"
   },
   "day150": {
     "contract": 1,
@@ -188,8 +197,8 @@
         "global": "ENGINE_RENDER",
         "owner": 147,
         "version": "1.0.0",
-        "bytes": 222033,
-        "sha256": "1ad0fc0d07fcb10a4917cc5550822860c6e3aac4a0414d050625ba906fad3281"
+        "bytes": 222224,
+        "sha256": "a0bd495cd498092b02034619f6ea390e94e9ab013c0c31ee61234f50bd2a50b8"
       },
       {
         "key": "audio",
@@ -206,8 +215,8 @@
         "global": "ENGINE_WORLD",
         "owner": 148,
         "version": "1.0.0",
-        "bytes": 170257,
-        "sha256": "146dcdad83307655b3e28288078dfb6fca7de86842ed9ecd13c6f3a61b39180f"
+        "bytes": 171086,
+        "sha256": "31e79fc9424c2c6aab2bc4a5a3e5db6aec38e69aa6aada73eaaabed686ccebaa"
       },
       {
         "key": "battle",
@@ -215,8 +224,8 @@
         "global": "ENGINE_BATTLE",
         "owner": 146,
         "version": "1.0.0",
-        "bytes": 64214,
-        "sha256": "cc091bedd5acb06baf6cf5ef39ce8f3a3a9d02275bb479f4e24b8cde2b80177e"
+        "bytes": 64358,
+        "sha256": "2f522032c65afb8b9497a4d79b388766a42e0691fd612a2e3ce835caf46b67fa"
       },
       {
         "key": "story",
@@ -224,8 +233,8 @@
         "global": "ENGINE_STORY",
         "owner": 149,
         "version": "1.0.0",
-        "bytes": 136967,
-        "sha256": "75451b0ee690b40fdc5658d4f0dfc29c572788d2262622bbff3f1b40284c3786"
+        "bytes": 145705,
+        "sha256": "0428b9144ee4b81d2c5bbc18ac110170247552b178486a88627a2908099f674e"
       }
     ],
     "loadOrder": [
@@ -493,7 +502,10 @@
         "takeItem",
         "text",
         "vehicle",
-        "wait"
+        "wait",
+        "card",
+        "flash",
+        "shake"
       ],
       "host": [
         "end",
@@ -665,7 +677,7 @@
     "shell": {
       "provides": [
         "input: offer the moves ENGINE_STORY.host.moves(game, state) returns for the map the player stands on, and play the one chosen with ENGINE_STORY.host.play",
-        "render: draw each effect the effect hook receives (text, choice, fade, face, moveActor, changeMap, vehicle, wait) with ENGINE_RENDER on a canvas the shell owns",
+        "render: draw each effect the effect hook receives (text, choice, card, flash, shake, fade, face, moveActor, changeMap, vehicle, wait) with ENGINE_RENDER on a canvas the shell owns",
         "audio: play music (a role key or a mus_) and sfx effects with ENGINE_AUDIO, starting audio only after a user gesture",
         "battle: answer each battle question by running ENGINE_BATTLE on its trp with a party built from state.party, and report the outcome through OUTCOMES",
         "saves: keep ENGINE_STORY.save.toSave(state, game.idx) in storage the shell owns (slot count and keys are the shell's), and restore with ENGINE_STORY.save.fromSave"
@@ -687,7 +699,7 @@
       "file": "engine-render.js",
       "version": "1.0.0",
       "owner": 147,
-      "sha256": "1ad0fc0d07fcb10a4917cc5550822860c6e3aac4a0414d050625ba906fad3281"
+      "sha256": "a0bd495cd498092b02034619f6ea390e94e9ab013c0c31ee61234f50bd2a50b8"
     },
     {
       "key": "audio",
@@ -703,7 +715,7 @@
       "file": "engine-world.js",
       "version": "1.0.0",
       "owner": 148,
-      "sha256": "146dcdad83307655b3e28288078dfb6fca7de86842ed9ecd13c6f3a61b39180f"
+      "sha256": "31e79fc9424c2c6aab2bc4a5a3e5db6aec38e69aa6aada73eaaabed686ccebaa"
     },
     {
       "key": "battle",
@@ -711,7 +723,7 @@
       "file": "engine-battle.js",
       "version": "1.0.0",
       "owner": 146,
-      "sha256": "cc091bedd5acb06baf6cf5ef39ce8f3a3a9d02275bb479f4e24b8cde2b80177e"
+      "sha256": "2f522032c65afb8b9497a4d79b388766a42e0691fd612a2e3ce835caf46b67fa"
     },
     {
       "key": "story",
@@ -719,7 +731,7 @@
       "file": "engine-story.js",
       "version": "1.0.0",
       "owner": 149,
-      "sha256": "75451b0ee690b40fdc5658d4f0dfc29c572788d2262622bbff3f1b40284c3786"
+      "sha256": "0428b9144ee4b81d2c5bbc18ac110170247552b178486a88627a2908099f674e"
     }
   ],
   "loadOrder": [

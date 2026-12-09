@@ -118,16 +118,16 @@
        "evt": "evt_evt_stage_gjt3"
       },
       {
-       "by": "autorun",
-       "evt": "evt_evt_open_6h99"
-      },
-      {
        "by": "talk",
        "choices": [
         "Yes"
        ],
        "evt": "evt_evt_elder_6z32",
        "npc": "npc_npc_twn_chp_the_far_shore_izf4_start_chu_px31"
+      },
+      {
+       "by": "autorun",
+       "evt": "evt_evt_open_6h99"
       }
      ],
      "quests": {
@@ -214,7 +214,7 @@
   {
    "name": "demo: the page walks the story in reasonable time under jsdom",
    "ok": true,
-   "detail": 28
+   "detail": 16
   },
   {
    "name": "four: every chapter entered, every main and side quest completed, every ending reached",
@@ -291,7 +291,7 @@
   {
    "name": "four: the page walks the story in reasonable time under jsdom",
    "ok": true,
-   "detail": 371
+   "detail": 251
   },
   {
    "name": "four: 214 states and 610 moves, six chapters, eight quests (two side), one ending",
@@ -310,7 +310,11 @@
     "forkCaps": 0,
     "chainCaps": 0,
     "autorunLoops": 0,
-    "boot": true
+    "boot": true,
+    "proved": false,
+    "extra": 2000,
+    "stalled": false,
+    "stall": 6000
    }
   },
   {
@@ -330,7 +334,11 @@
     "forkCaps": 0,
     "chainCaps": 0,
     "autorunLoops": 0,
-    "boot": true
+    "boot": true,
+    "proved": false,
+    "extra": 2000,
+    "stalled": false,
+    "stall": 6000
    }
   },
   {
@@ -350,7 +358,11 @@
     "forkCaps": 0,
     "chainCaps": 0,
     "autorunLoops": 0,
-    "boot": true
+    "boot": true,
+    "proved": false,
+    "extra": 2000,
+    "stalled": false,
+    "stall": 6000
    }
   },
   {

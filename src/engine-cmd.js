@@ -22,8 +22,12 @@
   //   changeMap   {map, at [x, y], dir}
   //   vehicle     {kind 'ship' or 'airship', act 'board' or 'leave'}
   //   callEvent   {evt}                                     runs evt's active page, then returns here
+  //   card        {text, sub, style, hold, bgd}             a full screen card: text (and a smaller sub line) on black or a backdrop
+  //                                                         style title|narration|chapter|end; hold frames, 0 waits for a key
+  //   flash       {frames, color}                           the screen flashes white, red, or gold
+  //   shake       {frames, power}                           the screen shakes, power 1 to 3
   //   ending      {end}                                     ends the game on that ending
-  var CMD_OPS = ['addFlag', 'callEvent', 'changeMap', 'choice', 'ending', 'face', 'fade', 'gil', 'giveItem', 'if', 'moveActor', 'music', 'party', 'questStage', 'setFlag', 'sfx', 'startBattle', 'takeItem', 'text', 'vehicle', 'wait'];
+  var CMD_OPS = ['addFlag', 'callEvent', 'changeMap', 'choice', 'ending', 'face', 'fade', 'gil', 'giveItem', 'if', 'moveActor', 'music', 'party', 'questStage', 'setFlag', 'sfx', 'startBattle', 'takeItem', 'text', 'vehicle', 'wait', 'card', 'flash', 'shake'];
   var DIRS = { down: 1, left: 1, right: 1, up: 1 };
   var MAX_NEST = 16;
   // The child lists a command holds, as [path segments, list] pairs, in a fixed order.
@@ -128,6 +132,22 @@
         if (c.who !== 'player') needRef(c, 'who', ['npc_'], idx, pt, out);
         if (c.op === 'face' && !DIRS[c.dir]) problem(out, pt + '.dir', 'error', 'enum', 'dir is up, down, left, or right.');
         if (c.op === 'moveActor' && (!Array.isArray(c.path) || !c.path.length || !c.path.every(function (d) { return !!DIRS[d]; }))) problem(out, pt + '.path', 'error', 'missing', 'moveActor needs path, a list of up, down, left, and right.');
+        break;
+      case 'card':
+        if (typeof c.text !== 'string' || !c.text.trim()) problem(out, pt + '.text', 'error', 'missing', 'card needs text.');
+        else if (c.text.length > 400) problem(out, pt + '.text', 'error', 'range', 'card text is at most 400 characters.');
+        if (c.sub !== undefined && (typeof c.sub !== 'string' || c.sub.length > 200)) problem(out, pt + '.sub', 'error', 'type', 'sub is text, at most 200 characters.');
+        if (c.style !== undefined && ['title', 'narration', 'chapter', 'end'].indexOf(c.style) < 0) problem(out, pt + '.style', 'error', 'enum', 'style is title, narration, chapter, or end.');
+        if (c.hold !== undefined && (intOr(c.hold, -1) < 0 || c.hold > 600)) problem(out, pt + '.hold', 'error', 'range', 'hold is 0 to 600 frames; 0 waits for a key.');
+        if (c.bgd !== undefined && c.bgd !== '') needRef(c, 'bgd', ['bgd_'], idx, pt, out);
+        break;
+      case 'flash':
+        if (c.frames !== undefined && (intOr(c.frames, 0) < 1 || c.frames > 120)) problem(out, pt + '.frames', 'error', 'range', 'flash frames is 1 to 120.');
+        if (c.color !== undefined && ['white', 'red', 'gold'].indexOf(c.color) < 0) problem(out, pt + '.color', 'error', 'enum', 'color is white, red, or gold.');
+        break;
+      case 'shake':
+        if (c.frames !== undefined && (intOr(c.frames, 0) < 1 || c.frames > 300)) problem(out, pt + '.frames', 'error', 'range', 'shake frames is 1 to 300.');
+        if (c.power !== undefined && (intOr(c.power, 0) < 1 || c.power > 3)) problem(out, pt + '.power', 'error', 'range', 'power is 1 to 3.');
         break;
       case 'wait':
         if (intOr(c.frames, 0) < 1 || c.frames > 600) problem(out, pt + '.frames', 'error', 'range', 'wait needs frames, 1 to 600.');

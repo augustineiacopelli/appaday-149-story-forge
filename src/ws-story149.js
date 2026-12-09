@@ -489,7 +489,8 @@
     ['flags', 'Flags', 'key', 'Every story flag with who reads and who sets it, and the table binding each Day 148 gate key to a flag, unbound keys first.', 'Phase 2'],
     ['quests', 'Quests', 'scroll', 'Main, side, and B story quests as state machines: stages left to right, exclusive branches fanning out, failure in red, and a stage editor.', 'Phase 3'],
     ['dialogue', 'Dialogue', 'book', 'Dialogue graphs per speaker with a node list, a graph, a line editor, a preview runner, and optional drafting with Claude.', 'Phase 4'],
-    ['events', 'Events', 'spark', 'Events and cutscenes as nested command lists, with a text playtester, a live flag and quest inspector, and Win and Lose for battles.', 'Phase 5']
+    ['events', 'Events', 'spark', 'Events and cutscenes as nested command lists, with a text playtester, a live flag and quest inspector, and Win and Lose for battles.', 'Phase 5'],
+    ['scenes', 'Scenes', 'book', 'Cutscenes written as a screenplay: the opening, chapter cards, boss moments, and endings, with import and export.', 'Phase 5']
   ];
 
   // ---------------------------------------------------------------- mount
