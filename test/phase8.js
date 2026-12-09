@@ -105,6 +105,7 @@ const stripSdqFlag = (b) => { const c = JSON.parse(J(b)); Object.values((c.rules
     check(fx + ': the fixture imports and the forge reports a clean world', STORY.readiness(b) === true && !STORY.worldCheck(b).length);
     check(fx + ': the forge reads the bundle through the engine host (engineExt and walkWorld are the host\'s)', canon(STORY.engineExt(b)) === canon(r.win.ENGINE_STORY.host.ext(b)) && canon(STORY.checks.walkWorld(b)) === canon(r.win.ENGINE_STORY.host.world(b)));
     let fin;
+    STORY.checks.run(b);
     try { fin = Kit.buildExport('final', { engines: true }); } catch (e) { fin = { error: e.message }; }
     check(fx + ': Final export is allowed', !fin.error, fin.error);
     if (fin.error) continue;
@@ -184,7 +185,7 @@ const stripSdqFlag = (b) => { const c = JSON.parse(J(b)); Object.values((c.rules
     });
     const downloads = [];
     r2.win.Kit.util.download = (name, text) => { downloads.push({ name, text }); };
-    const ex = r2.win.STORY.exportNow('final', { engines: true, kit: true });
+    r2.win.STORY.checks.run(r2.win.Kit.bundle.current()); const ex = r2.win.STORY.exportNow('final', { engines: true, kit: true });
     const kit = ex && ex.kit ? await ex.kit : null;
     await wait(ex ? (ex.files.length + 6) * 360 : 0);
     check(fx + ': the Final game kit export downloads all five engines, the bundle, and the manifest, nothing missing', !!kit && kit.files.length === 4 && kit.missing.length === 0 && downloads.length === 7, kit && kit.missing);
