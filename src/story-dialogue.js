@@ -111,6 +111,10 @@
   // A line may name the chapter's start town with {town}. With no town name set in the Charter the words around it fall away.
   function townNameOf(id, b) { var c = STORY.chapters(b).filter(function (x) { return x.id === id; })[0]; return c && typeof c.townName === 'string' ? c.townName.trim() : ''; }
   function placeLine(l, town) { return town ? l.replace(/\{town\}/g, town) : l.replace(/ (in|to|of|at|from|out of) \{town\}/g, ''); }
+  function staleRole(rec, chp, b) {
+    var cn = chapterName(chp, b), nodes = rec && rec.nodes ? rec.nodes : {};
+    return Object.keys(nodes).some(function (k) { return (nodes[k].lines || []).some(function (l) { return typeof l === 'string' && cn && l.indexOf(cn) >= 0; }); });
+  }
   function roleBody(role, chp, v, b) {
     var cn = chapterName(chp, b), town = townNameOf(chp, b), lines = talkPool(role)[v].map(function (l) { return placeLine(l, town); });
     return { kind: 'role', role: role, chapter: chp, start: 'hello', nodes: { hello: { lines: lines } }, notes: 'What a ' + D.roleLabel(role).toLowerCase() + ' says in ' + cn + ' (conversation ' + (v + 1) + ' of ' + talkPool(role).length + '). People of the same role on the same map are given different conversations, and a page of their own overrides this one.' };
@@ -260,6 +264,13 @@
     W.dialogues.forEach(function (w) {
       want[w.key] = w;
       if (!R[w.id]) { R[w.id] = STORY.envelope('dlg_', w.key, w.name, w.body); rep.created.push(w.id); }
+      else if (R[w.id].origin === 'generated' && w.kind === 'role' && staleRole(R[w.id], w.body.chapter, b)) {
+        // An older generator put the chapter's name into greetings ("the road through Chapter 1, Hops and Embers"). The words a
+        // greeting gets now name the town instead, so a generated greeting that still carries the old wording is brought forward.
+        var fresh = STORY.envelope('dlg_', w.key, w.name, w.body), old = R[w.id];
+        ['nodes', 'start', 'speaker', 'notes', 'name'].forEach(function (k) { if (fresh[k] === undefined) delete old[k]; else old[k] = fresh[k]; });
+        rep.refreshed = (rep.refreshed || 0) + 1; rep.changed = true;
+      }
       if (scaf[w.key] !== w.id) { scaf[w.key] = w.id; rep.changed = true; }
     });
     var npcs = STORY.world.list('npc_', b), seen = {};
@@ -301,6 +312,7 @@
     if (rep.created.length) bits.push(plural(rep.created.length, 'dialogue') + ' built');
     if (rep.removed.length) bits.push(plural(rep.removed.length, 'dialogue') + ' dropped');
     if (rep.kept.length) bits.push(plural(rep.kept.length, 'dialogue') + ' kept for your own pages');
+    if (rep.refreshed) bits.push(plural(rep.refreshed, 'greeting') + ' reworded');
     if (rep.pages) bits.push(plural(rep.pages, 'person', 'people') + ' brought up to date');
     return (bits.join(', ') || 'Dialogue brought up to date') + '.';
   };
