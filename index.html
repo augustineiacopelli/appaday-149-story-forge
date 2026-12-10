@@ -8523,6 +8523,8 @@ var ENGINE_STORY = (function () {
       if (body.priority === undefined) body.priority = E.PRIORITY[kind] || 0;
       out.push({ key: key, id: E.idFor(key), name: name, kind: kind, chapter: chp || null, body: body });
     }
+    var giver_ids = {};
+    chs.forEach(function (c0) { var q0 = mainQuest(c0.id, b); if (q0 && typeof q0.giver === 'string') giver_ids[q0.giver] = 1; });
     chs.forEach(function (c, i) {
       var n = chapterNodes(g, c.id), q = mainQuest(c.id, b), cn = c.name || c.id, town = n['twn:start'], townRec = town && STORY.world.get(town.record, b);
       var first = q ? q.stages[0] : null, second = q && first ? stageAfter(q, first.key) : null, giver = q && typeof q.giver === 'string' && STORY.world.get(q.giver, b) ? q.giver : null;
@@ -8549,6 +8551,23 @@ var ENGINE_STORY = (function () {
         if (giver) (givers[giver] = givers[giver] || []).push({ q: q, first: first, second: second, chapter: c.id, index: i });
         else if (townMap) add('arrive', E.keys.arrive(c.id), 'Arrival: ' + (townRec.name || cn), c.id, { trigger: 'mapEnter', map: townMap, site: town.key, pages: [{ cond: atStage(q, first.key), cmds: [narrate(['You reach ' + (townRec.name || 'the town') + '.']), moveTo(q, second.key)] }],
           notes: 'The main quest has no giver, so entering the start town moves its first stage on.' });
+      }
+      // Recruits: every character whose Rules record says "Joins in chapter" meets the party in this chapter's start town.
+      // The person who stands in for them is a resident of that town who gives no quest, one each, in a stable order.
+      var recruits = STORY.rules('chr_', b).filter(function (ch) { return ch.joinsChapter === c.id; }).sort(function (x, y) { return String(x.id) < String(y.id) ? -1 : 1; });
+      if (recruits.length && townMap && townRec) {
+        var pool = (Array.isArray(townRec.people) ? townRec.people.slice() : []).filter(function (id) {
+          var r = STORY.world.get(id, b); return r && /^resident/.test(String(r.slot || r.role || '')) && !giver_ids[id];
+        }).sort();
+        recruits.forEach(function (ch, ri) {
+          var host = pool[ri]; if (!host) return;
+          var who = trim(ch.name) || 'a companion', line = trim(ch.joinLine) || 'I have been looking for you. Let me come along.';
+          var sayCmds = [{ op: 'text', speaker: ch.id, lines: [line] }, { op: 'party', chr: ch.id, act: 'join' }, narrate([who + ' joins the party.'])];
+          var site = giverSite(host, b);
+          var body = { trigger: 'talk', npc: host, pages: [{ cmds: sayCmds, once: true }], notes: 'Speaking to this person in ' + cn + ' recruits ' + who + ', once. Set in Rules: Joins in chapter and Joining line on the character.' };
+          if (site) body.site = site;
+          add('talk', 'evt|recruit|' + ch.id, 'Recruit: ' + who, c.id, body);
+        });
       }
       // The key dungeon's prize: the seal flags.
       var keyN = n['dgn:key'];
