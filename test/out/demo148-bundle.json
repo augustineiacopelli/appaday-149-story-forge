@@ -5,8 +5,8 @@
     "bundleId": "bnd_ambj39rvralg",
     "title": "Demo Saga",
     "createdAt": "2026-10-01T18:12:57.020Z",
-    "updatedAt": "2026-10-03T12:24:22.344Z",
-    "contentHash": "29f97e9ba62c7647a5e5c319b74c6f9631385385df868ddea9de493812b8a724",
+    "updatedAt": "2026-12-10T23:41:09.724Z",
+    "contentHash": "8983525b80946aa30dccbab06443a17a51b7c3f8dd6fc0b92d2e9c3a2ee41dc6",
     "opened": [
       "charter",
       "rules",
@@ -27,7 +27,7 @@
       },
       "148": {
         "status": "final",
-        "exportedAt": "2026-10-03T12:24:22.344Z",
+        "exportedAt": "2026-12-10T23:41:09.725Z",
         "worldVersion": "1.0.0",
         "generatorVersion": "1.0.0",
         "charterVersion": 1
@@ -17199,7 +17199,7 @@
           "h": 30,
           "seed": 2885778978,
           "generatorVersion": "1.0.0",
-          "paramHash": "58eb7819:13",
+          "paramHash": "c351d0ee:14",
           "digest": "b857d00c:1084",
           "attempts": 2,
           "tileset": "til_town_interior_jfuu",
@@ -17397,7 +17397,7 @@
           "h": 30,
           "seed": 1198037412,
           "generatorVersion": "1.0.0",
-          "paramHash": "96b32ab8:13",
+          "paramHash": "3f174c6c:14",
           "digest": "dfd00740:1207",
           "attempts": 1,
           "tileset": "til_dungeon_3a0l",
@@ -17549,7 +17549,7 @@
           "h": 30,
           "seed": 2244283960,
           "generatorVersion": "1.0.0",
-          "paramHash": "f8540301:13",
+          "paramHash": "4b20693d:14",
           "digest": "6b689a30:1206",
           "attempts": 1,
           "tileset": "til_dungeon_3a0l",
@@ -17695,7 +17695,7 @@
           "h": 30,
           "seed": 2244283960,
           "generatorVersion": "1.0.0",
-          "paramHash": "f8540301:13",
+          "paramHash": "4b20693d:14",
           "digest": "62f82bff:1208",
           "attempts": 1,
           "tileset": "til_dungeon_3a0l",
@@ -17843,7 +17843,7 @@
           "h": 32,
           "seed": 3062484639,
           "generatorVersion": "1.0.0",
-          "paramHash": "a3cc2ddd:13",
+          "paramHash": "88d9105f:14",
           "digest": "ad785ca0:1413",
           "attempts": 1,
           "tileset": "til_dungeon_3a0l",
@@ -17912,7 +17912,7 @@
           "h": 24,
           "seed": 3967501046,
           "generatorVersion": "1.0.0",
-          "paramHash": "a40b64e5:13",
+          "paramHash": "34d07348:14",
           "digest": "4fea9b9f:724",
           "attempts": 1,
           "tileset": "til_town_interior_jfuu",
@@ -18064,7 +18064,7 @@
           "h": 28,
           "seed": 1497801634,
           "generatorVersion": "1.0.0",
-          "paramHash": "8566f5e1:13",
+          "paramHash": "5e3dda30:14",
           "digest": "2e5ff313:956",
           "attempts": 1,
           "tileset": "til_town_interior_jfuu",
@@ -18262,7 +18262,7 @@
           "h": 30,
           "seed": 373766258,
           "generatorVersion": "1.0.0",
-          "paramHash": "57ddd9a0:13",
+          "paramHash": "48a76e9e:14",
           "digest": "836db9b9:1207",
           "attempts": 1,
           "tileset": "til_dungeon_3a0l",
@@ -18410,7 +18410,7 @@
           "h": 36,
           "seed": 1264133158,
           "generatorVersion": "1.0.0",
-          "paramHash": "b51d0d7f:13",
+          "paramHash": "c3c6122c:14",
           "digest": "45158e12:1662",
           "attempts": 1,
           "tileset": "til_dungeon_3a0l",
@@ -18556,7 +18556,7 @@
           "h": 36,
           "seed": 1264133158,
           "generatorVersion": "1.0.0",
-          "paramHash": "b51d0d7f:13",
+          "paramHash": "c3c6122c:14",
           "digest": "7df13bb9:1664",
           "attempts": 1,
           "tileset": "til_dungeon_3a0l",
@@ -18717,7 +18717,7 @@
           "h": 32,
           "seed": 1329178257,
           "generatorVersion": "1.0.0",
-          "paramHash": "ff31e810:13",
+          "paramHash": "4d1ad080:14",
           "digest": "2fd034ff:1413",
           "attempts": 1,
           "tileset": "til_dungeon_3a0l",
@@ -19723,7 +19723,7 @@
               124
             ]
           },
-          "interiorHash": "58eb7819:13"
+          "interiorHash": "c351d0ee:14"
         },
         "twn_twn_chp_the_far_shore_izf4_start_ekxj": {
           "id": "twn_twn_chp_the_far_shore_izf4_start_ekxj",
@@ -19776,7 +19776,7 @@
               46
             ]
           },
-          "interiorHash": "8566f5e1:13"
+          "interiorHash": "5e3dda30:14"
         },
         "twn_twn_chp_the_lowlands_auem_town_smo6": {
           "id": "twn_twn_chp_the_lowlands_auem_town_smo6",
@@ -19825,7 +19825,7 @@
               94
             ]
           },
-          "interiorHash": "a40b64e5:13"
+          "interiorHash": "34d07348:14"
         }
       },
       "dgn_": {
@@ -19868,7 +19868,7 @@
               87
             ]
           },
-          "interiorHash": "96b32ab8:13"
+          "interiorHash": "3f174c6c:14"
         },
         "dgn_dgn_chp_the_lowlands_auem_boss_po39": {
           "id": "dgn_dgn_chp_the_lowlands_auem_boss_po39",
@@ -19915,7 +19915,7 @@
               72
             ]
           },
-          "interiorHash": "f8540301:13"
+          "interiorHash": "4b20693d:14"
         },
         "dgn_dgn_chp_the_far_shore_izf4_key_77e7": {
           "id": "dgn_dgn_chp_the_far_shore_izf4_key_77e7",
@@ -19956,7 +19956,7 @@
               53
             ]
           },
-          "interiorHash": "57ddd9a0:13"
+          "interiorHash": "48a76e9e:14"
         },
         "dgn_dgn_chp_the_far_shore_izf4_boss_plrq": {
           "id": "dgn_dgn_chp_the_far_shore_izf4_boss_plrq",
@@ -20000,7 +20000,7 @@
               73
             ]
           },
-          "interiorHash": "b51d0d7f:13"
+          "interiorHash": "c3c6122c:14"
         },
         "dgn_dgn_chp_the_lowlands_auem_cave_gdjm": {
           "id": "dgn_dgn_chp_the_lowlands_auem_cave_gdjm",
@@ -20039,7 +20039,7 @@
               76
             ]
           },
-          "interiorHash": "a3cc2ddd:13"
+          "interiorHash": "88d9105f:14"
         },
         "dgn_dgn_chp_the_far_shore_izf4_cave_wcwn": {
           "id": "dgn_dgn_chp_the_far_shore_izf4_cave_wcwn",
@@ -20078,7 +20078,7 @@
               26
             ]
           },
-          "interiorHash": "ff31e810:13"
+          "interiorHash": "4d1ad080:14"
         }
       }
     },
@@ -20383,12 +20383,13 @@
           "message": "Chapter The Lowlands has no boss troop, so its boss dungeon has an empty troop slot for Day 149 to fill."
         }
       ],
-      "digest": "53a022de:13"
+      "digest": "53a022de:13",
+      "names": "{\"chp_the_far_shore_izf4\":{\"boss\":\"\",\"cave\":\"\",\"key\":\"\",\"start\":\"\",\"town\":\"\"},\"chp_the_lowlands_auem\":{\"boss\":\"\",\"cave\":\"\",\"key\":\"\",\"start\":\"\",\"town\":\"\"}}"
     },
     "zones": {
       "version": 1,
       "generatorVersion": "1.0.0",
-      "paramHash": "8ce7aeda:8",
+      "paramHash": "c39f6157:8",
       "digest": "e3f68002:150",
       "field": [
         {
