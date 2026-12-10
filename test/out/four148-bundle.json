@@ -5,8 +5,8 @@
     "bundleId": "bnd_fourcontinents",
     "title": "Four Continents",
     "createdAt": "2026-10-01T18:12:57.020Z",
-    "updatedAt": "2026-10-03T12:24:28.948Z",
-    "contentHash": "f0cadc82972a9a11b08685b7d44308d3be9755d219aeceb4827e6e49c57e188a",
+    "updatedAt": "2026-12-10T23:41:12.620Z",
+    "contentHash": "fd91dc17cf8991429dff23af89e62d82434108fa6b4888ccb0a44ef66d09cd1e",
     "opened": [
       "charter",
       "rules",
@@ -27,7 +27,7 @@
       },
       "148": {
         "status": "final",
-        "exportedAt": "2026-10-03T12:24:28.949Z",
+        "exportedAt": "2026-12-10T23:41:12.621Z",
         "worldVersion": "1.0.0",
         "generatorVersion": "1.0.0",
         "charterVersion": 1
@@ -18246,7 +18246,7 @@
           "h": 30,
           "seed": 2885778978,
           "generatorVersion": "1.0.0",
-          "paramHash": "fcc27857:13",
+          "paramHash": "0b42d590:14",
           "digest": "fd7488af:1084",
           "attempts": 2,
           "tileset": "til_town_interior_1qep",
@@ -18444,7 +18444,7 @@
           "h": 30,
           "seed": 1198037412,
           "generatorVersion": "1.0.0",
-          "paramHash": "af3c6100:13",
+          "paramHash": "20e0f7f4:14",
           "digest": "5189b844:1207",
           "attempts": 1,
           "tileset": "til_dungeon_ceag",
@@ -18596,7 +18596,7 @@
           "h": 30,
           "seed": 2244283960,
           "generatorVersion": "1.0.0",
-          "paramHash": "1643f8cd:13",
+          "paramHash": "a3b23bc9:14",
           "digest": "f60921f8:1206",
           "attempts": 1,
           "tileset": "til_dungeon_ceag",
@@ -18742,7 +18742,7 @@
           "h": 30,
           "seed": 2244283960,
           "generatorVersion": "1.0.0",
-          "paramHash": "1643f8cd:13",
+          "paramHash": "a3b23bc9:14",
           "digest": "a7bf4c23:1208",
           "attempts": 1,
           "tileset": "til_dungeon_ceag",
@@ -18889,7 +18889,7 @@
           "h": 32,
           "seed": 3062484639,
           "generatorVersion": "1.0.0",
-          "paramHash": "c8ba3800:13",
+          "paramHash": "a5045eb0:14",
           "digest": "53cde48c:1413",
           "attempts": 1,
           "tileset": "til_dungeon_ceag",
@@ -18958,7 +18958,7 @@
           "h": 24,
           "seed": 3967501046,
           "generatorVersion": "1.0.0",
-          "paramHash": "8660a50b:13",
+          "paramHash": "012c77ce:14",
           "digest": "5be8a500:724",
           "attempts": 1,
           "tileset": "til_town_interior_1qep",
@@ -19110,7 +19110,7 @@
           "h": 28,
           "seed": 432358887,
           "generatorVersion": "1.0.0",
-          "paramHash": "cb78e073:13",
+          "paramHash": "2a8d93f5:14",
           "digest": "83786a98:956",
           "attempts": 1,
           "tileset": "til_town_interior_1qep",
@@ -19308,7 +19308,7 @@
           "h": 30,
           "seed": 1455820626,
           "generatorVersion": "1.0.0",
-          "paramHash": "662487ee:13",
+          "paramHash": "2ac474b7:14",
           "digest": "cc063256:1207",
           "attempts": 1,
           "tileset": "til_dungeon_ceag",
@@ -19448,7 +19448,7 @@
           "h": 30,
           "seed": 4160863783,
           "generatorVersion": "1.0.0",
-          "paramHash": "b7f606fa:13",
+          "paramHash": "97870299:14",
           "digest": "d4398488:1206",
           "attempts": 1,
           "tileset": "til_dungeon_ceag",
@@ -19582,7 +19582,7 @@
           "h": 30,
           "seed": 4160863783,
           "generatorVersion": "1.0.0",
-          "paramHash": "b7f606fa:13",
+          "paramHash": "97870299:14",
           "digest": "4c3f3588:1208",
           "attempts": 1,
           "tileset": "til_dungeon_ceag",
@@ -19750,7 +19750,7 @@
           "h": 32,
           "seed": 2798888239,
           "generatorVersion": "1.0.0",
-          "paramHash": "62272948:13",
+          "paramHash": "3f549d6f:14",
           "digest": "3034c99c:1413",
           "attempts": 1,
           "tileset": "til_dungeon_ceag",
@@ -19819,7 +19819,7 @@
           "h": 28,
           "seed": 1497801634,
           "generatorVersion": "1.0.0",
-          "paramHash": "d2223a1d:13",
+          "paramHash": "9c91102c:14",
           "digest": "dc751e7c:956",
           "attempts": 1,
           "tileset": "til_town_interior_1qep",
@@ -20017,7 +20017,7 @@
           "h": 30,
           "seed": 373766258,
           "generatorVersion": "1.0.0",
-          "paramHash": "1f4d9700:13",
+          "paramHash": "f5b6a1fe:14",
           "digest": "dc7b101d:1207",
           "attempts": 1,
           "tileset": "til_dungeon_ceag",
@@ -20165,7 +20165,7 @@
           "h": 30,
           "seed": 1264133158,
           "generatorVersion": "1.0.0",
-          "paramHash": "304550ce:13",
+          "paramHash": "5b286e70:14",
           "digest": "b87263d8:1206",
           "attempts": 1,
           "tileset": "til_dungeon_ceag",
@@ -20299,7 +20299,7 @@
           "h": 30,
           "seed": 1264133158,
           "generatorVersion": "1.0.0",
-          "paramHash": "304550ce:13",
+          "paramHash": "5b286e70:14",
           "digest": "da942889:1208",
           "attempts": 1,
           "tileset": "til_dungeon_ceag",
@@ -20458,7 +20458,7 @@
           "h": 32,
           "seed": 1329178257,
           "generatorVersion": "1.0.0",
-          "paramHash": "71c858ec:13",
+          "paramHash": "b6cd8f8c:14",
           "digest": "90237fb7:1413",
           "attempts": 1,
           "tileset": "til_dungeon_ceag",
@@ -20527,7 +20527,7 @@
           "h": 28,
           "seed": 435323021,
           "generatorVersion": "1.0.0",
-          "paramHash": "e2552580:13",
+          "paramHash": "3b3dfd8c:14",
           "digest": "8859df6e:956",
           "attempts": 1,
           "tileset": "til_town_interior_1qep",
@@ -20725,7 +20725,7 @@
           "h": 30,
           "seed": 3957593536,
           "generatorVersion": "1.0.0",
-          "paramHash": "67558c1b:13",
+          "paramHash": "6289546e:14",
           "digest": "06790c90:1207",
           "attempts": 1,
           "tileset": "til_dungeon_ceag",
@@ -20885,7 +20885,7 @@
           "h": 30,
           "seed": 3091107344,
           "generatorVersion": "1.0.0",
-          "paramHash": "b662d45d:13",
+          "paramHash": "8b071ef4:14",
           "digest": "df1b7fcf:1206",
           "attempts": 1,
           "tileset": "til_dungeon_ceag",
@@ -21027,7 +21027,7 @@
           "h": 30,
           "seed": 3091107344,
           "generatorVersion": "1.0.0",
-          "paramHash": "b662d45d:13",
+          "paramHash": "8b071ef4:14",
           "digest": "8c24f933:1208",
           "attempts": 1,
           "tileset": "til_dungeon_ceag",
@@ -21171,7 +21171,7 @@
           "h": 32,
           "seed": 1846630170,
           "generatorVersion": "1.0.0",
-          "paramHash": "aa2918e4:13",
+          "paramHash": "7fc253f9:14",
           "digest": "9758ae02:1413",
           "attempts": 1,
           "tileset": "til_dungeon_ceag",
@@ -21240,7 +21240,7 @@
           "h": 28,
           "seed": 3436926639,
           "generatorVersion": "1.0.0",
-          "paramHash": "26a4eee9:13",
+          "paramHash": "e5e59718:14",
           "digest": "d3b4d43c:956",
           "attempts": 1,
           "tileset": "til_town_interior_1qep",
@@ -21438,7 +21438,7 @@
           "h": 30,
           "seed": 1846722468,
           "generatorVersion": "1.0.0",
-          "paramHash": "3b664735:13",
+          "paramHash": "7f32fceb:14",
           "digest": "7c791890:1207",
           "attempts": 1,
           "tileset": "til_dungeon_ceag",
@@ -21598,7 +21598,7 @@
           "h": 30,
           "seed": 4120756481,
           "generatorVersion": "1.0.0",
-          "paramHash": "610143a0:13",
+          "paramHash": "5fa8dc1e:14",
           "digest": "7ee503bb:1206",
           "attempts": 1,
           "tileset": "til_dungeon_ceag",
@@ -21744,7 +21744,7 @@
           "h": 30,
           "seed": 4120756481,
           "generatorVersion": "1.0.0",
-          "paramHash": "610143a0:13",
+          "paramHash": "5fa8dc1e:14",
           "digest": "b66e6daf:1208",
           "attempts": 1,
           "tileset": "til_dungeon_ceag",
@@ -21903,7 +21903,7 @@
           "h": 32,
           "seed": 2531961081,
           "generatorVersion": "1.0.0",
-          "paramHash": "88353c30:13",
+          "paramHash": "0fa3e372:14",
           "digest": "f9e37d76:1413",
           "attempts": 1,
           "tileset": "til_dungeon_ceag",
@@ -21972,7 +21972,7 @@
           "h": 30,
           "seed": 4285217678,
           "generatorVersion": "1.0.0",
-          "paramHash": "0e883f27:13",
+          "paramHash": "6c543914:14",
           "digest": "aa75982f:1084",
           "attempts": 2,
           "tileset": "til_town_interior_1qep",
@@ -22170,7 +22170,7 @@
           "h": 30,
           "seed": 1972406185,
           "generatorVersion": "1.0.0",
-          "paramHash": "6e30a29b:13",
+          "paramHash": "2ebf2397:14",
           "digest": "30b3ebd0:1207",
           "attempts": 1,
           "tileset": "til_dungeon_ceag",
@@ -22306,7 +22306,7 @@
           "h": 36,
           "seed": 4287799835,
           "generatorVersion": "1.0.0",
-          "paramHash": "8082de9e:13",
+          "paramHash": "427d8a83:14",
           "digest": "ae98da28:1662",
           "attempts": 1,
           "tileset": "til_dungeon_ceag",
@@ -22444,7 +22444,7 @@
           "h": 36,
           "seed": 4287799835,
           "generatorVersion": "1.0.0",
-          "paramHash": "8082de9e:13",
+          "paramHash": "427d8a83:14",
           "digest": "84f528f1:1664",
           "attempts": 1,
           "tileset": "til_dungeon_ceag",
@@ -22605,7 +22605,7 @@
           "h": 32,
           "seed": 1821616746,
           "generatorVersion": "1.0.0",
-          "paramHash": "f894da26:13",
+          "paramHash": "64fd94e2:14",
           "digest": "20aca2f3:1413",
           "attempts": 1,
           "tileset": "til_dungeon_ceag",
@@ -24987,7 +24987,7 @@
               151
             ]
           },
-          "interiorHash": "fcc27857:13"
+          "interiorHash": "0b42d590:14"
         },
         "twn_twn_chp_the_marches_m4r2_start_c79v": {
           "id": "twn_twn_chp_the_marches_m4r2_start_c79v",
@@ -25040,7 +25040,7 @@
               182
             ]
           },
-          "interiorHash": "cb78e073:13"
+          "interiorHash": "2a8d93f5:14"
         },
         "twn_twn_chp_the_far_shore_izf4_start_ekxj": {
           "id": "twn_twn_chp_the_far_shore_izf4_start_ekxj",
@@ -25093,7 +25093,7 @@
               152
             ]
           },
-          "interiorHash": "d2223a1d:13"
+          "interiorHash": "9c91102c:14"
         },
         "twn_twn_chp_the_frost_reach_f7k1_start_w6vm": {
           "id": "twn_twn_chp_the_frost_reach_f7k1_start_w6vm",
@@ -25146,7 +25146,7 @@
               84
             ]
           },
-          "interiorHash": "e2552580:13"
+          "interiorHash": "3b3dfd8c:14"
         },
         "twn_twn_chp_the_sunken_coast_s2c9_start_47mi": {
           "id": "twn_twn_chp_the_sunken_coast_s2c9_start_47mi",
@@ -25199,7 +25199,7 @@
               52
             ]
           },
-          "interiorHash": "26a4eee9:13"
+          "interiorHash": "e5e59718:14"
         },
         "twn_twn_chp_the_last_light_l9t3_start_7csu": {
           "id": "twn_twn_chp_the_last_light_l9t3_start_7csu",
@@ -25252,7 +25252,7 @@
               35
             ]
           },
-          "interiorHash": "0e883f27:13"
+          "interiorHash": "6c543914:14"
         },
         "twn_twn_chp_the_lowlands_auem_town_smo6": {
           "id": "twn_twn_chp_the_lowlands_auem_town_smo6",
@@ -25301,7 +25301,7 @@
               125
             ]
           },
-          "interiorHash": "8660a50b:13"
+          "interiorHash": "012c77ce:14"
         }
       },
       "dgn_": {
@@ -25344,7 +25344,7 @@
               151
             ]
           },
-          "interiorHash": "af3c6100:13"
+          "interiorHash": "20e0f7f4:14"
         },
         "dgn_dgn_chp_the_lowlands_auem_boss_po39": {
           "id": "dgn_dgn_chp_the_lowlands_auem_boss_po39",
@@ -25390,7 +25390,7 @@
               166
             ]
           },
-          "interiorHash": "1643f8cd:13"
+          "interiorHash": "a3b23bc9:14"
         },
         "dgn_dgn_chp_the_marches_m4r2_key_7zky": {
           "id": "dgn_dgn_chp_the_marches_m4r2_key_7zky",
@@ -25431,7 +25431,7 @@
               179
             ]
           },
-          "interiorHash": "662487ee:13"
+          "interiorHash": "2ac474b7:14"
         },
         "dgn_dgn_chp_the_marches_m4r2_boss_jc17": {
           "id": "dgn_dgn_chp_the_marches_m4r2_boss_jc17",
@@ -25478,7 +25478,7 @@
               153
             ]
           },
-          "interiorHash": "b7f606fa:13"
+          "interiorHash": "97870299:14"
         },
         "dgn_dgn_chp_the_far_shore_izf4_key_77e7": {
           "id": "dgn_dgn_chp_the_far_shore_izf4_key_77e7",
@@ -25519,7 +25519,7 @@
               162
             ]
           },
-          "interiorHash": "1f4d9700:13"
+          "interiorHash": "f5b6a1fe:14"
         },
         "dgn_dgn_chp_the_far_shore_izf4_boss_plrq": {
           "id": "dgn_dgn_chp_the_far_shore_izf4_boss_plrq",
@@ -25565,7 +25565,7 @@
               163
             ]
           },
-          "interiorHash": "304550ce:13"
+          "interiorHash": "5b286e70:14"
         },
         "dgn_dgn_chp_the_frost_reach_f7k1_key_i7zx": {
           "id": "dgn_dgn_chp_the_frost_reach_f7k1_key_i7zx",
@@ -25606,7 +25606,7 @@
               91
             ]
           },
-          "interiorHash": "67558c1b:13"
+          "interiorHash": "6289546e:14"
         },
         "dgn_dgn_chp_the_frost_reach_f7k1_boss_a0ek": {
           "id": "dgn_dgn_chp_the_frost_reach_f7k1_boss_a0ek",
@@ -25653,7 +25653,7 @@
               59
             ]
           },
-          "interiorHash": "b662d45d:13"
+          "interiorHash": "8b071ef4:14"
         },
         "dgn_dgn_chp_the_sunken_coast_s2c9_key_fw68": {
           "id": "dgn_dgn_chp_the_sunken_coast_s2c9_key_fw68",
@@ -25694,7 +25694,7 @@
               60
             ]
           },
-          "interiorHash": "3b664735:13"
+          "interiorHash": "7f32fceb:14"
         },
         "dgn_dgn_chp_the_sunken_coast_s2c9_boss_suof": {
           "id": "dgn_dgn_chp_the_sunken_coast_s2c9_boss_suof",
@@ -25740,7 +25740,7 @@
               96
             ]
           },
-          "interiorHash": "610143a0:13"
+          "interiorHash": "5fa8dc1e:14"
         },
         "dgn_dgn_chp_the_last_light_l9t3_key_ztn0": {
           "id": "dgn_dgn_chp_the_last_light_l9t3_key_ztn0",
@@ -25781,7 +25781,7 @@
               47
             ]
           },
-          "interiorHash": "6e30a29b:13"
+          "interiorHash": "2ebf2397:14"
         },
         "dgn_dgn_chp_the_last_light_l9t3_boss_z5em": {
           "id": "dgn_dgn_chp_the_last_light_l9t3_boss_z5em",
@@ -25825,7 +25825,7 @@
               46
             ]
           },
-          "interiorHash": "8082de9e:13"
+          "interiorHash": "427d8a83:14"
         },
         "dgn_dgn_chp_the_lowlands_auem_cave_gdjm": {
           "id": "dgn_dgn_chp_the_lowlands_auem_cave_gdjm",
@@ -25864,7 +25864,7 @@
               164
             ]
           },
-          "interiorHash": "c8ba3800:13"
+          "interiorHash": "a5045eb0:14"
         },
         "dgn_dgn_chp_the_marches_m4r2_cave_2l57": {
           "id": "dgn_dgn_chp_the_marches_m4r2_cave_2l57",
@@ -25903,7 +25903,7 @@
               181
             ]
           },
-          "interiorHash": "62272948:13"
+          "interiorHash": "3f549d6f:14"
         },
         "dgn_dgn_chp_the_far_shore_izf4_cave_wcwn": {
           "id": "dgn_dgn_chp_the_far_shore_izf4_cave_wcwn",
@@ -25942,7 +25942,7 @@
               121
             ]
           },
-          "interiorHash": "71c858ec:13"
+          "interiorHash": "b6cd8f8c:14"
         },
         "dgn_dgn_chp_the_frost_reach_f7k1_cave_tej2": {
           "id": "dgn_dgn_chp_the_frost_reach_f7k1_cave_tej2",
@@ -25981,7 +25981,7 @@
               71
             ]
           },
-          "interiorHash": "aa2918e4:13"
+          "interiorHash": "7fc253f9:14"
         },
         "dgn_dgn_chp_the_sunken_coast_s2c9_cave_8q29": {
           "id": "dgn_dgn_chp_the_sunken_coast_s2c9_cave_8q29",
@@ -26020,7 +26020,7 @@
               74
             ]
           },
-          "interiorHash": "88353c30:13"
+          "interiorHash": "0fa3e372:14"
         },
         "dgn_dgn_chp_the_last_light_l9t3_cave_ay5x": {
           "id": "dgn_dgn_chp_the_last_light_l9t3_cave_ay5x",
@@ -26059,7 +26059,7 @@
               64
             ]
           },
-          "interiorHash": "f894da26:13"
+          "interiorHash": "64fd94e2:14"
         }
       }
     },
@@ -26932,12 +26932,13 @@
           "message": "Chapter The Marches has no boss troop, so its boss dungeon has an empty troop slot for Day 149 to fill."
         }
       ],
-      "digest": "5f9c0ac5:41"
+      "digest": "5f9c0ac5:41",
+      "names": "{\"chp_the_far_shore_izf4\":{\"boss\":\"\",\"cave\":\"\",\"key\":\"\",\"start\":\"\",\"town\":\"\"},\"chp_the_frost_reach_f7k1\":{\"boss\":\"\",\"cave\":\"\",\"key\":\"\",\"start\":\"\",\"town\":\"\"},\"chp_the_last_light_l9t3\":{\"boss\":\"\",\"cave\":\"\",\"key\":\"\",\"start\":\"\",\"town\":\"\"},\"chp_the_lowlands_auem\":{\"boss\":\"\",\"cave\":\"\",\"key\":\"\",\"start\":\"\",\"town\":\"\"},\"chp_the_marches_m4r2\":{\"boss\":\"\",\"cave\":\"\",\"key\":\"\",\"start\":\"\",\"town\":\"\"},\"chp_the_sunken_coast_s2c9\":{\"boss\":\"\",\"cave\":\"\",\"key\":\"\",\"start\":\"\",\"town\":\"\"}}"
     },
     "zones": {
       "version": 1,
       "generatorVersion": "1.0.0",
-      "paramHash": "aabd87f9:8",
+      "paramHash": "9905c50c:8",
       "digest": "3ed1810c:445",
       "field": [
         {
