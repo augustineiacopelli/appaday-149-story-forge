@@ -7551,7 +7551,7 @@ var ENGINE_STORY = (function () {
 
   // ---------------------------------------------------------------- ids
   D.idFor = function (key) { return ES.ids.structural('dlg_', key); };
-  D.roleKey = function (role, chp) { return 'dlg|role|' + role + '|' + chp; };
+  D.roleKey = function (role, chp, v) { return 'dlg|role|' + role + '|' + chp + (v ? '|' + v : ''); };
   D.questKey = function (qst) { return 'dlg|quest|' + qst; };
   D.pageKey = {
     role: function (chp) { return 'role|' + chp; },
@@ -7559,22 +7559,58 @@ var ENGINE_STORY = (function () {
   };
 
   // ---------------------------------------------------------------- the words the scaffold uses
-  var GREETINGS = {
-    resident: ['Welcome, traveler. Folk in {c} keep to themselves, but we look after our own.', 'The roads around {c} have been strange lately. Keep your wits about you.', 'I have lived near {c} all my life, and I have never known a season like this one.'],
-    innkeeper: ['Rest your feet, traveler. A bed in {c} is never turned away.', 'You look worn from the road. Stay a while and be warm.', 'Every traveler through {c} stops here sooner or later. What can I do for you?'],
-    'shop:item': ['Potions and remedies, fresh for the road through {c}.', 'Stock up before you go. {c} is no place to run short.', 'Everything an honest traveler needs, and a little more.'],
-    'shop:weapon': ['Good steel for hard roads. Take a look.', 'Blades and bows from the best smiths in {c}.', 'You will want something sharper for what lies ahead.'],
-    'shop:armor': ['A good coat of mail has saved more lives than any sword.', 'Armor fitted for the roads of {c}. Try something on.', 'Keep your guard up out there, and your plate sound.'],
-    priest: ['May the light keep you on the road through {c}.', 'The faithful of {c} will pray for your journey.', 'Troubled times test us all. Be steady, traveler.'],
-    guard: ['Halt. State your business in {c}. Ah, carry on, traveler.', 'Keep to the road and you will come to no harm in {c}.', 'We have our eyes open. Trouble will not catch {c} sleeping.']
+  // Each role has several short conversations. People of one role on the same map are dealt different ones, so no two
+  // neighbors say the same thing, and the deal moves along with the chapter so a later chapter changes what each says.
+  var TALK = {
+    resident: [
+      ['Ashfall again this morning. I swept the step twice before breakfast.', 'My grandmother said the Stormwrights could turn a drought to rain with a single song. I would settle for the sweeping staying done.'],
+      ['You look like you have walked a long way. Mind the road after dark.', 'Folk say the Beacons kept the winter out once. I never saw one lit myself.'],
+      ['My boy wants to be a Beacon warden when he grows up.', 'I tell him to learn a trade that keeps him home. He does not listen. Children never do.'],
+      ['The well still runs clear, thank the saints, though it tastes of cinders lately.', 'Boil it first, traveler, and you will be fine.'],
+      ['I keep hearing bells at night, though no one has rung them in years.', 'Probably the wind. Probably.'],
+      ['Trade is slow. Fewer wagons come through each week, and the ones that do leave quickly.', 'If you are heading out, take a warm coat. The cold comes earlier every year.'],
+      ['That smoke on the horizon is not a cookfire. We all pretend it is.', 'Pretending gets us through supper, at least.'],
+      ['I buried seed corn under the floorboards in case the worst comes.', 'Tell no one. Well, you are a stranger, so I suppose it is safe to tell you.']
+    ],
+    innkeeper: [
+      ['Rest your feet, traveler. No one is ever turned away from a warm bed here.', 'The stew is on the fire, and the roof has held through every storm so far.'],
+      ['You look worn from the road. Sit, and let the fire do its work.', 'Travelers bring news, and news is the best payment I know.'],
+      ['Every wanderer in these parts stops here sooner or later.', 'Take a room, take a meal, and leave the worrying for morning.']
+    ],
+    'shop:item': [
+      ['Potions and remedies, fresh for the road ahead.', 'Holy Water too, if you have a companion you cannot bear to lose.'],
+      ['Stock up before you go. The road is no place to run short.', 'A traveler with a full pack walks more bravely, I have noticed.'],
+      ['Everything an honest traveler needs, and a little more.', 'Hops and honey cure more than the apothecaries admit.']
+    ],
+    'shop:weapon': [
+      ['Good steel for hard roads. Take a look.', 'Mind the edge. I sharpen everything myself.'],
+      ['Blades and bows from honest smiths. Nothing here has failed its owner yet.', 'Ask me again if one does.'],
+      ['You will want something sharper for what lies ahead.', 'The ash dulls a blade quickly, so keep a whetstone close.']
+    ],
+    'shop:armor': [
+      ['A good coat of mail has saved more lives than any sword.', 'Try one on. It is lighter than it looks.'],
+      ['Armor fitted for rough roads and rougher company.', 'I will not sell you more than you can carry. Dead heroes make poor customers.'],
+      ['Keep your guard up out there, and your plate sound.', 'A strap loose today is a wound tomorrow.']
+    ],
+    priest: [
+      ['May the light keep you on the road.', 'We pray for every traveler who passes, whether they ask or not.'],
+      ['Troubled times test us all. Be steady, traveler.', 'Faith is a lantern. It does not end the dark, but it shows the next step.'],
+      ['The old rites are not forgotten here, whatever the world believes.', 'Go with a quiet heart, and return if it grows heavy.']
+    ],
+    guard: [
+      ['Halt. State your business. Ah, carry on, traveler.', 'We keep our eyes open here. Trouble has not caught us sleeping yet.'],
+      ['Keep to the road and you will come to no harm.', 'Strange things walk the ash after dark. We do not chase them.'],
+      ['Nothing to report. Which, these days, is a report in itself.', 'Walk well, and tell the next guard you meet that we are still standing.'],
+      ['I have stood this post since before the first ashfall.', 'I will stand it after the last one, if I am permitted.']
+    ]
   };
-  D.greeting = function (role, chpName, chapterIndex) {
-    var list = GREETINGS[role] || GREETINGS.resident, i = Math.max(0, chapterIndex | 0) % list.length;
-    return list[i].replace(/\{c\}/g, chpName || 'these lands');
-  };
-  function roleBody(role, chp, i, b) {
-    var cn = chapterName(chp, b);
-    return { kind: 'role', role: role, chapter: chp, start: 'hello', nodes: { hello: { lines: [D.greeting(role, cn, i)] } }, notes: 'What every ' + D.roleLabel(role).toLowerCase() + ' says in ' + cn + ' unless a page of their own says otherwise.' };
+  function talkPool(role) { return TALK[role] || TALK.resident; }
+  // The variant a person gets: their rank among the people of the same role on the same map, moved along by the chapter.
+  function variantFor(rank, chIndex, role) { return (rank + 3 * Math.max(0, chIndex | 0)) % talkPool(role).length; }
+  D.greeting = function (role, chpName, chapterIndex) { return talkPool(role)[variantFor(0, chapterIndex, role)][0]; };
+  function roleBody(role, chp, v, b) {
+    var cn = chapterName(chp, b), lines = talkPool(role)[v].slice();
+    return { kind: 'role', role: role, chapter: chp, start: 'hello', nodes: { hello: { lines: lines } }, notes: 'What a ' + D.roleLabel(role).toLowerCase() + ' says in ' + cn + ' (conversation ' + (v + 1) + ' of ' + talkPool(role).length + '). People of the same role on the same map are given different conversations, and a page of their own overrides this one.' };
   }
   function giveCmds(q) {
     var out = [];
@@ -7662,11 +7698,17 @@ var ENGINE_STORY = (function () {
     if (!b || !s) return out;
     var chapters = STORY.chapters(b).filter(function (c) { return typeof c.id === 'string'; }), npcs = STORY.world.list('npc_', b), want = {};
     function addDlg(w) { if (!want[w.key]) { want[w.key] = 1; out.dialogues.push(w); } }
+    var ranks = {}, groups = {};
+    npcs.forEach(function (n) {
+      var role = typeof n.role === 'string' && n.role ? n.role : 'resident', g = role + '|' + (n.map || n.site || n.chapter || '');
+      (groups[g] = groups[g] || []).push(n.id);
+    });
+    Object.keys(groups).forEach(function (g) { groups[g].sort().forEach(function (id, i) { ranks[id] = i; }); });
     npcs.forEach(function (n) {
       var role = typeof n.role === 'string' && n.role ? n.role : 'resident', own = ownIndex(n, chapters), pages = [];
       for (var j = own; j < chapters.length; j++) {
-        var chp = chapters[j].id, key = D.roleKey(role, chp);
-        addDlg({ key: key, id: D.idFor(key), name: D.roleLabel(role) + ' in ' + (chapters[j].name || chp), kind: 'role', body: roleBody(role, chp, j, b) });
+        var chp = chapters[j].id, v = variantFor(ranks[n.id] || 0, j, role), key = D.roleKey(role, chp, v);
+        addDlg({ key: key, id: D.idFor(key), name: D.roleLabel(role) + ' in ' + (chapters[j].name || chp) + (v ? ' (' + (v + 1) + ')' : ''), kind: 'role', body: roleBody(role, chp, v, b) });
         var pg = { key: D.pageKey.role(chp), origin: 'generated', dlg: D.idFor(key) };
         if (j > own) pg.cond = { op: 'chapter', chp: chp, cmp: 'gte' };
         pages.push(pg);
