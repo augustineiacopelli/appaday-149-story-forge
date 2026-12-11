@@ -12,7 +12,8 @@
   //   gil         {by}                                      never below 0
   //   questStage  {qst, stage} | {qst, branch, outcome} | {qst, fail: true}
   //   party       {chr, act 'join' or 'leave'}
-  //   startBattle {trp, win [cmd], lose [cmd], escape [cmd]}  no lose list means a loss is game over
+  //   startBattle {trp, win [cmd], lose [cmd], escape [cmd], moments [{below, speaker, lines}]}  no lose list means a loss is game over;
+//     moments (at most three, null entries skipped) are lines the foe says the first time its health falls below that percent
   //   moveActor   {who 'player' or npc_, path [dir]}        dir: up, down, left, right
   //   face        {who, dir}
   //   wait        {frames}                                  1 to 600
@@ -127,6 +128,17 @@
       case 'startBattle':
         needRef(c, 'trp', ['trp_'], idx, pt, out);
         ['win', 'lose', 'escape'].forEach(function (k) { if (c[k] !== undefined) lintList(c[k], idx, pt + '.' + k, out, depth + 1, ctx); });
+        if (c.moments !== undefined && c.moments !== null) {
+          if (!Array.isArray(c.moments) || c.moments.length > 3) problem(out, pt + '.moments', 'error', 'type', 'moments is a list of at most three lines the boss says as its health falls.');
+          else c.moments.forEach(function (mo, mi) {
+            if (mo === null) return;
+            var mp = pt + '.moments[' + mi + ']';
+            if (!isObj(mo)) { problem(out, mp, 'error', 'type', 'A moment is an object with below and lines, or null.'); return; }
+            if (!(mo.below >= 1 && mo.below <= 99 && Math.floor(mo.below) === mo.below)) problem(out, mp + '.below', 'error', 'range', 'below is a whole percent from 1 to 99.');
+            if (!Array.isArray(mo.lines) || !mo.lines.length || !mo.lines.every(function (l) { return typeof l === 'string' && l.trim(); })) problem(out, mp + '.lines', 'error', 'missing', 'A moment needs lines, a list of text.');
+            if (mo.speaker !== undefined && mo.speaker !== null && typeof mo.speaker !== 'string') problem(out, mp + '.speaker', 'error', 'type', 'speaker is a name or a chr_ or npc_ ID.');
+          });
+        }
         break;
       case 'moveActor': case 'face':
         if (c.who !== 'player') needRef(c, 'who', ['npc_'], idx, pt, out);

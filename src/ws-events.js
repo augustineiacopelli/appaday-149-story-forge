@@ -177,7 +177,28 @@
         add(pickField('Troop', tp, 'v', 'trp_', 'Choose a troop'));
         var l1 = el('label', 'ev-check'); l1.appendChild(lose); l1.appendChild(el('span', null, 'A loss runs its own commands (otherwise a loss is game over)'));
         var l2 = el('label', 'ev-check'); l2.appendChild(esc0); l2.appendChild(el('span', null, 'The party may escape (and escaping runs its own commands)'));
-        add(l1); add(l2, function () {
+        add(l1); add(l2);
+        // Three optional lines the foe says the first time its health falls below a percent. A blank percent or blank line leaves
+        // that slot unused (null), so a boss can use none, one, two, or all three.
+        var mo = Array.isArray(c.moments) ? c.moments : [], mrows = [];
+        [0, 1, 2].forEach(function (mi) {
+          var m0 = mo[mi] && typeof mo[mi] === 'object' ? mo[mi] : {};
+          var pc = numInput(m0.below, 'Health percent ' + (mi + 1)), sp = textInput(m0.speaker || '', 'Speaker ' + (mi + 1), 60), ln = el('textarea', 'inp');
+          ln.rows = 2; ln.maxLength = 300; ln.value = Array.isArray(m0.lines) ? m0.lines.join('\n') : ''; ln.setAttribute('aria-label', 'Line ' + (mi + 1));
+          mrows.push({ pc: pc, sp: sp, ln: ln });
+          add(field('Boss line ' + (mi + 1) + ': when health first falls below this percent (blank leaves it unused)', pc));
+          add(field('Who says it (blank uses the boss)', sp));
+          add(field('What they say (one line per row)', ln));
+        });
+        add(el('span'), function () {
+          c.moments = mrows.map(function (r) {
+            var below = intOf(r.pc, 0), lines = r.ln.value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+            if (below < 1 || below > 99 || !lines.length) return null;
+            var o = { below: below, lines: lines }; if (r.sp.value.trim()) o.speaker = r.sp.value.trim();
+            return o;
+          });
+        });
+        add(el('span'), function () {
           c.trp = tp.v; if (!Array.isArray(c.win)) c.win = [];
           if (lose.checked) { if (!Array.isArray(c.lose)) c.lose = []; } else delete c.lose;
           if (esc0.checked) { if (!Array.isArray(c.escape)) c.escape = []; } else delete c.escape;

@@ -19,6 +19,20 @@
     for (var i = 0; node != null && i < path.length; i++) node = node[path[i]];
     return node == null ? null : node;
   }
+  // The lines a foe says as its health falls, handed to the host with the battle. Blank or broken entries are dropped, the list is
+  // cut to three and sorted from the highest percent to the lowest, so the host fires them in the order they come true.
+  function battleMoments(list) {
+    var out = [];
+    if (!Array.isArray(list)) return out;
+    for (var i = 0; i < list.length && i < 3; i++) {
+      var m = list[i];
+      if (!isObj(m) || !(m.below >= 1 && m.below <= 99) || !Array.isArray(m.lines)) continue;
+      var lines = m.lines.filter(function (l) { return typeof l === 'string' && l.trim(); });
+      if (!lines.length) continue;
+      out.push({ below: Math.floor(m.below), speaker: typeof m.speaker === 'string' && m.speaker ? m.speaker : null, lines: lines });
+    }
+    return out.sort(function (a, z) { return z.below - a.below; });
+  }
   // Every returned state is a canonical copy (sorted keys), so equal states are equal byte for byte.
   function result(st, effect) {
     st = copy(st);
@@ -159,7 +173,7 @@
         }
         case 'startBattle':
           run.wait = { kind: 'battle', evt: top.evt, page: top.page, path: here, trp: c.trp };
-          return result(st, { kind: 'startBattle', trp: c.trp, canLose: Array.isArray(c.lose), canEscape: Array.isArray(c.escape) });
+          return result(st, { kind: 'startBattle', trp: c.trp, canLose: Array.isArray(c.lose), canEscape: Array.isArray(c.escape), moments: battleMoments(c.moments) });
         case 'giveItem': case 'takeItem': {
           if (typeof c.itm !== 'string') return fault(st, 'ref', c.op + ' needs itm.');
           var held = intOr(st.items[c.itm], 0), q = Math.max(1, intOr(c.qty, 1));
