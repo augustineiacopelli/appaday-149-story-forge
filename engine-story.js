@@ -415,7 +415,8 @@ var ENGINE_STORY = (function () {
   //   gil         {by}                                      never below 0
   //   questStage  {qst, stage} | {qst, branch, outcome} | {qst, fail: true}
   //   party       {chr, act 'join' or 'leave'}
-  //   startBattle {trp, win [cmd], lose [cmd], escape [cmd]}  no lose list means a loss is game over
+  //   startBattle {trp, win [cmd], lose [cmd], escape [cmd], moments [{below, speaker, lines}]}  no lose list means a loss is game over;
+//     moments (at most three, null entries skipped) are lines the foe says the first time its health falls below that percent
   //   moveActor   {who 'player' or npc_, path [dir]}        dir: up, down, left, right
   //   face        {who, dir}
   //   wait        {frames}                                  1 to 600
@@ -530,6 +531,17 @@ var ENGINE_STORY = (function () {
       case 'startBattle':
         needRef(c, 'trp', ['trp_'], idx, pt, out);
         ['win', 'lose', 'escape'].forEach(function (k) { if (c[k] !== undefined) lintList(c[k], idx, pt + '.' + k, out, depth + 1, ctx); });
+        if (c.moments !== undefined && c.moments !== null) {
+          if (!Array.isArray(c.moments) || c.moments.length > 3) problem(out, pt + '.moments', 'error', 'type', 'moments is a list of at most three lines the boss says as its health falls.');
+          else c.moments.forEach(function (mo, mi) {
+            if (mo === null) return;
+            var mp = pt + '.moments[' + mi + ']';
+            if (!isObj(mo)) { problem(out, mp, 'error', 'type', 'A moment is an object with below and lines, or null.'); return; }
+            if (!(mo.below >= 1 && mo.below <= 99 && Math.floor(mo.below) === mo.below)) problem(out, mp + '.below', 'error', 'range', 'below is a whole percent from 1 to 99.');
+            if (!Array.isArray(mo.lines) || !mo.lines.length || !mo.lines.every(function (l) { return typeof l === 'string' && l.trim(); })) problem(out, mp + '.lines', 'error', 'missing', 'A moment needs lines, a list of text.');
+            if (mo.speaker !== undefined && mo.speaker !== null && typeof mo.speaker !== 'string') problem(out, mp + '.speaker', 'error', 'type', 'speaker is a name or a chr_ or npc_ ID.');
+          });
+        }
         break;
       case 'moveActor': case 'face':
         if (c.who !== 'player') needRef(c, 'who', ['npc_'], idx, pt, out);
@@ -640,6 +652,20 @@ var ENGINE_STORY = (function () {
     var e = idx && idx.events[evt], node = e && isObj(e.pages[page]) ? e.pages[page].cmds : null;
     for (var i = 0; node != null && i < path.length; i++) node = node[path[i]];
     return node == null ? null : node;
+  }
+  // The lines a foe says as its health falls, handed to the host with the battle. Blank or broken entries are dropped, the list is
+  // cut to three and sorted from the highest percent to the lowest, so the host fires them in the order they come true.
+  function battleMoments(list) {
+    var out = [];
+    if (!Array.isArray(list)) return out;
+    for (var i = 0; i < list.length && i < 3; i++) {
+      var m = list[i];
+      if (!isObj(m) || !(m.below >= 1 && m.below <= 99) || !Array.isArray(m.lines)) continue;
+      var lines = m.lines.filter(function (l) { return typeof l === 'string' && l.trim(); });
+      if (!lines.length) continue;
+      out.push({ below: Math.floor(m.below), speaker: typeof m.speaker === 'string' && m.speaker ? m.speaker : null, lines: lines });
+    }
+    return out.sort(function (a, z) { return z.below - a.below; });
   }
   // Every returned state is a canonical copy (sorted keys), so equal states are equal byte for byte.
   function result(st, effect) {
@@ -781,7 +807,7 @@ var ENGINE_STORY = (function () {
         }
         case 'startBattle':
           run.wait = { kind: 'battle', evt: top.evt, page: top.page, path: here, trp: c.trp };
-          return result(st, { kind: 'startBattle', trp: c.trp, canLose: Array.isArray(c.lose), canEscape: Array.isArray(c.escape) });
+          return result(st, { kind: 'startBattle', trp: c.trp, canLose: Array.isArray(c.lose), canEscape: Array.isArray(c.escape), moments: battleMoments(c.moments) });
         case 'giveItem': case 'takeItem': {
           if (typeof c.itm !== 'string') return fault(st, 'ref', c.op + ' needs itm.');
           var held = intOr(st.items[c.itm], 0), q = Math.max(1, intOr(c.qty, 1));
@@ -2017,7 +2043,7 @@ var ENGINE_STORY = (function () {
       }
       if (r.waiting === 'battle') {
         var w = r.state.run && r.state.run.wait, trp = w && w.trp != null ? w.trp : null;
-        var out = hostCall(hooks, 'decide', { kind: 'battle', trp: trp, canLose: !!(isObj(e) && e.canLose), canEscape: !!(isObj(e) && e.canEscape), state: copy(r.state) }, ctx);
+        var out = hostCall(hooks, 'decide', { kind: 'battle', trp: trp, canLose: !!(isObj(e) && e.canLose), canEscape: !!(isObj(e) && e.canEscape), moments: isObj(e) && Array.isArray(e.moments) ? copy(e.moments) : [], state: copy(r.state) }, ctx);
         if (out === undefined && !(hooks && hooks.decide)) out = 'win';
         if (out !== 'win' && out !== 'lose' && out !== 'escape') return { state: r.state, error: { code: 'undecided', message: 'No outcome for a battle in ' + (ctx.evt || ctx.npc) + '.' } };
         rec.battles.push({ trp: trp, outcome: out });

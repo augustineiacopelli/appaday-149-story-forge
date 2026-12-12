@@ -4197,7 +4197,8 @@ var ENGINE_STORY = (function () {
   //   gil         {by}                                      never below 0
   //   questStage  {qst, stage} | {qst, branch, outcome} | {qst, fail: true}
   //   party       {chr, act 'join' or 'leave'}
-  //   startBattle {trp, win [cmd], lose [cmd], escape [cmd]}  no lose list means a loss is game over
+  //   startBattle {trp, win [cmd], lose [cmd], escape [cmd], moments [{below, speaker, lines}]}  no lose list means a loss is game over;
+//     moments (at most three, null entries skipped) are lines the foe says the first time its health falls below that percent
   //   moveActor   {who 'player' or npc_, path [dir]}        dir: up, down, left, right
   //   face        {who, dir}
   //   wait        {frames}                                  1 to 600
@@ -4312,6 +4313,17 @@ var ENGINE_STORY = (function () {
       case 'startBattle':
         needRef(c, 'trp', ['trp_'], idx, pt, out);
         ['win', 'lose', 'escape'].forEach(function (k) { if (c[k] !== undefined) lintList(c[k], idx, pt + '.' + k, out, depth + 1, ctx); });
+        if (c.moments !== undefined && c.moments !== null) {
+          if (!Array.isArray(c.moments) || c.moments.length > 3) problem(out, pt + '.moments', 'error', 'type', 'moments is a list of at most three lines the boss says as its health falls.');
+          else c.moments.forEach(function (mo, mi) {
+            if (mo === null) return;
+            var mp = pt + '.moments[' + mi + ']';
+            if (!isObj(mo)) { problem(out, mp, 'error', 'type', 'A moment is an object with below and lines, or null.'); return; }
+            if (!(mo.below >= 1 && mo.below <= 99 && Math.floor(mo.below) === mo.below)) problem(out, mp + '.below', 'error', 'range', 'below is a whole percent from 1 to 99.');
+            if (!Array.isArray(mo.lines) || !mo.lines.length || !mo.lines.every(function (l) { return typeof l === 'string' && l.trim(); })) problem(out, mp + '.lines', 'error', 'missing', 'A moment needs lines, a list of text.');
+            if (mo.speaker !== undefined && mo.speaker !== null && typeof mo.speaker !== 'string') problem(out, mp + '.speaker', 'error', 'type', 'speaker is a name or a chr_ or npc_ ID.');
+          });
+        }
         break;
       case 'moveActor': case 'face':
         if (c.who !== 'player') needRef(c, 'who', ['npc_'], idx, pt, out);
@@ -4422,6 +4434,20 @@ var ENGINE_STORY = (function () {
     var e = idx && idx.events[evt], node = e && isObj(e.pages[page]) ? e.pages[page].cmds : null;
     for (var i = 0; node != null && i < path.length; i++) node = node[path[i]];
     return node == null ? null : node;
+  }
+  // The lines a foe says as its health falls, handed to the host with the battle. Blank or broken entries are dropped, the list is
+  // cut to three and sorted from the highest percent to the lowest, so the host fires them in the order they come true.
+  function battleMoments(list) {
+    var out = [];
+    if (!Array.isArray(list)) return out;
+    for (var i = 0; i < list.length && i < 3; i++) {
+      var m = list[i];
+      if (!isObj(m) || !(m.below >= 1 && m.below <= 99) || !Array.isArray(m.lines)) continue;
+      var lines = m.lines.filter(function (l) { return typeof l === 'string' && l.trim(); });
+      if (!lines.length) continue;
+      out.push({ below: Math.floor(m.below), speaker: typeof m.speaker === 'string' && m.speaker ? m.speaker : null, lines: lines });
+    }
+    return out.sort(function (a, z) { return z.below - a.below; });
   }
   // Every returned state is a canonical copy (sorted keys), so equal states are equal byte for byte.
   function result(st, effect) {
@@ -4563,7 +4589,7 @@ var ENGINE_STORY = (function () {
         }
         case 'startBattle':
           run.wait = { kind: 'battle', evt: top.evt, page: top.page, path: here, trp: c.trp };
-          return result(st, { kind: 'startBattle', trp: c.trp, canLose: Array.isArray(c.lose), canEscape: Array.isArray(c.escape) });
+          return result(st, { kind: 'startBattle', trp: c.trp, canLose: Array.isArray(c.lose), canEscape: Array.isArray(c.escape), moments: battleMoments(c.moments) });
         case 'giveItem': case 'takeItem': {
           if (typeof c.itm !== 'string') return fault(st, 'ref', c.op + ' needs itm.');
           var held = intOr(st.items[c.itm], 0), q = Math.max(1, intOr(c.qty, 1));
@@ -5799,7 +5825,7 @@ var ENGINE_STORY = (function () {
       }
       if (r.waiting === 'battle') {
         var w = r.state.run && r.state.run.wait, trp = w && w.trp != null ? w.trp : null;
-        var out = hostCall(hooks, 'decide', { kind: 'battle', trp: trp, canLose: !!(isObj(e) && e.canLose), canEscape: !!(isObj(e) && e.canEscape), state: copy(r.state) }, ctx);
+        var out = hostCall(hooks, 'decide', { kind: 'battle', trp: trp, canLose: !!(isObj(e) && e.canLose), canEscape: !!(isObj(e) && e.canEscape), moments: isObj(e) && Array.isArray(e.moments) ? copy(e.moments) : [], state: copy(r.state) }, ctx);
         if (out === undefined && !(hooks && hooks.decide)) out = 'win';
         if (out !== 'win' && out !== 'lose' && out !== 'escape') return { state: r.state, error: { code: 'undecided', message: 'No outcome for a battle in ' + (ctx.evt || ctx.npc) + '.' } };
         rec.battles.push({ trp: trp, outcome: out });
@@ -8637,7 +8663,9 @@ var ENGINE_STORY = (function () {
     // Bosses, and the finale after the last one.
     bosses.forEach(function (bs) {
       var cn = (chs.filter(function (c) { return c.id === bs.chapter; })[0] || {}).name || bs.chapter, flags = bs.grants.map(function (k) { return gateFlag(b, k); });
-      var win = [{ op: 'music', role: 'victory' }, { op: 'callEvent', evt: E.sceneId('victory|' + bs.chapter) }];
+      var foeName = String(nameOf(bs.troop, '') || '').replace(/^Boss,\s*/i, '') || 'The Enemy';
+      var win = [{ op: 'music', role: 'victory' }, { op: 'callEvent', evt: E.sceneId('victory|' + bs.chapter) },
+        { op: 'text', speaker: foeName, lines: ['No... this cannot be.', 'The dark does not end with me.'] }];
       sceneWant('boss|' + bs.chapter, 'Scene: the boss appears, ' + cn, bs.chapter, 'boss', [{ op: 'shake', frames: 50, power: 2 }, { op: 'flash', frames: 24, color: 'red' }, { op: 'card', style: 'chapter', text: bs.troop ? nameOf(bs.troop, 'The enemy') : 'A shadow stirs', hold: 100 }]);
       sceneWant('victory|' + bs.chapter, 'Scene: the boss falls, ' + cn, bs.chapter, 'victory', [{ op: 'flash', frames: 30, color: 'gold' }]);
       flags.forEach(function (f) { win.push({ op: 'setFlag', flg: f, value: 1 }); });
@@ -8646,10 +8674,10 @@ var ENGINE_STORY = (function () {
       if (bs.grants.indexOf('vehicle:airship') >= 0) words.push('The airship is yours. The sky is open.');
       if (bs.finale) { win.push({ op: 'setFlag', flg: finaleFlag, value: 1 }); words.push('The last shadow is gone.'); finaleBoss = bs; }
       win.push(narrate(words));
-      var battle = { op: 'startBattle', win: win };
+      var battle = { op: 'startBattle', win: win, moments: [null, null, null] };
       if (bs.troop) battle.trp = bs.troop;
       var notYet = bs.finale ? flagIs(finaleFlag, 'lt', 1) : anyOf(flags.map(function (f) { return flagIs(f, 'lt', 1); }));
-      var body = { dgn: bs.dgn, site: bs.node, pages: [{ cmds: [narrate(['All is quiet now.'])] }, { cond: notYet, cmds: [{ op: 'music', role: 'boss' }, narrate(['Something stirs in the dark ahead.']), { op: 'callEvent', evt: E.sceneId('boss|' + bs.chapter) }, battle] }] };
+      var body = { dgn: bs.dgn, site: bs.node, pages: [{ cmds: [narrate(['All is quiet now.'])] }, { cond: notYet, cmds: [{ op: 'music', role: 'boss' }, narrate(['Something stirs in the dark ahead.']), { op: 'callEvent', evt: E.sceneId('boss|' + bs.chapter) }, { op: 'text', speaker: foeName, lines: ['So you are the ones who have come this far.', 'Turn back now, or fall here.'] }, battle] }] };
       if (bs.slot) body.slot = true;
       if (bs.at && bs.map) { body.trigger = 'step'; body.map = bs.map; body.at = bs.at; } else { body.trigger = 'mapEnter'; body.map = bs.map; }
       body.notes = (bs.slot ? 'Day 148 left this boss slot empty, so the story fills it with ' + (bs.troop ? nameOf(bs.troop, bs.troop) : 'a troop you choose') + '. ' : '') + 'A win sets ' + (bs.finale ? 'the finale flag' : 'the gates the boss opens') + '; a loss is game over.';
@@ -12189,7 +12217,28 @@ var ENGINE_STORY = (function () {
         add(pickField('Troop', tp, 'v', 'trp_', 'Choose a troop'));
         var l1 = el('label', 'ev-check'); l1.appendChild(lose); l1.appendChild(el('span', null, 'A loss runs its own commands (otherwise a loss is game over)'));
         var l2 = el('label', 'ev-check'); l2.appendChild(esc0); l2.appendChild(el('span', null, 'The party may escape (and escaping runs its own commands)'));
-        add(l1); add(l2, function () {
+        add(l1); add(l2);
+        // Three optional lines the foe says the first time its health falls below a percent. A blank percent or blank line leaves
+        // that slot unused (null), so a boss can use none, one, two, or all three.
+        var mo = Array.isArray(c.moments) ? c.moments : [], mrows = [];
+        [0, 1, 2].forEach(function (mi) {
+          var m0 = mo[mi] && typeof mo[mi] === 'object' ? mo[mi] : {};
+          var pc = numInput(m0.below, 'Health percent ' + (mi + 1)), sp = textInput(m0.speaker || '', 'Speaker ' + (mi + 1), 60), ln = el('textarea', 'inp');
+          ln.rows = 2; ln.maxLength = 300; ln.value = Array.isArray(m0.lines) ? m0.lines.join('\n') : ''; ln.setAttribute('aria-label', 'Line ' + (mi + 1));
+          mrows.push({ pc: pc, sp: sp, ln: ln });
+          add(field('Boss line ' + (mi + 1) + ': when health first falls below this percent (blank leaves it unused)', pc));
+          add(field('Who says it (blank uses the boss)', sp));
+          add(field('What they say (one line per row)', ln));
+        });
+        add(el('span'), function () {
+          c.moments = mrows.map(function (r) {
+            var below = intOf(r.pc, 0), lines = r.ln.value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+            if (below < 1 || below > 99 || !lines.length) return null;
+            var o = { below: below, lines: lines }; if (r.sp.value.trim()) o.speaker = r.sp.value.trim();
+            return o;
+          });
+        });
+        add(el('span'), function () {
           c.trp = tp.v; if (!Array.isArray(c.win)) c.win = [];
           if (lose.checked) { if (!Array.isArray(c.lose)) c.lose = []; } else delete c.lose;
           if (esc0.checked) { if (!Array.isArray(c.escape)) c.escape = []; } else delete c.escape;
@@ -13108,7 +13157,7 @@ var ENGINE_STORY = (function () {
   // are built from parts so this fence never finds itself.
   // FILES is the game kit, written in by build.js: every engine a game loads, in load order, with its owner, version,
   // size, and sha256 (over the file with any bundle hash line removed).
-  var ENG = STORY.engines = { FILE: 'engine-story.js', GLOBAL: 'ENGINE_STORY', FILES: [{"key":"render","file":"engine-render.js","global":"ENGINE_RENDER","owner":147,"version":"1.0.0","bytes":221898,"sha256":"543e734d0f65cfcda506deb8b98b0a292e8a6ce2c49f66069d28e9860439f771"},{"key":"audio","file":"engine-audio.js","global":"ENGINE_AUDIO","owner":147,"version":"1.0.0","bytes":52509,"sha256":"4b77f7e557628e21330c7ca742cfb6664f0fd615f33bb40a9e5b16fb6751207a"},{"key":"world","file":"engine-world.js","global":"ENGINE_WORLD","owner":148,"version":"1.0.0","bytes":173669,"sha256":"3d49eed422dd890bef8e67f72800a4c4f84b5f9a9e234d743635cffa7202ac59"},{"key":"battle","file":"engine-battle.js","global":"ENGINE_BATTLE","owner":146,"version":"1.0.0","bytes":68631,"sha256":"f5a509235bb5181107f8c00803a206b32c1974f13d6fb576b50570835ac15ed8"},{"key":"story","file":"engine-story.js","global":"ENGINE_STORY","owner":149,"version":"1.0.0","bytes":145705,"sha256":"0428b9144ee4b81d2c5bbc18ac110170247552b178486a88627a2908099f674e"}] };
+  var ENG = STORY.engines = { FILE: 'engine-story.js', GLOBAL: 'ENGINE_STORY', FILES: [{"key":"render","file":"engine-render.js","global":"ENGINE_RENDER","owner":147,"version":"1.0.0","bytes":221898,"sha256":"543e734d0f65cfcda506deb8b98b0a292e8a6ce2c49f66069d28e9860439f771"},{"key":"audio","file":"engine-audio.js","global":"ENGINE_AUDIO","owner":147,"version":"1.0.0","bytes":52509,"sha256":"4b77f7e557628e21330c7ca742cfb6664f0fd615f33bb40a9e5b16fb6751207a"},{"key":"world","file":"engine-world.js","global":"ENGINE_WORLD","owner":148,"version":"1.0.0","bytes":173669,"sha256":"3d49eed422dd890bef8e67f72800a4c4f84b5f9a9e234d743635cffa7202ac59"},{"key":"battle","file":"engine-battle.js","global":"ENGINE_BATTLE","owner":146,"version":"1.0.0","bytes":68631,"sha256":"f5a509235bb5181107f8c00803a206b32c1974f13d6fb576b50570835ac15ed8"},{"key":"story","file":"engine-story.js","global":"ENGINE_STORY","owner":149,"version":"1.0.0","bytes":147977,"sha256":"4807719d929b77dd0b871a16532cdd47acbd3405628ec3772fa386dc18eebb04"}] };
   ENG.LOAD_ORDER = (ENG.FILES || []).map(function (f) { return f.file; });
   ENG.markers = function () { var f = '// === ENGINE:' + 'STORY '; return [f + 'BEGIN ===', f + 'END ===']; };
   ENG.cut = function (text) {

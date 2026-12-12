@@ -175,7 +175,7 @@
       }
       if (r.waiting === 'battle') {
         var w = r.state.run && r.state.run.wait, trp = w && w.trp != null ? w.trp : null;
-        var out = hostCall(hooks, 'decide', { kind: 'battle', trp: trp, canLose: !!(isObj(e) && e.canLose), canEscape: !!(isObj(e) && e.canEscape), state: copy(r.state) }, ctx);
+        var out = hostCall(hooks, 'decide', { kind: 'battle', trp: trp, canLose: !!(isObj(e) && e.canLose), canEscape: !!(isObj(e) && e.canEscape), moments: isObj(e) && Array.isArray(e.moments) ? copy(e.moments) : [], state: copy(r.state) }, ctx);
         if (out === undefined && !(hooks && hooks.decide)) out = 'win';
         if (out !== 'win' && out !== 'lose' && out !== 'escape') return { state: r.state, error: { code: 'undecided', message: 'No outcome for a battle in ' + (ctx.evt || ctx.npc) + '.' } };
         rec.battles.push({ trp: trp, outcome: out });

@@ -327,7 +327,9 @@
     // Bosses, and the finale after the last one.
     bosses.forEach(function (bs) {
       var cn = (chs.filter(function (c) { return c.id === bs.chapter; })[0] || {}).name || bs.chapter, flags = bs.grants.map(function (k) { return gateFlag(b, k); });
-      var win = [{ op: 'music', role: 'victory' }, { op: 'callEvent', evt: E.sceneId('victory|' + bs.chapter) }];
+      var foeName = String(nameOf(bs.troop, '') || '').replace(/^Boss,\s*/i, '') || 'The Enemy';
+      var win = [{ op: 'music', role: 'victory' }, { op: 'callEvent', evt: E.sceneId('victory|' + bs.chapter) },
+        { op: 'text', speaker: foeName, lines: ['No... this cannot be.', 'The dark does not end with me.'] }];
       sceneWant('boss|' + bs.chapter, 'Scene: the boss appears, ' + cn, bs.chapter, 'boss', [{ op: 'shake', frames: 50, power: 2 }, { op: 'flash', frames: 24, color: 'red' }, { op: 'card', style: 'chapter', text: bs.troop ? nameOf(bs.troop, 'The enemy') : 'A shadow stirs', hold: 100 }]);
       sceneWant('victory|' + bs.chapter, 'Scene: the boss falls, ' + cn, bs.chapter, 'victory', [{ op: 'flash', frames: 30, color: 'gold' }]);
       flags.forEach(function (f) { win.push({ op: 'setFlag', flg: f, value: 1 }); });
@@ -336,10 +338,10 @@
       if (bs.grants.indexOf('vehicle:airship') >= 0) words.push('The airship is yours. The sky is open.');
       if (bs.finale) { win.push({ op: 'setFlag', flg: finaleFlag, value: 1 }); words.push('The last shadow is gone.'); finaleBoss = bs; }
       win.push(narrate(words));
-      var battle = { op: 'startBattle', win: win };
+      var battle = { op: 'startBattle', win: win, moments: [null, null, null] };
       if (bs.troop) battle.trp = bs.troop;
       var notYet = bs.finale ? flagIs(finaleFlag, 'lt', 1) : anyOf(flags.map(function (f) { return flagIs(f, 'lt', 1); }));
-      var body = { dgn: bs.dgn, site: bs.node, pages: [{ cmds: [narrate(['All is quiet now.'])] }, { cond: notYet, cmds: [{ op: 'music', role: 'boss' }, narrate(['Something stirs in the dark ahead.']), { op: 'callEvent', evt: E.sceneId('boss|' + bs.chapter) }, battle] }] };
+      var body = { dgn: bs.dgn, site: bs.node, pages: [{ cmds: [narrate(['All is quiet now.'])] }, { cond: notYet, cmds: [{ op: 'music', role: 'boss' }, narrate(['Something stirs in the dark ahead.']), { op: 'callEvent', evt: E.sceneId('boss|' + bs.chapter) }, { op: 'text', speaker: foeName, lines: ['So you are the ones who have come this far.', 'Turn back now, or fall here.'] }, battle] }] };
       if (bs.slot) body.slot = true;
       if (bs.at && bs.map) { body.trigger = 'step'; body.map = bs.map; body.at = bs.at; } else { body.trigger = 'mapEnter'; body.map = bs.map; }
       body.notes = (bs.slot ? 'Day 148 left this boss slot empty, so the story fills it with ' + (bs.troop ? nameOf(bs.troop, bs.troop) : 'a troop you choose') + '. ' : '') + 'A win sets ' + (bs.finale ? 'the finale flag' : 'the gates the boss opens') + '; a loss is game over.';
