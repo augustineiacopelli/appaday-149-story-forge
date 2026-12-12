@@ -52,6 +52,18 @@ One thing stays with Day 150: building a battle party with gear and materia. Day
 
 Events can run scenes. The command vocabulary gained card (a full screen text card), flash and shake, and a call trigger so a scene event runs only when another event calls it. The Scenes tab lists every scene, shows its screenplay as plain lines you can edit, and imports and exports them. Update events builds default scenes for the premise and for each ending, edited scenes are kept on rebuild, and the story checks treat the new commands as inert for the reachability walk. The battle engine here is Day 146's copy with items, revives and flee chance; run `node build.js --revendor` after Day 146 changes.
 
+## Recent additions
+
+Town names. Role greetings name the chapter's start town, and Update dialogue rewords generated greetings that still carry the chapter name. People of one role on one map get different conversations.
+
+Recruits. A character with Joins in chapter set in Day 146 meets the party in that chapter's start town through a generated recruit event.
+
+Boss speeches. A generated boss event now has an intro text before the battle (speaker is the boss name without the Boss prefix) and a defeat text in the win list. Update events refreshes the unedited ones; events you edited are kept. The Battle command editor has three moment rows (health percent, speaker, line). Blank rows stay null.
+
+The `startBattle` command takes `moments`, up to three entries of `{below, lines, speaker}`. `below` is an integer from 1 to 99. The first time a foe's health falls below it, the fight pauses and the lines show. The effect returned to the shell and the battle decide question both carry `moments`, sorted from highest percent to lowest, with blanks dropped. Day 150's player honors them.
+
+Run `node build.js --revendor` here after Day 146 or Day 148 engine changes.
+
 ## Status
 
 | Phase | What | State |
