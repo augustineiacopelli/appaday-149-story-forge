@@ -65,7 +65,7 @@
     ] },
     { key: 'reads', label: 'Reads', type: 'refList', refPrefix: 'flg_', derived: true, help: 'The flags its conditions read. Derived.' },
     { key: 'rewards', label: 'Rewards', type: 'list', itemLabel: 'Reward', of: [
-      { key: 'item', label: 'Item', type: 'ref', refPrefix: ['itm_', 'eqp_'], required: true },
+      { key: 'item', label: 'Item', type: 'ref', refPrefix: ['itm_', 'eqp_', 'mat_'], required: true },
       { key: 'qty', label: 'Quantity', type: 'int', min: 1, max: 99 }
     ] },
     { key: 'objectives', label: 'Objectives', type: 'list', itemLabel: 'Objective', help: 'What the player must do before the giver takes the quest in. Defeat a troop a number of times, hold an item, or speak with a person. Empty means the giver takes it in at once.', of: [
@@ -392,7 +392,7 @@
     if (rec.rewards !== undefined) {
       if (!Array.isArray(rec.rewards)) add('error', 'rewards', 'rewards', 'Rewards must be a list.');
       else rec.rewards.forEach(function (r, i) {
-        var p = 'rewards[' + i + ']', ok = U.isObj(r) && typeof r.item === 'string' && (STORY.rules('itm_', b).concat(STORY.rules('eqp_', b))).some(function (x) { return x.id === r.item; });
+        var p = 'rewards[' + i + ']', ok = U.isObj(r) && typeof r.item === 'string' && (STORY.rules('itm_', b).concat(STORY.rules('eqp_', b), STORY.rules('mat_', b))).some(function (x) { return x.id === r.item; });
         if (!ok) add('error', 'ref', p + '.item', 'A reward needs an item or equipment from the Rules.');
         else if (r.qty !== undefined && (!isInt(r.qty) || r.qty < 1 || r.qty > 99)) add('error', 'qty', p + '.qty', 'The quantity must be a whole number from 1 to 99.');
       });
