@@ -1,6 +1,6 @@
 /* Story Forge ENGINE:STORY, engine version 1.0.0
  * Forge 149 (AppADay 149). Declares one global, ENGINE_STORY. No dependencies; reads no host global. */
-/* Bundle hash 2b9e06e9a57730296c08e4acef1a90fb5f0d2a1ee79b370ff4bdd1a76989f360 */
+/* Bundle hash 8817d28f90bda18feec26209f10b2766a901d0674ed9223c652fc1dce103735a */
 // === ENGINE:STORY BEGIN ===
 // Story Forge interpreter (AppADay 149). Declares one global, ENGINE_STORY, and reads no host global: no window, no
 // document, no Kit, and no other engine. Day 150 loads engine-story.js after engine-render.js, engine-audio.js, and
@@ -111,7 +111,7 @@ var ENGINE_STORY = (function () {
   //             'field:westland']}
   //   The result is a fresh object the caller owns. Records are copied in, so editing the bundle afterward never changes
   //   an index already built; rebuild it instead.
-  var REF_PREFIXES = ['chp_', 'chr_', 'dlg_', 'end_', 'eqp_', 'evt_', 'flg_', 'itm_', 'map_', 'mus_', 'npc_', 'por_', 'qst_', 'sfx_', 'trp_'];
+  var REF_PREFIXES = ['chp_', 'chr_', 'dlg_', 'end_', 'eqp_', 'evt_', 'flg_', 'itm_', 'map_', 'mat_', 'mus_', 'npc_', 'por_', 'qst_', 'sfx_', 'trp_'];
   function intOr(v, d) { return typeof v === 'number' && v === Math.floor(v) && v >= -2147483648 && v <= 2147483647 ? v : d; }
   function setsList(list) {
     var out = [];
@@ -411,7 +411,7 @@ var ENGINE_STORY = (function () {
   //   if          {cond, then [cmd], else [cmd]}
   //   setFlag     {flg, value}                              value defaults to 1; clamped to the flag's range
   //   addFlag     {flg, by}                                 by defaults to 1; clamped to the flag's range
-  //   giveItem    {itm, qty}                                an itm_ or eqp_; qty defaults to 1; a stack holds 999
+  //   giveItem    {itm, qty}                                an itm_, eqp_ or mat_ (a Seed, which only quests hand out); qty defaults to 1; a stack holds 999
   //   takeItem    {itm, qty}                                takes what is there, never below 0
   //   gil         {by}                                      never below 0
   //   questStage  {qst, stage} | {qst, branch, outcome} | {qst, fail: true}
@@ -506,7 +506,7 @@ var ENGINE_STORY = (function () {
         lintInt(c.op === 'setFlag' ? c.value : c.by, pt, out, c.op === 'setFlag' ? 'value' : 'by');
         break;
       case 'giveItem': case 'takeItem':
-        needRef(c, 'itm', ['itm_', 'eqp_'], idx, pt, out);
+        needRef(c, 'itm', c.op === 'giveItem' ? ['itm_', 'eqp_', 'mat_'] : ['itm_', 'eqp_'], idx, pt, out);
         lintInt(c.qty, pt, out, 'qty');
         if (c.qty !== undefined && intOr(c.qty, 0) < 1) problem(out, pt + '.qty', 'error', 'range', 'qty is 1 or more.');
         break;
@@ -1471,7 +1471,32 @@ var ENGINE_STORY = (function () {
     }
     return out;
   }
-  S.objectives = { TYPES: ['defeat', 'collect', 'talk'], flagId: objFlagId, cond: objCond, record: objRecord, drops: objDrops, progress: objProgress, lint: objLint, open: objOpen };
+  // What the walk assumes: the party has done in the field whatever each open quest asks. Returns the state itself when no quest
+  // is open with an unmet objective, otherwise a copy with each counter at its cap and each wanted item in hand. The walk and the
+  // host's replay both call it before a conversation, so they agree; the game itself never does.
+  function objSatisfied(state, idx) {
+    if (!idx || !idx.quests) return state;
+    var out = null;
+    each(idx.quests, function (q, qst) {
+      if (!q.objectives.length || !objOpen(state, idx, qst)) return;
+      for (var i = 0; i < q.objectives.length; i++) {
+        var o = q.objectives[i];
+        if (o.type === 'collect') {
+          if (intOr(state.items && state.items[o.itm], 0) >= o.qty) continue;
+          out = out || copy(state);
+          out.items = isObj(out.items) ? out.items : {};
+          out.items[o.itm] = o.qty;
+        } else {
+          var cap = o.type === 'defeat' ? o.count : 1;
+          if (readFlag(out || state, idx, o.flg) >= cap) continue;
+          out = out || copy(state);
+          writeFlag(out, idx, o.flg, cap);
+        }
+      }
+    });
+    return out || state;
+  }
+  S.objectives = { TYPES: ['defeat', 'collect', 'talk'], flagId: objFlagId, cond: objCond, record: objRecord, drops: objDrops, progress: objProgress, lint: objLint, open: objOpen, satisfied: objSatisfied };
 
   // ---------------------------------------------------------------- the walk (Phase 7)
   // A deterministic search over abstract story states that proves what a story can and cannot reach. It plays the real
@@ -1715,6 +1740,7 @@ var ENGINE_STORY = (function () {
       return drive(start(st, evt, pidx), false, root);
     }
     function runTalk(st, npc, root) {
+      st = S.objectives.satisfied(st, pidx);
       root.before = st;
       var r = dlTalk(st, npc, pidx);
       if (r.page >= 0) first(facts.npcPages, npc + '#' + r.page, expanding);
@@ -2017,7 +2043,7 @@ var ENGINE_STORY = (function () {
     var ids = {};
     function add(prefix, list) { var a = ids[prefix] || []; for (var i = 0; i < list.length; i++) a.push(list[i].id); ids[prefix] = a.sort(); }
     add('npc_', hostList(b, 'world', 'npc_')); add('map_', hostList(b, 'world', 'map_'));
-    add('trp_', hostList(b, 'rules', 'trp_')); add('itm_', hostList(b, 'rules', 'itm_')); add('eqp_', hostList(b, 'rules', 'eqp_')); add('chr_', hostList(b, 'rules', 'chr_'));
+    add('trp_', hostList(b, 'rules', 'trp_')); add('itm_', hostList(b, 'rules', 'itm_')); add('eqp_', hostList(b, 'rules', 'eqp_')); add('mat_', hostList(b, 'rules', 'mat_')); add('chr_', hostList(b, 'rules', 'chr_'));
     add('mus_', hostList(b, 'art', 'mus_')); add('sfx_', hostList(b, 'art', 'sfx_')); add('por_', hostList(b, 'art', 'por_'));
     var chapters = [], cl = hostChapters(b);
     for (var c = 0; c < cl.length; c++) if (typeof cl[c].id === 'string') chapters.push(cl[c].id);
@@ -2226,7 +2252,7 @@ var ENGINE_STORY = (function () {
     if (mv.evt) ctx.evt = mv.evt;
     if (mv.npc) ctx.npc = mv.npc;
     if (hostCall(hooks, 'begin', copy(ctx)) === false) { out.error = { code: 'stopped', message: 'The host stopped before the move.' }; return hostResult(st, out); }
-    var o = mv.by === 'dialogue' ? hostDrive(game, dlTalk(st, mv.npc, game.pidx), true, hooks, ctx, rec, out.faults) : hostDrive(game, start(st, mv.evt, game.pidx), false, hooks, ctx, rec, out.faults);
+    var o = mv.by === 'dialogue' ? hostDrive(game, dlTalk(st = S.objectives.satisfied(st, game.pidx), mv.npc, game.pidx), true, hooks, ctx, rec, out.faults) : hostDrive(game, start(st, mv.evt, game.pidx), false, hooks, ctx, rec, out.faults);
     if (o.error) { out.error = o.error; return hostResult(o.state || st, out); }
     out.steps.push(hostStep(ctx, rec));
     if (o.gameover) { out.gameover = true; return hostResult(o.state, out); }

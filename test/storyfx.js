@@ -18,7 +18,7 @@ function ext(b) {
   const ids = {};
   const ids0 = (m) => sorted(m).filter((k) => m[k] && typeof m[k] === 'object');
   ['npc_', 'map_'].forEach((p) => { ids[p] = ids0(b.world.records[p]); });
-  ['trp_', 'itm_', 'eqp_', 'chr_'].forEach((p) => { ids[p] = ids0(b.rules[p]); });
+  ['trp_', 'itm_', 'eqp_', 'mat_', 'chr_'].forEach((p) => { ids[p] = ids0(b.rules[p]); });
   ['mus_', 'sfx_', 'por_'].forEach((p) => { ids[p] = ids0(b.art.records[p]); });
   const chapters = b.charter.sections.chapters.map((c) => c.id);
   ids.chp_ = chapters.slice().sort();

@@ -5,8 +5,8 @@
     "bundleId": "bnd_ambj39rvralg",
     "title": "Demo Saga",
     "createdAt": "2026-10-01T18:12:57.020Z",
-    "updatedAt": "2026-12-13T01:45:15.882Z",
-    "contentHash": "2b9e06e9a57730296c08e4acef1a90fb5f0d2a1ee79b370ff4bdd1a76989f360",
+    "updatedAt": "2026-12-13T19:51:56.813Z",
+    "contentHash": "8817d28f90bda18feec26209f10b2766a901d0674ed9223c652fc1dce103735a",
     "opened": [
       "charter",
       "rules",
@@ -35,7 +35,7 @@
       },
       "149": {
         "status": "final",
-        "exportedAt": "2026-12-13T01:45:15.882Z",
+        "exportedAt": "2026-12-13T19:51:56.814Z",
         "storyVersion": "1.0.0",
         "engineVersion": "1.0.0",
         "charterVersion": 1,

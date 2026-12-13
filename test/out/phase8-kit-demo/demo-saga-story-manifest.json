@@ -1,6 +1,6 @@
 {
   "forge": 149,
-  "bundleHash": "2b9e06e9a57730296c08e4acef1a90fb5f0d2a1ee79b370ff4bdd1a76989f360",
+  "bundleHash": "8817d28f90bda18feec26209f10b2766a901d0674ed9223c652fc1dce103735a",
   "storyVersion": "1.0.0",
   "generator": {
     "name": "appaday-149-story",
@@ -13,7 +13,7 @@
     "generatorVersion": "1.0.0",
     "seed": 42
   },
-  "exportedAt": "2026-12-13T01:45:15.930Z",
+  "exportedAt": "2026-12-13T19:51:56.856Z",
   "created": [
     "flg_flg_ending_2_614w",
     "flg_flg_gate_chapter_chp_the_far_shore_izf4_qdn1",
@@ -123,7 +123,7 @@
     "warnings": 3,
     "worldHash": "3fa62bde939c9c80",
     "worldStamp": "3fa62bde939c9c80",
-    "storyDigest": "55f0ed47:1",
+    "storyDigest": "2609c020:1",
     "cards": [
       {
         "key": "references",
@@ -197,7 +197,7 @@
       "ending": "end_end_1_delivered_vlh4"
     },
     "softlocks": 0,
-    "digest": "55f0ed47:1"
+    "digest": "2609c020:1"
   },
   "day150": {
     "contract": 1,
@@ -245,8 +245,8 @@
         "global": "ENGINE_STORY",
         "owner": 149,
         "version": "1.0.0",
-        "bytes": 155093,
-        "sha256": "5e328c4b6b38c0e712a588db757d288180b32dc5405c0d2c60adf7b8b63c293a"
+        "bytes": 156519,
+        "sha256": "d2fae6911099261b0dc689216fe24ddac6cce6dea6cadc5919e855dcdc8e1e0c"
       }
     ],
     "loadOrder": [
@@ -743,7 +743,7 @@
       "file": "engine-story.js",
       "version": "1.0.0",
       "owner": 149,
-      "sha256": "5e328c4b6b38c0e712a588db757d288180b32dc5405c0d2c60adf7b8b63c293a"
+      "sha256": "d2fae6911099261b0dc689216fe24ddac6cce6dea6cadc5919e855dcdc8e1e0c"
     }
   ],
   "loadOrder": [
