@@ -118,10 +118,11 @@
   // An older generator wrote a side quest's turn in with no check. A generated quest dialogue that still has exactly that
   // shape, for a quest that now has objectives, is brought forward; one an author changed is left alone.
   function staleQuest(rec, w) {
-    var n = rec && rec.nodes, pr = n && n.progress, tu = n && n.turnin;
-    if (!pr || !tu || !w.body.nodes.recap || n.recap) return false;
-    var ch = pr.choices;
-    return Array.isArray(ch) && ch.length === 2 && ch[0].text === 'It is done.' && !ch[0].cond && Array.isArray(tu.lines) && tu.lines[0] === 'You have my thanks, traveler. I will not forget this.';
+    var n = rec && rec.nodes, pr = n && n.progress, tu = n && n.turnin, ch = pr && pr.choices;
+    if (!pr || !tu || !Array.isArray(ch) || !Array.isArray(tu.lines) || tu.lines[0] !== 'You have my thanks, traveler. I will not forget this.') return false;
+    var wants = !!(w.body.nodes.ready), isDone = function (c) { return c && c.text === 'It is done.'; };
+    if (wants) return !n.ready;
+    return ch.length === 3 && isDone(ch[0]) && !!ch[0].cond;
   }
   function roleBody(role, chp, v, b) {
     var cn = chapterName(chp, b), town = townNameOf(chp, b), lines = talkPool(role)[v].map(function (l) { return placeLine(l, town); });
@@ -162,19 +163,24 @@
         else if (o.type === 'talk') recap.push('Speak with ' + nameOf(o.npc, 'the person I named') + '.');
         else { recap.push('Bring me ' + (o.qty > 1 ? o.qty + ' ' : '') + nameOf(o.itm, 'what I asked for') + '.'); handIn.push({ op: 'takeItem', itm: o.itm, qty: o.qty }); }
       });
-      nodes.progress = { lines: ['Any word on ' + lab(s1) + '?'], choices: oc ? [
-        { text: 'It is done.', cond: oc, next: 'turnin' },
-        { text: 'What was I to do?', next: 'recap' },
-        { text: 'Not yet.', next: 'wait' }] : [
-        { text: 'It is done.', next: 'turnin' },
-        { text: 'Not yet.', next: 'wait' }] };
-      if (oc) { nodes.recap = { lines: recap.length ? recap : ['Whatever you think is right.'] }; used.recap = 1; }
+      if (oc) {
+        // The giver knows from the party's own record, not from their word: while an objective is open the giver names what
+        // is left and offers no way to claim the quest; once every objective is met the giver says so and pays on their own.
+        nodes.progress = { lines: ['The work is not finished yet.'].concat(recap), choices: [{ text: 'I will see to it.', next: 'wait' }] };
+        nodes.ready = { lines: ['I can see it is done, and I never doubted you would manage it.'], next: 'turnin' };
+        used.ready = 1;
+      } else {
+        nodes.progress = { lines: ['Any word on ' + lab(s1) + '?'], choices: [
+          { text: 'It is done.', next: 'turnin' },
+          { text: 'Not yet.', next: 'wait' }] };
+      }
       nodes.wait = { lines: ['Take your time. I will be here.'] };
       nodes.turnin = { lines: ['You have my thanks, traveler. I will not forget this.'], cmds: handIn.concat(giveCmds(q)).concat([{ op: 'questStage', qst: q.id, stage: last.key }]) };
       nodes.after = { lines: ['Thank you again for all your help.'] };
       ['offer', 'accept', 'later', 'progress', 'wait', 'turnin', 'after'].forEach(function (k) { used[k] = 1; });
       pages.push({ node: 'offer', cond: { op: 'not', of: { op: 'quest', qst: q.id, is: 'started' } } });
       pages.push({ node: 'progress', cond: at(s1.key) });
+      if (oc) pages.push({ node: 'ready', cond: { op: 'all', of: [at(s1.key), oc] } });
       for (var m = 2; m < n - 1; m++) {
         var mk = uniqueNodeKey('progress_' + st[m].key.slice(0, 23), used);
         nodes[mk] = { lines: ['Your task is not over yet: ' + lab(st[m]) + '.'] };
