@@ -240,6 +240,7 @@
       return drive(start(st, evt, pidx), false, root);
     }
     function runTalk(st, npc, root) {
+      st = S.objectives.satisfied(st, pidx);
       root.before = st;
       var r = dlTalk(st, npc, pidx);
       if (r.page >= 0) first(facts.npcPages, npc + '#' + r.page, expanding);
