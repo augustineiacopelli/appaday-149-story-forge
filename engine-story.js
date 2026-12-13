@@ -110,7 +110,7 @@ var ENGINE_STORY = (function () {
   //             'field:westland']}
   //   The result is a fresh object the caller owns. Records are copied in, so editing the bundle afterward never changes
   //   an index already built; rebuild it instead.
-  var REF_PREFIXES = ['chp_', 'chr_', 'dlg_', 'end_', 'eqp_', 'evt_', 'flg_', 'itm_', 'map_', 'mus_', 'npc_', 'por_', 'qst_', 'sfx_', 'trp_'];
+  var REF_PREFIXES = ['chp_', 'chr_', 'dlg_', 'end_', 'eqp_', 'evt_', 'flg_', 'itm_', 'map_', 'mat_', 'mus_', 'npc_', 'por_', 'qst_', 'sfx_', 'trp_'];
   function intOr(v, d) { return typeof v === 'number' && v === Math.floor(v) && v >= -2147483648 && v <= 2147483647 ? v : d; }
   function setsList(list) {
     var out = [];
@@ -410,7 +410,7 @@ var ENGINE_STORY = (function () {
   //   if          {cond, then [cmd], else [cmd]}
   //   setFlag     {flg, value}                              value defaults to 1; clamped to the flag's range
   //   addFlag     {flg, by}                                 by defaults to 1; clamped to the flag's range
-  //   giveItem    {itm, qty}                                an itm_ or eqp_; qty defaults to 1; a stack holds 999
+  //   giveItem    {itm, qty}                                an itm_, eqp_ or mat_ (a Seed, which only quests hand out); qty defaults to 1; a stack holds 999
   //   takeItem    {itm, qty}                                takes what is there, never below 0
   //   gil         {by}                                      never below 0
   //   questStage  {qst, stage} | {qst, branch, outcome} | {qst, fail: true}
@@ -505,7 +505,7 @@ var ENGINE_STORY = (function () {
         lintInt(c.op === 'setFlag' ? c.value : c.by, pt, out, c.op === 'setFlag' ? 'value' : 'by');
         break;
       case 'giveItem': case 'takeItem':
-        needRef(c, 'itm', ['itm_', 'eqp_'], idx, pt, out);
+        needRef(c, 'itm', c.op === 'giveItem' ? ['itm_', 'eqp_', 'mat_'] : ['itm_', 'eqp_'], idx, pt, out);
         lintInt(c.qty, pt, out, 'qty');
         if (c.qty !== undefined && intOr(c.qty, 0) < 1) problem(out, pt + '.qty', 'error', 'range', 'qty is 1 or more.');
         break;
@@ -2042,7 +2042,7 @@ var ENGINE_STORY = (function () {
     var ids = {};
     function add(prefix, list) { var a = ids[prefix] || []; for (var i = 0; i < list.length; i++) a.push(list[i].id); ids[prefix] = a.sort(); }
     add('npc_', hostList(b, 'world', 'npc_')); add('map_', hostList(b, 'world', 'map_'));
-    add('trp_', hostList(b, 'rules', 'trp_')); add('itm_', hostList(b, 'rules', 'itm_')); add('eqp_', hostList(b, 'rules', 'eqp_')); add('chr_', hostList(b, 'rules', 'chr_'));
+    add('trp_', hostList(b, 'rules', 'trp_')); add('itm_', hostList(b, 'rules', 'itm_')); add('eqp_', hostList(b, 'rules', 'eqp_')); add('mat_', hostList(b, 'rules', 'mat_')); add('chr_', hostList(b, 'rules', 'chr_'));
     add('mus_', hostList(b, 'art', 'mus_')); add('sfx_', hostList(b, 'art', 'sfx_')); add('por_', hostList(b, 'art', 'por_'));
     var chapters = [], cl = hostChapters(b);
     for (var c = 0; c < cl.length; c++) if (typeof cl[c].id === 'string') chapters.push(cl[c].id);

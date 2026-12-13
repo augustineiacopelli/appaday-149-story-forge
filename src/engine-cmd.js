@@ -7,7 +7,7 @@
   //   if          {cond, then [cmd], else [cmd]}
   //   setFlag     {flg, value}                              value defaults to 1; clamped to the flag's range
   //   addFlag     {flg, by}                                 by defaults to 1; clamped to the flag's range
-  //   giveItem    {itm, qty}                                an itm_ or eqp_; qty defaults to 1; a stack holds 999
+  //   giveItem    {itm, qty}                                an itm_, eqp_ or mat_ (a Seed, which only quests hand out); qty defaults to 1; a stack holds 999
   //   takeItem    {itm, qty}                                takes what is there, never below 0
   //   gil         {by}                                      never below 0
   //   questStage  {qst, stage} | {qst, branch, outcome} | {qst, fail: true}
@@ -102,7 +102,7 @@
         lintInt(c.op === 'setFlag' ? c.value : c.by, pt, out, c.op === 'setFlag' ? 'value' : 'by');
         break;
       case 'giveItem': case 'takeItem':
-        needRef(c, 'itm', ['itm_', 'eqp_'], idx, pt, out);
+        needRef(c, 'itm', c.op === 'giveItem' ? ['itm_', 'eqp_', 'mat_'] : ['itm_', 'eqp_'], idx, pt, out);
         lintInt(c.qty, pt, out, 'qty');
         if (c.qty !== undefined && intOr(c.qty, 0) < 1) problem(out, pt + '.qty', 'error', 'range', 'qty is 1 or more.');
         break;

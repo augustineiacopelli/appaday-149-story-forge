@@ -36,7 +36,7 @@
     var ids = {};
     function add(prefix, list) { var a = ids[prefix] || []; for (var i = 0; i < list.length; i++) a.push(list[i].id); ids[prefix] = a.sort(); }
     add('npc_', hostList(b, 'world', 'npc_')); add('map_', hostList(b, 'world', 'map_'));
-    add('trp_', hostList(b, 'rules', 'trp_')); add('itm_', hostList(b, 'rules', 'itm_')); add('eqp_', hostList(b, 'rules', 'eqp_')); add('chr_', hostList(b, 'rules', 'chr_'));
+    add('trp_', hostList(b, 'rules', 'trp_')); add('itm_', hostList(b, 'rules', 'itm_')); add('eqp_', hostList(b, 'rules', 'eqp_')); add('mat_', hostList(b, 'rules', 'mat_')); add('chr_', hostList(b, 'rules', 'chr_'));
     add('mus_', hostList(b, 'art', 'mus_')); add('sfx_', hostList(b, 'art', 'sfx_')); add('por_', hostList(b, 'art', 'por_'));
     var chapters = [], cl = hostChapters(b);
     for (var c = 0; c < cl.length; c++) if (typeof cl[c].id === 'string') chapters.push(cl[c].id);

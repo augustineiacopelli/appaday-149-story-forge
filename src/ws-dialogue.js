@@ -139,7 +139,7 @@
     }
     return null;
   }
-  var PFX = { setFlag: 'flg_', addFlag: 'flg_', giveItem: ['itm_', 'eqp_'], takeItem: ['itm_', 'eqp_'], questStage: 'qst_', party: 'chr_' };
+  var PFX = { setFlag: 'flg_', addFlag: 'flg_', giveItem: ['itm_', 'eqp_', 'mat_'], takeItem: ['itm_', 'eqp_'], questStage: 'qst_', party: 'chr_' };
   function addCmdForm(host, onAdd) {
     var op = selectOf(OPS, 'setFlag', 'Kind of effect'), box = el('div', 'dg-addrow'), pick = { ref: null, num: 1, stage: null, act: 'join' };
     function paint() {

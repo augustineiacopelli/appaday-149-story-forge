@@ -302,7 +302,7 @@
               rwHost.appendChild(row);
             });
             if (!rewards.length) rwHost.appendChild(el('p', 'muted', 'No rewards.'));
-            [['itm_', 'Add item'], ['eqp_', 'Add equipment']].forEach(function (p) {
+            [['itm_', 'Add item'], ['eqp_', 'Add equipment'], ['mat_', 'Add Seed']].forEach(function (p) {
               rwHost.appendChild(UI().button(p[1], 'plus', 'btn-ghost', function () { Kit.ui.pickRef({ prefix: p[0], title: p[1] }).then(function (x) { if (x) { rewards.push({ item: x, qty: 1 }); paint(); } }); }));
             });
           };

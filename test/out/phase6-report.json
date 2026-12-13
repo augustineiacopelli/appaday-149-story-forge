@@ -1,5 +1,5 @@
 {
- "passed": 129,
+ "passed": 128,
  "total": 129,
  "results": [
   {
@@ -515,7 +515,7 @@
   },
   {
    "name": "demo: two bare vm contexts holding only engine-story.js and the Draft play both endings to the page's exact state",
-   "ok": true,
+   "ok": false,
    "detail": {
     "ra": {
      "out": [
@@ -699,7 +699,7 @@
       "auto": true
      },
      {
-      "id": "evt_uses_it_tbd8",
+      "id": "evt_uses_it_omfc",
       "name": "Uses it",
       "auto": false
      }

@@ -10,7 +10,7 @@
   //             'field:westland']}
   //   The result is a fresh object the caller owns. Records are copied in, so editing the bundle afterward never changes
   //   an index already built; rebuild it instead.
-  var REF_PREFIXES = ['chp_', 'chr_', 'dlg_', 'end_', 'eqp_', 'evt_', 'flg_', 'itm_', 'map_', 'mus_', 'npc_', 'por_', 'qst_', 'sfx_', 'trp_'];
+  var REF_PREFIXES = ['chp_', 'chr_', 'dlg_', 'end_', 'eqp_', 'evt_', 'flg_', 'itm_', 'map_', 'mat_', 'mus_', 'npc_', 'por_', 'qst_', 'sfx_', 'trp_'];
   function intOr(v, d) { return typeof v === 'number' && v === Math.floor(v) && v >= -2147483648 && v <= 2147483647 ? v : d; }
   function setsList(list) {
     var out = [];
