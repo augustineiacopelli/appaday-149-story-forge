@@ -1470,7 +1470,32 @@ var ENGINE_STORY = (function () {
     }
     return out;
   }
-  S.objectives = { TYPES: ['defeat', 'collect', 'talk'], flagId: objFlagId, cond: objCond, record: objRecord, drops: objDrops, progress: objProgress, lint: objLint, open: objOpen };
+  // What the walk assumes: the party has done in the field whatever each open quest asks. Returns the state itself when no quest
+  // is open with an unmet objective, otherwise a copy with each counter at its cap and each wanted item in hand. The walk and the
+  // host's replay both call it before a conversation, so they agree; the game itself never does.
+  function objSatisfied(state, idx) {
+    if (!idx || !idx.quests) return state;
+    var out = null;
+    each(idx.quests, function (q, qst) {
+      if (!q.objectives.length || !objOpen(state, idx, qst)) return;
+      for (var i = 0; i < q.objectives.length; i++) {
+        var o = q.objectives[i];
+        if (o.type === 'collect') {
+          if (intOr(state.items && state.items[o.itm], 0) >= o.qty) continue;
+          out = out || copy(state);
+          out.items = isObj(out.items) ? out.items : {};
+          out.items[o.itm] = o.qty;
+        } else {
+          var cap = o.type === 'defeat' ? o.count : 1;
+          if (readFlag(out || state, idx, o.flg) >= cap) continue;
+          out = out || copy(state);
+          writeFlag(out, idx, o.flg, cap);
+        }
+      }
+    });
+    return out || state;
+  }
+  S.objectives = { TYPES: ['defeat', 'collect', 'talk'], flagId: objFlagId, cond: objCond, record: objRecord, drops: objDrops, progress: objProgress, lint: objLint, open: objOpen, satisfied: objSatisfied };
 
   // ---------------------------------------------------------------- the walk (Phase 7)
   // A deterministic search over abstract story states that proves what a story can and cannot reach. It plays the real
@@ -1714,6 +1739,7 @@ var ENGINE_STORY = (function () {
       return drive(start(st, evt, pidx), false, root);
     }
     function runTalk(st, npc, root) {
+      st = S.objectives.satisfied(st, pidx);
       root.before = st;
       var r = dlTalk(st, npc, pidx);
       if (r.page >= 0) first(facts.npcPages, npc + '#' + r.page, expanding);
@@ -2225,7 +2251,7 @@ var ENGINE_STORY = (function () {
     if (mv.evt) ctx.evt = mv.evt;
     if (mv.npc) ctx.npc = mv.npc;
     if (hostCall(hooks, 'begin', copy(ctx)) === false) { out.error = { code: 'stopped', message: 'The host stopped before the move.' }; return hostResult(st, out); }
-    var o = mv.by === 'dialogue' ? hostDrive(game, dlTalk(st, mv.npc, game.pidx), true, hooks, ctx, rec, out.faults) : hostDrive(game, start(st, mv.evt, game.pidx), false, hooks, ctx, rec, out.faults);
+    var o = mv.by === 'dialogue' ? hostDrive(game, dlTalk(st = S.objectives.satisfied(st, game.pidx), mv.npc, game.pidx), true, hooks, ctx, rec, out.faults) : hostDrive(game, start(st, mv.evt, game.pidx), false, hooks, ctx, rec, out.faults);
     if (o.error) { out.error = o.error; return hostResult(o.state || st, out); }
     out.steps.push(hostStep(ctx, rec));
     if (o.gameover) { out.gameover = true; return hostResult(o.state, out); }

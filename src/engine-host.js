@@ -245,7 +245,7 @@
     if (mv.evt) ctx.evt = mv.evt;
     if (mv.npc) ctx.npc = mv.npc;
     if (hostCall(hooks, 'begin', copy(ctx)) === false) { out.error = { code: 'stopped', message: 'The host stopped before the move.' }; return hostResult(st, out); }
-    var o = mv.by === 'dialogue' ? hostDrive(game, dlTalk(st, mv.npc, game.pidx), true, hooks, ctx, rec, out.faults) : hostDrive(game, start(st, mv.evt, game.pidx), false, hooks, ctx, rec, out.faults);
+    var o = mv.by === 'dialogue' ? hostDrive(game, dlTalk(st = S.objectives.satisfied(st, game.pidx), mv.npc, game.pidx), true, hooks, ctx, rec, out.faults) : hostDrive(game, start(st, mv.evt, game.pidx), false, hooks, ctx, rec, out.faults);
     if (o.error) { out.error = o.error; return hostResult(o.state || st, out); }
     out.steps.push(hostStep(ctx, rec));
     if (o.gameover) { out.gameover = true; return hostResult(o.state, out); }
