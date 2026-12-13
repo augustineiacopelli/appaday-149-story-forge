@@ -22,10 +22,7 @@
    "name": "Phase 6 changes no engine code: every src/engine-*.js equals the last commit",
    "ok": false,
    "detail": [
-    "engine-cmd.js",
-    "engine-pages.js",
-    "engine-run.js",
-    "engine-walk.js"
+    "engine-index.js"
    ]
   },
   {
@@ -256,7 +253,7 @@
      "errors": 0,
      "broken": 0,
      "forward": 18,
-     "warnings": 0
+     "warnings": 2
     },
     "p": []
    }
@@ -381,7 +378,7 @@
      "errors": 0,
      "broken": 0,
      "forward": 18,
-     "warnings": 4
+     "warnings": 6
     },
     "p": [
      {
@@ -533,7 +530,7 @@
        "ending": "end_end_2_kept_6lzb"
       }
      ],
-     "digest": "063d9834:1"
+     "digest": "55f0ed47:1"
     },
     "rb": {
      "out": [
@@ -546,7 +543,7 @@
        "ending": "end_end_2_kept_6lzb"
       }
      ],
-     "digest": "063d9834:1"
+     "digest": "55f0ed47:1"
     }
    }
   },
@@ -704,7 +701,7 @@
       "auto": true
      },
      {
-      "id": "evt_uses_it_rjjq",
+      "id": "evt_uses_it_b6x5",
       "name": "Uses it",
       "auto": false
      }

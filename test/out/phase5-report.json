@@ -22,10 +22,7 @@
    "name": "Phase 5 changes no engine code: every src/engine-*.js equals the last commit",
    "ok": false,
    "detail": [
-    "engine-cmd.js",
-    "engine-pages.js",
-    "engine-run.js",
-    "engine-walk.js"
+    "engine-index.js"
    ]
   },
   {
@@ -225,11 +222,11 @@
    "detail": {
     "ra": {
      "hash": "85a7c695:1",
-     "digest": "4d87b8c5:1"
+     "digest": "75d4c38e:1"
     },
     "rb": {
      "hash": "85a7c695:1",
-     "digest": "4d87b8c5:1"
+     "digest": "75d4c38e:1"
     },
     "page": "85a7c695:1"
    }
@@ -279,11 +276,11 @@
    "detail": {
     "ra": {
      "hash": "5ea95e78:1",
-     "digest": "4b54117f:1"
+     "digest": "6564d09e:1"
     },
     "rb": {
      "hash": "5ea95e78:1",
-     "digest": "4b54117f:1"
+     "digest": "6564d09e:1"
     },
     "page": "5ea95e78:1"
    }

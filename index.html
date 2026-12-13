@@ -3899,7 +3899,7 @@ var ENGINE_STORY = (function () {
     if (Array.isArray(list)) for (var i = 0; i < list.length; i++) if (isObj(list[i]) && typeof list[i].flg === 'string') out.push({ flg: list[i].flg, value: intOr(list[i].value, 1) });
     return out;
   }
-  function questShape(q) {
+  function questShape(q, qid) {
     var stages = Array.isArray(q.stages) ? q.stages.filter(isObj) : [], st = [], at = {};
     for (var i = 0; i < stages.length; i++) {
       var k = typeof stages[i].key === 'string' ? stages[i].key : 's' + i;
@@ -3922,7 +3922,7 @@ var ENGINE_STORY = (function () {
       order.push(gk);
     }
     var fail = isObj(q.fail) ? { cond: q.fail.cond === undefined ? null : copy(q.fail.cond), sets: setsList(q.fail.sets) } : null;
-    return { stages: st, stageAt: at, branches: br, branchOrder: order, fail: fail, completeFlag: typeof q.completeFlag === 'string' ? q.completeFlag : null };
+    return { stages: st, stageAt: at, branches: br, branchOrder: order, fail: fail, completeFlag: typeof q.completeFlag === 'string' ? q.completeFlag : null, objectives: objectivesOf(q, qid) };
   }
   function buildIndex(story, ext) {
     story = isObj(story) ? story : {};
@@ -3943,7 +3943,7 @@ var ENGINE_STORY = (function () {
       I.flags[id] = { kind: typeof r.kind === 'string' ? r.kind : 'story', 'default': d, range: range };
       I.known.flg_[id] = 1;
     });
-    each(recs.qst_, function (r, id) { if (isObj(r)) { I.quests[id] = questShape(r); I.known.qst_[id] = 1; } });
+    each(recs.qst_, function (r, id) { if (isObj(r)) { I.quests[id] = questShape(r, id); I.known.qst_[id] = 1; } });
     each(recs.dlg_, function (r, id) { if (isObj(r)) { I.dialogues[id] = copy(r); I.known.dlg_[id] = 1; } });
     // Phase 4: story.npcDialogue maps a person to pages [{cond, dlg}]; the highest passing page decides what they say.
     each(story.npcDialogue, function (list, npc) { if (Array.isArray(list)) I.npcDialogue[npc] = copy(list); });
@@ -5141,6 +5141,118 @@ var ENGINE_STORY = (function () {
     return fromFlags(save.flags, idx, { gil: save.gil, items: items, party: party });
   }
   S.save = { slots: slots, limits: limits, questSlot: questSlot, onceSlot: onceSlot, toFlags: toFlags, fromFlags: fromFlags, toSave: toSave, fromSave: fromSave, LIMITS: { stages: QUEST_STAGE_MAX, groups: QUEST_GROUP_MAX, oncePages: ONCE_PAGE_MAX } };
+
+  // ---------------------------------------------------------------- quest objectives
+  // A quest may list things the player has to do before its giver will take the quest in. Each objective is one of:
+  //   {type: 'defeat', trp, count}            win battles against the troop trp, count times (default 1) while the quest is open
+  //   {type: 'collect', itm, qty, from, chance}  hold qty (default 1) of itm; from (a troop) optionally drops it, with chance
+  //                                             (default 1) per win, only while the quest is open and fewer than qty are held
+  //   {type: 'talk', npc}                     speak with the person npc while the quest is open
+  // Defeat and talk are counted in a flag the engine derives from the quest and the objective's position, flg|obj|<qst>|<n>,
+  // so a save keeps them like any other flag. Counting happens through record(), which a shell calls after a won battle
+  // (type 'defeat') and when the player talks to someone (type 'talk'); drops() rolls the item drops of a won battle.
+  // cond(idx, qst) is the condition tree "every objective is met", for a giver's turn in choice. Nothing here is a command:
+  // the quest's own stages and the dialogue decide what the story does about it.
+  var OBJ_TYPES = { defeat: 1, collect: 1, talk: 1 };
+  function objFlagId(qst, n) { return structuralId('flg_', 'flg|obj|' + qst + '|' + n); }
+  function objectivesOf(q, qid) {
+    var list = Array.isArray(q.objectives) ? q.objectives : [], out = [];
+    for (var i = 0; i < list.length; i++) {
+      var o = list[i];
+      if (!isObj(o) || !OBJ_TYPES[o.type]) continue;
+      var n = out.length, x = { type: o.type, flg: o.type === 'collect' ? null : objFlagId(qid, n), at: i };
+      if (o.type === 'defeat') { x.trp = typeof o.trp === 'string' ? o.trp : ''; x.count = Math.max(1, intOr(o.count, 1)); }
+      else if (o.type === 'talk') x.npc = typeof o.npc === 'string' ? o.npc : '';
+      else {
+        x.itm = typeof o.itm === 'string' ? o.itm : ''; x.qty = Math.max(1, intOr(o.qty, 1));
+        x.from = typeof o.from === 'string' && o.from ? o.from : null;
+        x.chance = typeof o.chance === 'number' && o.chance >= 0 && o.chance <= 1 ? o.chance : 1;
+      }
+      out.push(x);
+    }
+    return out;
+  }
+  function objOpen(state, idx, qst) {
+    return evalCond({ op: 'all', of: [{ op: 'quest', qst: qst, is: 'started' }, { op: 'not', of: { op: 'quest', qst: qst, is: 'done' } }, { op: 'not', of: { op: 'quest', qst: qst, is: 'failed' } }] }, state, idx);
+  }
+  // The condition "every objective is met" for a quest, or null when it has none.
+  function objCond(idx, qst) {
+    var q = idx && idx.quests ? idx.quests[qst] : null;
+    if (!q || !q.objectives.length) return null;
+    var of = q.objectives.map(function (o) {
+      if (o.type === 'defeat') return { op: 'flag', flg: o.flg, cmp: 'gte', value: o.count };
+      if (o.type === 'talk') return { op: 'flag', flg: o.flg, cmp: 'gte', value: 1 };
+      return { op: 'item', itm: o.itm, cmp: 'gte', value: o.qty };
+    });
+    return of.length === 1 ? of[0] : { op: 'all', of: of };
+  }
+  // ev {type: 'defeat', trp} or {type: 'talk', npc}. Counts it toward every open quest that asks for it. Returns the quests
+  // whose count changed.
+  function objRecord(state, idx, ev) {
+    var hit = [];
+    if (!isObj(ev) || !idx || !idx.quests) return hit;
+    each(idx.quests, function (q, qst) {
+      var touched = false;
+      for (var i = 0; i < q.objectives.length; i++) {
+        var o = q.objectives[i];
+        if (o.type !== ev.type || (o.type === 'defeat' && o.trp !== ev.trp) || (o.type === 'talk' && o.npc !== ev.npc)) continue;
+        if (!objOpen(state, idx, qst)) continue;
+        var have = readFlag(state, idx, o.flg), cap = o.type === 'defeat' ? o.count : 1;
+        if (have < cap) { writeFlag(state, idx, o.flg, have + 1); touched = true; }
+      }
+      if (touched) hit.push(qst);
+    });
+    return hit;
+  }
+  // After a won battle against trp: rolls each open collect objective that names trp as its source. roll is a function that
+  // returns a number from 0 up to but not including 1 (the shell supplies one so a save replays the same). Gives the item
+  // into the story state's items and returns [{itm, qty, qst}] for the shell to announce.
+  function objDrops(state, idx, trp, roll) {
+    var got = [];
+    if (!idx || !idx.quests) return got;
+    each(idx.quests, function (q, qst) {
+      for (var i = 0; i < q.objectives.length; i++) {
+        var o = q.objectives[i];
+        if (o.type !== 'collect' || o.from !== trp || !objOpen(state, idx, qst)) continue;
+        var held = intOr(state.items && state.items[o.itm], 0);
+        if (held >= o.qty) continue;
+        if ((typeof roll === 'function' ? roll() : 0) < o.chance) {
+          state.items = isObj(state.items) ? state.items : {};
+          state.items[o.itm] = Math.min(999, held + 1);
+          got.push({ itm: o.itm, qty: 1, qst: qst });
+        }
+      }
+    });
+    return got;
+  }
+  // Where each objective stands: [{type, ref, have, need, done}] with ref the troop, item, or person.
+  function objProgress(state, idx, qst) {
+    var q = idx && idx.quests ? idx.quests[qst] : null, out = [];
+    if (!q) return out;
+    q.objectives.forEach(function (o) {
+      if (o.type === 'collect') { var h = intOr(state.items && state.items[o.itm], 0); out.push({ type: 'collect', ref: o.itm, have: Math.min(h, o.qty), need: o.qty, done: h >= o.qty }); }
+      else { var need = o.type === 'defeat' ? o.count : 1, have = Math.min(readFlag(state, idx, o.flg), need); out.push({ type: o.type, ref: o.type === 'defeat' ? o.trp : o.npc, have: have, need: need, done: have >= need }); }
+    });
+    return out;
+  }
+  // Lint for one quest record's objectives against the ids the story knows: [{path, level, code, message}].
+  function objLint(q, idx, path) {
+    var out = [], list = Array.isArray(q.objectives) ? q.objectives : [];
+    for (var i = 0; i < list.length; i++) {
+      var o = list[i], pt = path + '.objectives[' + i + ']';
+      if (isObj(o)) { o = copy(o); o.op = String(o.type) + ' objective'; o.type = o.type === undefined ? '' : o.type; }
+      if (!isObj(o) || !OBJ_TYPES[String(o.type)]) { problem(out, pt, 'error', 'objective-type', 'An objective is defeat, collect, or talk.'); continue; }
+      if (o.type === 'defeat') { needRef(o, 'trp', ['trp_'], idx, pt, out); if (o.count !== undefined && intOr(o.count, 0) < 1) problem(out, pt + '.count', 'error', 'range', 'count is 1 or more.'); }
+      else if (o.type === 'talk') needRef(o, 'npc', ['npc_'], idx, pt, out);
+      else {
+        needRef(o, 'itm', ['itm_', 'eqp_'], idx, pt, out);
+        if (o.qty !== undefined && intOr(o.qty, 0) < 1) problem(out, pt + '.qty', 'error', 'range', 'qty is 1 or more.');
+        if (o.from) needRef(o, 'from', ['trp_'], idx, pt, out);
+      }
+    }
+    return out;
+  }
+  S.objectives = { TYPES: ['defeat', 'collect', 'talk'], flagId: objFlagId, cond: objCond, record: objRecord, drops: objDrops, progress: objProgress, lint: objLint, open: objOpen };
 
   // ---------------------------------------------------------------- the walk (Phase 7)
   // A deterministic search over abstract story states that proves what a story can and cannot reach. It plays the real
@@ -6440,7 +6552,7 @@ var ENGINE_STORY = (function () {
   F.KINDS = ['gate', 'quest', 'story', 'counter'];
   F.INT_MIN = -2147483648;
   F.INT_MAX = 2147483647;
-  F.FAMILIES = ['flg|gate|', 'flg|quest|', 'flg|once|', 'flg|done|'];
+  F.FAMILIES = ['flg|gate|', 'flg|quest|', 'flg|once|', 'flg|done|', 'flg|obj|'];
   function isInt(v) { return typeof v === 'number' && isFinite(v) && Math.floor(v) === v && v >= F.INT_MIN && v <= F.INT_MAX; }
   F.isInt = isInt;
   function extend(a, b) { Object.keys(b || {}).forEach(function (k) { a[k] = b[k]; }); return a; }
@@ -6499,6 +6611,15 @@ var ENGINE_STORY = (function () {
       var body = { kind: 'quest', 'default': 0, range: [0, 1], notes: 'Set when the quest for the side quest seed ' + (q.name || q.id) + ' is finished. The seed\'s completion flag points here.' };
       if (typeof q.chapter === 'string' && hasChapter(q.chapter, b)) body.chapter = q.chapter;
       out.push({ key: 'flg|done|' + q.id, family: 'done', name: (q.name || q.id) + ' completed', body: body });
+    });
+    STORY.records.list('qst_', b).forEach(function (q) {
+      var idx = STORY.engineIndex(b).quests[q.id];
+      (idx && idx.objectives || []).forEach(function (o, n) {
+        if (!o.flg) return;
+        var body = { kind: 'counter', 'default': 0, range: [0, 99], of: q.id, notes: 'Counts toward the ' + (o.type === 'defeat' ? 'defeat' : 'talk') + ' objective of ' + (q.name || q.id) + ' while the quest is open. The shell writes it; do not set it by hand.' };
+        if (typeof q.chapter === 'string' && hasChapter(q.chapter, b)) body.chapter = q.chapter;
+        out.push({ key: 'flg|obj|' + q.id + '|' + n, family: 'obj', name: 'Objective ' + (n + 1) + ': ' + (q.name || q.id), body: body });
+      });
     });
     return out;
   };
@@ -6918,6 +7039,16 @@ var ENGINE_STORY = (function () {
       { key: 'item', label: 'Item', type: 'ref', refPrefix: ['itm_', 'eqp_'], required: true },
       { key: 'qty', label: 'Quantity', type: 'int', min: 1, max: 99 }
     ] },
+    { key: 'objectives', label: 'Objectives', type: 'list', itemLabel: 'Objective', help: 'What the player must do before the giver takes the quest in. Defeat a troop a number of times, hold an item, or speak with a person. Empty means the giver takes it in at once.', of: [
+      { key: 'type', label: 'Type', type: 'enum', values: ['defeat', 'collect', 'talk'], required: true },
+      { key: 'trp', label: 'Troop', type: 'ref', refPrefix: 'trp_' },
+      { key: 'count', label: 'Times', type: 'int', min: 1, max: 99 },
+      { key: 'itm', label: 'Item', type: 'ref', refPrefix: ['itm_', 'eqp_'] },
+      { key: 'qty', label: 'Quantity', type: 'int', min: 1, max: 99 },
+      { key: 'from', label: 'Dropped by', type: 'ref', refPrefix: 'trp_' },
+      { key: 'chance', label: 'Drop chance', type: 'num', min: 0, max: 1 },
+      { key: 'npc', label: 'Person', type: 'ref', refPrefix: 'npc_' }
+    ] },
     { key: 'notes', label: 'Note', type: 'longtext', max: 1200 }
   ];
   Kit.codex.register({ name: STORY.TYPES['qst_'].name, prefix: 'qst_', label: STORY.TYPES['qst_'].label, ns: 'story', forge: STORY.FORGE, group: 'story', dependsOn: [], fields: U.clone(STORY.ENVELOPE_FIELDS).concat(QUEST_FIELDS) });
@@ -6978,6 +7109,49 @@ var ENGINE_STORY = (function () {
     if (typeof q.giver === 'string' && q.giver) body.giver = q.giver;
     return body;
   }
+  // ---------------------------------------------------------------- objectives
+  // A side quest the world builds has nothing to do between accepting and turning in until it has objectives. The default is
+  // built from the seed's own text: a fight quest names the creatures ("Ashling Rats"), so the objective is to defeat the
+  // ordinary troop that holds them, a couple of times. Nothing is guessed beyond that; a seed that names no troop gets no
+  // objectives and the check says so. An author's objectives, including an emptied list, are never touched.
+  function plainName(n) { return String(n || '').toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim(); }
+  Q.defaultObjectives = function (q, b) {
+    b = b || cur();
+    var text = plainName((q.notes || '') + ' ' + (q.name || '')), chs = STORY.chapters(b).map(function (c) { return c.id; }), own = chs.indexOf(q.chapter);
+    var enemies = {};
+    STORY.rules('enm_', b).forEach(function (e) { if (!e.isBoss && e.name) enemies[e.id] = plainName(e.name); });
+    var best = null;
+    STORY.rules('trp_', b).forEach(function (t) {
+      if (!Array.isArray(t.members) || !t.members.length || (t.flags && t.flags.noEscape)) return;
+      var ci = chs.indexOf(t.chapter);
+      if (own >= 0 && ci > own) return;
+      var named = 0, total = 0;
+      t.members.forEach(function (m) {
+        total++;
+        var nm = enemies[m.enm];
+        if (nm && (text.indexOf(nm) >= 0 || text.indexOf(nm + 's') >= 0 || (nm.slice(-1) === 'y' && text.indexOf(nm.slice(0, -1) + 'ies') >= 0))) named++;
+      });
+      if (!named) return;
+      var score = named / total + (ci === own ? 0.5 : 0);
+      if (!best || score > best.score) best = { score: score, trp: t.id };
+    });
+    return best ? [{ type: 'defeat', trp: best.trp, count: 2 }] : [];
+  };
+  // Gives every generated side quest that has no objectives field the default ones. Returns the quests changed.
+  Q.syncObjectives = function (b) {
+    b = b || cur();
+    var R = b && b.story && b.story.records && b.story.records.qst_, done = [];
+    if (!R) return done;
+    Object.keys(R).sort().forEach(function (id) {
+      var q = R[id];
+      if (!q || q.origin !== 'generated' || q.kind !== 'side' || q.objectives !== undefined) return;
+      var o = Q.defaultObjectives(q, b);
+      if (!o.length) return;
+      q.objectives = o; done.push(id);
+    });
+    if (done.length && b === cur()) { Kit.index.invalidate(); Kit.bundle.touch('story-quests'); }
+    return done;
+  };
   // The beats of a free text storyline: one per line, or one per sentence when it is a single paragraph.
   Q.beats = function (text) {
     var t = trim(String(text || '').replace(/\r/g, '')), parts;
@@ -7070,6 +7244,8 @@ var ENGINE_STORY = (function () {
       rep.changed = true;
       if (b === cur()) { Kit.index.invalidate(); Kit.bundle.touch('story-quests'); }
     }
+    rep.objectives = Q.syncObjectives(b);
+    if (rep.objectives.length) rep.changed = true;
     rep.sync = F.sync(b);
     if (rep.sync.changed) rep.changed = true;
     return rep;
@@ -7081,6 +7257,7 @@ var ENGINE_STORY = (function () {
     if (rep.created.length) bits.push(plural(rep.created.length, 'quest') + ' built');
     if (rep.removed.length) bits.push(plural(rep.removed.length, 'quest') + ' dropped');
     if (rep.flagsMade.length) bits.push(plural(rep.flagsMade.length, 'completion flag') + ' made');
+    if (rep.objectives && rep.objectives.length) bits.push(plural(rep.objectives.length, 'quest') + ' given objectives');
     if (rep.sync && rep.sync.created.length) bits.push(plural(rep.sync.created.length, 'flag') + ' made for saves and side quests');
     return (bits.join(', ') || 'Quests brought up to date') + '.';
   };
@@ -7178,6 +7355,11 @@ var ENGINE_STORY = (function () {
     if (rec.giver !== undefined && rec.giver !== null && rec.giver !== '' && (Kit.ids.prefixOf(rec.giver) !== 'npc_' || !STORY.world.get(rec.giver, b))) add('error', 'ref', 'giver', 'The giver ' + rec.giver + ' is not a person in the world.');
     if (rec.chr !== undefined && rec.chr !== null && rec.chr !== '' && (Kit.ids.prefixOf(rec.chr) !== 'chr_' || !STORY.rules('chr_', b).some(function (c) { return c.id === rec.chr; }))) add('error', 'ref', 'chr', 'The character ' + rec.chr + ' is not in the party rules.');
     if (rec.chapter !== undefined && rec.chapter !== null && rec.chapter !== '' && !hasChapter(rec.chapter, b)) add('error', 'ref', 'chapter', 'The chapter ' + rec.chapter + ' is not in the Charter.');
+    if (rec.kind === 'side' && rec.giver && (!Array.isArray(rec.objectives) || !rec.objectives.length)) add('warning', 'no-objectives', 'objectives', 'This side quest has no objectives, so its giver takes it in as soon as it is accepted. Add one in Quest settings.');
+    if (rec.objectives !== undefined) {
+      if (!Array.isArray(rec.objectives)) add('error', 'objectives', 'objectives', 'Objectives must be a list.');
+      else ES.objectives.lint(rec, idx, '').forEach(function (x) { add(x.level, x.code, x.path.replace(/^\./, ''), x.message); });
+    }
     if (rec.rewards !== undefined) {
       if (!Array.isArray(rec.rewards)) add('error', 'rewards', 'rewards', 'Rewards must be a list.');
       else rec.rewards.forEach(function (r, i) {
@@ -7250,6 +7432,7 @@ var ENGINE_STORY = (function () {
       if (patch.name !== undefined) q.name = trim(patch.name);
       if (patch.notes !== undefined) q.notes = String(patch.notes);
       ['chapter', 'giver', 'chr', 'completeFlag'].forEach(function (k) { if (patch[k] !== undefined) { if (patch[k] === null || patch[k] === '') delete q[k]; else q[k] = patch[k]; } });
+      if (patch.objectives !== undefined) q.objectives = (Array.isArray(patch.objectives) ? patch.objectives : []).filter(U.isObj).map(function (o) { return U.clone(o); });
       if (patch.rewards !== undefined) q.rewards = (Array.isArray(patch.rewards) ? patch.rewards : []).map(function (r) { return U.isObj(r) ? (isInt(r.qty) ? { item: r.item, qty: r.qty } : { item: r.item }) : r; });
     }, b);
   };
@@ -7641,6 +7824,14 @@ var ENGINE_STORY = (function () {
     var cn = chapterName(chp, b), nodes = rec && rec.nodes ? rec.nodes : {};
     return Object.keys(nodes).some(function (k) { return (nodes[k].lines || []).some(function (l) { return typeof l === 'string' && cn && l.indexOf(cn) >= 0; }); });
   }
+  // An older generator wrote a side quest's turn in with no check. A generated quest dialogue that still has exactly that
+  // shape, for a quest that now has objectives, is brought forward; one an author changed is left alone.
+  function staleQuest(rec, w) {
+    var n = rec && rec.nodes, pr = n && n.progress, tu = n && n.turnin;
+    if (!pr || !tu || !w.body.nodes.recap || n.recap) return false;
+    var ch = pr.choices;
+    return Array.isArray(ch) && ch.length === 2 && ch[0].text === 'It is done.' && !ch[0].cond && Array.isArray(tu.lines) && tu.lines[0] === 'You have my thanks, traveler. I will not forget this.';
+  }
   function roleBody(role, chp, v, b) {
     var cn = chapterName(chp, b), town = townNameOf(chp, b), lines = talkPool(role)[v].map(function (l) { return placeLine(l, town); });
     return { kind: 'role', role: role, chapter: chp, start: 'hello', nodes: { hello: { lines: lines } }, notes: 'What a ' + D.roleLabel(role).toLowerCase() + ' says in ' + cn + ' (conversation ' + (v + 1) + ' of ' + talkPool(role).length + '). People of the same role on the same map are given different conversations, and a page of their own overrides this one.' };
@@ -7672,11 +7863,23 @@ var ENGINE_STORY = (function () {
         { text: 'Not right now.', next: 'later' }] };
       nodes.accept = { lines: ['Thank you. Come back when it is done.'] };
       nodes.later = { lines: ['I understand. Come back if you change your mind.'] };
-      nodes.progress = { lines: ['Any word on ' + lab(s1) + '?'], choices: [
+      // With objectives the giver only takes the quest in once they are met (a choice's condition hides it until then), and
+      // a "what was I to do" choice recaps them. Items the quest asked for are handed over at the turn in.
+      var oc = ES.objectives.cond(STORY.engineIndex(b), q.id), ol = (STORY.engineIndex(b).quests[q.id] || { objectives: [] }).objectives, recap = [], handIn = [];
+      ol.forEach(function (o) {
+        if (o.type === 'defeat') recap.push('Defeat ' + nameOf(o.trp, 'them') + (o.count > 1 ? ', ' + o.count + ' times' : '') + '.');
+        else if (o.type === 'talk') recap.push('Speak with ' + nameOf(o.npc, 'the person I named') + '.');
+        else { recap.push('Bring me ' + (o.qty > 1 ? o.qty + ' ' : '') + nameOf(o.itm, 'what I asked for') + '.'); handIn.push({ op: 'takeItem', itm: o.itm, qty: o.qty }); }
+      });
+      nodes.progress = { lines: ['Any word on ' + lab(s1) + '?'], choices: oc ? [
+        { text: 'It is done.', cond: oc, next: 'turnin' },
+        { text: 'What was I to do?', next: 'recap' },
+        { text: 'Not yet.', next: 'wait' }] : [
         { text: 'It is done.', next: 'turnin' },
         { text: 'Not yet.', next: 'wait' }] };
+      if (oc) { nodes.recap = { lines: recap.length ? recap : ['Whatever you think is right.'] }; used.recap = 1; }
       nodes.wait = { lines: ['Take your time. I will be here.'] };
-      nodes.turnin = { lines: ['You have my thanks, traveler. I will not forget this.'], cmds: giveCmds(q).concat([{ op: 'questStage', qst: q.id, stage: last.key }]) };
+      nodes.turnin = { lines: ['You have my thanks, traveler. I will not forget this.'], cmds: handIn.concat(giveCmds(q)).concat([{ op: 'questStage', qst: q.id, stage: last.key }]) };
       nodes.after = { lines: ['Thank you again for all your help.'] };
       ['offer', 'accept', 'later', 'progress', 'wait', 'turnin', 'after'].forEach(function (k) { used[k] = 1; });
       pages.push({ node: 'offer', cond: { op: 'not', of: { op: 'quest', qst: q.id, is: 'started' } } });
@@ -7786,6 +7989,7 @@ var ENGINE_STORY = (function () {
     var ready = STORY.readiness(b);
     if (ready !== true) { rep.skipped = ready; return rep; }
     STORY.ensure(b);
+    if (Q.syncObjectives) { var og = Q.syncObjectives(b); if (og.length) { rep.objectives = og; if (STORY.flags && STORY.flags.sync) STORY.flags.sync(b); } }
     var s = b.story, R = s.records.dlg_, scaf = s.scaffold, ND = s.npcDialogue, W = D.wanted(b), want = {};
     W.dialogues.forEach(function (w) {
       want[w.key] = w;
@@ -7795,6 +7999,11 @@ var ENGINE_STORY = (function () {
         // greeting gets now name the town instead, so a generated greeting that still carries the old wording is brought forward.
         var fresh = STORY.envelope('dlg_', w.key, w.name, w.body), old = R[w.id];
         ['nodes', 'start', 'speaker', 'notes', 'name'].forEach(function (k) { if (fresh[k] === undefined) delete old[k]; else old[k] = fresh[k]; });
+        rep.refreshed = (rep.refreshed || 0) + 1; rep.changed = true;
+      }
+      else if (R[w.id].origin === 'generated' && w.kind === 'quest' && staleQuest(R[w.id], w)) {
+        var fq = STORY.envelope('dlg_', w.key, w.name, w.body), oq = R[w.id];
+        ['nodes', 'start', 'speaker', 'notes', 'name'].forEach(function (k) { if (fq[k] === undefined) delete oq[k]; else oq[k] = fq[k]; });
         rep.refreshed = (rep.refreshed || 0) + 1; rep.changed = true;
       }
       if (scaf[w.key] !== w.id) { scaf[w.key] = w.id; rep.changed = true; }
@@ -7838,7 +8047,8 @@ var ENGINE_STORY = (function () {
     if (rep.created.length) bits.push(plural(rep.created.length, 'dialogue') + ' built');
     if (rep.removed.length) bits.push(plural(rep.removed.length, 'dialogue') + ' dropped');
     if (rep.kept.length) bits.push(plural(rep.kept.length, 'dialogue') + ' kept for your own pages');
-    if (rep.refreshed) bits.push(plural(rep.refreshed, 'greeting') + ' reworded');
+    if (rep.refreshed) bits.push(plural(rep.refreshed, 'greeting or quest turn in', 'greetings or quest turn ins') + ' updated');
+    if (rep.objectives && rep.objectives.length) bits.push(plural(rep.objectives.length, 'quest') + ' given objectives');
     if (rep.pages) bits.push(plural(rep.pages, 'person', 'people') + ' brought up to date');
     return (bits.join(', ') || 'Dialogue brought up to date') + '.';
   };
@@ -11273,7 +11483,7 @@ var ENGINE_STORY = (function () {
   function chapterOptions(blank) { return [['', blank]].concat(STORY.chapters().map(function (c) { return [c.id, c.name || c.id]; })); }
   function settingsDialog(rec) {
     var isNew = !rec, v = { giver: rec && rec.giver || '', flag: rec && rec.completeFlag || '' }, rewards = clone(rec && rec.rewards || []);
-    var name, kind, chapter, notes, msg, rwHost;
+    var name, kind, chapter, notes, msg, rwHost, obHost, objs = clone(rec && rec.objectives || []);
     Kit.ui.dialog({
       title: isNew ? 'Add a quest' : 'Quest settings',
       body: function (body) {
@@ -11309,6 +11519,42 @@ var ENGINE_STORY = (function () {
             });
           };
           paint();
+          // Objectives: what the player must do before the giver takes the quest in. The giver's turn in choice stays hidden until
+          // every one is met. A defeat counts wins against a troop while the quest is open, a collect holds an item (optionally
+          // dropped by a troop while the quest is open, so it appears only for this quest), and a talk needs one person spoken with.
+          obHost = el('div', 'qs-rewards');
+          var paintObj = function () {
+            U.clear(obHost);
+            objs.forEach(function (o, i) {
+              var row = el('div', 'cu-leaf'), tp = selectOf([['defeat', 'Defeat a troop'], ['collect', 'Collect an item'], ['talk', 'Speak with a person']], o.type || 'defeat', 'Objective type');
+              tp.addEventListener('change', function () { objs[i] = { type: tp.value }; paintObj(); });
+              row.appendChild(tp);
+              if (o.type === 'collect') {
+                row.appendChild(pickBtn('Item', o.itm || '', 'Choose an item', 'itm_', 'Item to collect', function (x) { o.itm = x; }));
+                var q3 = el('input', 'inp cu-num'); q3.type = 'number'; q3.step = '1'; q3.min = '1'; q3.max = '99'; q3.value = o.qty === undefined ? 1 : o.qty; q3.setAttribute('aria-label', 'How many');
+                q3.addEventListener('change', function () { o.qty = Number(q3.value); });
+                row.appendChild(q3);
+                row.appendChild(pickBtn('Dropped by', o.from || '', 'Dropped by (optional)', 'trp_', 'Troop that may drop it', function (x) { o.from = x; }));
+                var ch3 = el('input', 'inp cu-num'); ch3.type = 'number'; ch3.step = '0.05'; ch3.min = '0'; ch3.max = '1'; ch3.value = o.chance === undefined ? 1 : o.chance; ch3.setAttribute('aria-label', 'Drop chance, 0 to 1');
+                ch3.addEventListener('change', function () { o.chance = Number(ch3.value); });
+                row.appendChild(ch3);
+              } else if (o.type === 'talk') {
+                row.appendChild(pickBtn('Person', o.npc || '', 'Choose a person', 'npc_', 'Person to speak with', function (x) { o.npc = x; }));
+              } else {
+                o.type = 'defeat';
+                row.appendChild(pickBtn('Troop', o.trp || '', 'Choose a troop', 'trp_', 'Troop to defeat', function (x) { o.trp = x; }));
+                var q4 = el('input', 'inp cu-num'); q4.type = 'number'; q4.step = '1'; q4.min = '1'; q4.max = '99'; q4.value = o.count === undefined ? 1 : o.count; q4.setAttribute('aria-label', 'How many times');
+                q4.addEventListener('change', function () { o.count = Number(q4.value); });
+                row.appendChild(q4);
+              }
+              row.appendChild(UI().button('Remove', 'trash', 'btn-ghost', function () { objs.splice(i, 1); paintObj(); }));
+              obHost.appendChild(row);
+            });
+            if (!objs.length) obHost.appendChild(el('p', 'muted', 'No objectives. The giver takes the quest in as soon as it is accepted.'));
+            obHost.appendChild(UI().button('Add objective', 'plus', 'btn-ghost', function () { objs.push({ type: 'defeat', count: 1 }); paintObj(); }));
+          };
+          paintObj();
+          body.appendChild(field('Objectives', obHost, 'Hold items on a quest with Collect, and the giver takes them in. Make a key item in the Codex for each one that should exist only for this quest.'));
           body.appendChild(field('Rewards', rwHost));
           notes = el('textarea', 'inp'); notes.value = rec.notes || ''; notes.maxLength = 1200; notes.setAttribute('aria-label', 'Note');
           body.appendChild(field('Note', notes));
@@ -11320,10 +11566,11 @@ var ENGINE_STORY = (function () {
         { label: isNew ? 'Add quest' : 'Save', kind: 'primary', onClick: function () {
           var res;
           if (isNew) res = Q.add({ name: name.value, kind: kind.value, chapter: chapter.value || undefined, giver: v.giver || undefined });
-          else res = Q.update(rec.id, { name: name.value, chapter: chapter.value || null, giver: v.giver || null, completeFlag: v.flag || null, rewards: rewards, notes: notes.value });
+          else res = Q.update(rec.id, { name: name.value, chapter: chapter.value || null, giver: v.giver || null, completeFlag: v.flag || null, objectives: objs, rewards: rewards, notes: notes.value });
           if (!res.ok) { showMsg(msg, res); return false; }
           if (isNew) { st.open[res.record.id] = true; st.filter = 'all'; }
-          Kit.ui.toast(isNew ? 'Quest added.' : 'Quest saved.', 'ok');
+          if (!isNew && STORY.flags && STORY.flags.sync) STORY.flags.sync();
+          Kit.ui.toast(isNew ? 'Quest added.' : 'Quest saved. Press Update dialogue on the Dialogue tab so the giver asks for the objectives.', 'ok', isNew ? undefined : 6000);
           redraw();
         } }
       ]
@@ -11364,6 +11611,7 @@ var ENGINE_STORY = (function () {
     if (q.chr) kvp.push(['Character', esc(nameOf(q.chr, q.chr))]);
     if (q.chapter) kvp.push(['Chapter', esc(chName(q.chapter))]);
     kvp.push(['Completion flag', q.completeFlag ? esc(nameOf(q.completeFlag, q.completeFlag)) : '<span class="muted">none</span>']);
+    if (Array.isArray(q.objectives) && q.objectives.length) kvp.push(['Objectives', esc(q.objectives.map(function (o) { return o.type === 'defeat' ? 'Defeat ' + nameOf(o.trp, 'a troop') + (o.count > 1 ? ' x' + o.count : '') : o.type === 'collect' ? 'Collect ' + (o.qty > 1 ? o.qty + ' ' : '') + nameOf(o.itm, 'an item') : 'Speak with ' + nameOf(o.npc, 'someone'); }).join(', '))]);
     if (Array.isArray(q.rewards) && q.rewards.length) kvp.push(['Rewards', esc(q.rewards.map(function (r) { return (r.qty > 1 ? r.qty + ' x ' : '') + nameOf(r.item, r.item); }).join(', '))]);
     var reads = Array.isArray(q.reads) ? q.reads : [];
     kvp.push(['Reads', reads.length ? esc(reads.map(function (f) { return nameOf(f, f); }).join(', ')) : '<span class="muted">no flags</span>']);
@@ -13157,7 +13405,7 @@ var ENGINE_STORY = (function () {
   // are built from parts so this fence never finds itself.
   // FILES is the game kit, written in by build.js: every engine a game loads, in load order, with its owner, version,
   // size, and sha256 (over the file with any bundle hash line removed).
-  var ENG = STORY.engines = { FILE: 'engine-story.js', GLOBAL: 'ENGINE_STORY', FILES: [{"key":"render","file":"engine-render.js","global":"ENGINE_RENDER","owner":147,"version":"1.0.0","bytes":221898,"sha256":"543e734d0f65cfcda506deb8b98b0a292e8a6ce2c49f66069d28e9860439f771"},{"key":"audio","file":"engine-audio.js","global":"ENGINE_AUDIO","owner":147,"version":"1.0.0","bytes":52509,"sha256":"4b77f7e557628e21330c7ca742cfb6664f0fd615f33bb40a9e5b16fb6751207a"},{"key":"world","file":"engine-world.js","global":"ENGINE_WORLD","owner":148,"version":"1.0.0","bytes":173669,"sha256":"3d49eed422dd890bef8e67f72800a4c4f84b5f9a9e234d743635cffa7202ac59"},{"key":"battle","file":"engine-battle.js","global":"ENGINE_BATTLE","owner":146,"version":"1.0.0","bytes":68631,"sha256":"f5a509235bb5181107f8c00803a206b32c1974f13d6fb576b50570835ac15ed8"},{"key":"story","file":"engine-story.js","global":"ENGINE_STORY","owner":149,"version":"1.0.0","bytes":147977,"sha256":"4807719d929b77dd0b871a16532cdd47acbd3405628ec3772fa386dc18eebb04"}] };
+  var ENG = STORY.engines = { FILE: 'engine-story.js', GLOBAL: 'ENGINE_STORY', FILES: [{"key":"render","file":"engine-render.js","global":"ENGINE_RENDER","owner":147,"version":"1.0.0","bytes":221898,"sha256":"543e734d0f65cfcda506deb8b98b0a292e8a6ce2c49f66069d28e9860439f771"},{"key":"audio","file":"engine-audio.js","global":"ENGINE_AUDIO","owner":147,"version":"1.0.0","bytes":52509,"sha256":"4b77f7e557628e21330c7ca742cfb6664f0fd615f33bb40a9e5b16fb6751207a"},{"key":"world","file":"engine-world.js","global":"ENGINE_WORLD","owner":148,"version":"1.0.0","bytes":173669,"sha256":"3d49eed422dd890bef8e67f72800a4c4f84b5f9a9e234d743635cffa7202ac59"},{"key":"battle","file":"engine-battle.js","global":"ENGINE_BATTLE","owner":146,"version":"1.0.0","bytes":69674,"sha256":"1e17a93bd3abfde3c41bfb61d460e22ff9b1a20a38d3395bba3db3abd87ce683"},{"key":"story","file":"engine-story.js","global":"ENGINE_STORY","owner":149,"version":"1.0.0","bytes":155093,"sha256":"5e328c4b6b38c0e712a588db757d288180b32dc5405c0d2c60adf7b8b63c293a"}] };
   ENG.LOAD_ORDER = (ENG.FILES || []).map(function (f) { return f.file; });
   ENG.markers = function () { var f = '// === ENGINE:' + 'STORY '; return [f + 'BEGIN ===', f + 'END ===']; };
   ENG.cut = function (text) {

@@ -115,6 +115,14 @@
     var cn = chapterName(chp, b), nodes = rec && rec.nodes ? rec.nodes : {};
     return Object.keys(nodes).some(function (k) { return (nodes[k].lines || []).some(function (l) { return typeof l === 'string' && cn && l.indexOf(cn) >= 0; }); });
   }
+  // An older generator wrote a side quest's turn in with no check. A generated quest dialogue that still has exactly that
+  // shape, for a quest that now has objectives, is brought forward; one an author changed is left alone.
+  function staleQuest(rec, w) {
+    var n = rec && rec.nodes, pr = n && n.progress, tu = n && n.turnin;
+    if (!pr || !tu || !w.body.nodes.recap || n.recap) return false;
+    var ch = pr.choices;
+    return Array.isArray(ch) && ch.length === 2 && ch[0].text === 'It is done.' && !ch[0].cond && Array.isArray(tu.lines) && tu.lines[0] === 'You have my thanks, traveler. I will not forget this.';
+  }
   function roleBody(role, chp, v, b) {
     var cn = chapterName(chp, b), town = townNameOf(chp, b), lines = talkPool(role)[v].map(function (l) { return placeLine(l, town); });
     return { kind: 'role', role: role, chapter: chp, start: 'hello', nodes: { hello: { lines: lines } }, notes: 'What a ' + D.roleLabel(role).toLowerCase() + ' says in ' + cn + ' (conversation ' + (v + 1) + ' of ' + talkPool(role).length + '). People of the same role on the same map are given different conversations, and a page of their own overrides this one.' };
@@ -146,11 +154,23 @@
         { text: 'Not right now.', next: 'later' }] };
       nodes.accept = { lines: ['Thank you. Come back when it is done.'] };
       nodes.later = { lines: ['I understand. Come back if you change your mind.'] };
-      nodes.progress = { lines: ['Any word on ' + lab(s1) + '?'], choices: [
+      // With objectives the giver only takes the quest in once they are met (a choice's condition hides it until then), and
+      // a "what was I to do" choice recaps them. Items the quest asked for are handed over at the turn in.
+      var oc = ES.objectives.cond(STORY.engineIndex(b), q.id), ol = (STORY.engineIndex(b).quests[q.id] || { objectives: [] }).objectives, recap = [], handIn = [];
+      ol.forEach(function (o) {
+        if (o.type === 'defeat') recap.push('Defeat ' + nameOf(o.trp, 'them') + (o.count > 1 ? ', ' + o.count + ' times' : '') + '.');
+        else if (o.type === 'talk') recap.push('Speak with ' + nameOf(o.npc, 'the person I named') + '.');
+        else { recap.push('Bring me ' + (o.qty > 1 ? o.qty + ' ' : '') + nameOf(o.itm, 'what I asked for') + '.'); handIn.push({ op: 'takeItem', itm: o.itm, qty: o.qty }); }
+      });
+      nodes.progress = { lines: ['Any word on ' + lab(s1) + '?'], choices: oc ? [
+        { text: 'It is done.', cond: oc, next: 'turnin' },
+        { text: 'What was I to do?', next: 'recap' },
+        { text: 'Not yet.', next: 'wait' }] : [
         { text: 'It is done.', next: 'turnin' },
         { text: 'Not yet.', next: 'wait' }] };
+      if (oc) { nodes.recap = { lines: recap.length ? recap : ['Whatever you think is right.'] }; used.recap = 1; }
       nodes.wait = { lines: ['Take your time. I will be here.'] };
-      nodes.turnin = { lines: ['You have my thanks, traveler. I will not forget this.'], cmds: giveCmds(q).concat([{ op: 'questStage', qst: q.id, stage: last.key }]) };
+      nodes.turnin = { lines: ['You have my thanks, traveler. I will not forget this.'], cmds: handIn.concat(giveCmds(q)).concat([{ op: 'questStage', qst: q.id, stage: last.key }]) };
       nodes.after = { lines: ['Thank you again for all your help.'] };
       ['offer', 'accept', 'later', 'progress', 'wait', 'turnin', 'after'].forEach(function (k) { used[k] = 1; });
       pages.push({ node: 'offer', cond: { op: 'not', of: { op: 'quest', qst: q.id, is: 'started' } } });
@@ -260,6 +280,7 @@
     var ready = STORY.readiness(b);
     if (ready !== true) { rep.skipped = ready; return rep; }
     STORY.ensure(b);
+    if (Q.syncObjectives) { var og = Q.syncObjectives(b); if (og.length) { rep.objectives = og; if (STORY.flags && STORY.flags.sync) STORY.flags.sync(b); } }
     var s = b.story, R = s.records.dlg_, scaf = s.scaffold, ND = s.npcDialogue, W = D.wanted(b), want = {};
     W.dialogues.forEach(function (w) {
       want[w.key] = w;
@@ -269,6 +290,11 @@
         // greeting gets now name the town instead, so a generated greeting that still carries the old wording is brought forward.
         var fresh = STORY.envelope('dlg_', w.key, w.name, w.body), old = R[w.id];
         ['nodes', 'start', 'speaker', 'notes', 'name'].forEach(function (k) { if (fresh[k] === undefined) delete old[k]; else old[k] = fresh[k]; });
+        rep.refreshed = (rep.refreshed || 0) + 1; rep.changed = true;
+      }
+      else if (R[w.id].origin === 'generated' && w.kind === 'quest' && staleQuest(R[w.id], w)) {
+        var fq = STORY.envelope('dlg_', w.key, w.name, w.body), oq = R[w.id];
+        ['nodes', 'start', 'speaker', 'notes', 'name'].forEach(function (k) { if (fq[k] === undefined) delete oq[k]; else oq[k] = fq[k]; });
         rep.refreshed = (rep.refreshed || 0) + 1; rep.changed = true;
       }
       if (scaf[w.key] !== w.id) { scaf[w.key] = w.id; rep.changed = true; }
@@ -312,7 +338,8 @@
     if (rep.created.length) bits.push(plural(rep.created.length, 'dialogue') + ' built');
     if (rep.removed.length) bits.push(plural(rep.removed.length, 'dialogue') + ' dropped');
     if (rep.kept.length) bits.push(plural(rep.kept.length, 'dialogue') + ' kept for your own pages');
-    if (rep.refreshed) bits.push(plural(rep.refreshed, 'greeting') + ' reworded');
+    if (rep.refreshed) bits.push(plural(rep.refreshed, 'greeting or quest turn in', 'greetings or quest turn ins') + ' updated');
+    if (rep.objectives && rep.objectives.length) bits.push(plural(rep.objectives.length, 'quest') + ' given objectives');
     if (rep.pages) bits.push(plural(rep.pages, 'person', 'people') + ' brought up to date');
     return (bits.join(', ') || 'Dialogue brought up to date') + '.';
   };

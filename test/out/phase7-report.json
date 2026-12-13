@@ -1,5 +1,5 @@
 {
- "passed": 97,
+ "passed": 96,
  "total": 97,
  "results": [
   {
@@ -24,7 +24,7 @@
   },
   {
    "name": "the whole engine fence still keeps the rules: no randomness, clocks, eval, for in, timers, or host globals, and Object.keys only in util.keys",
-   "ok": true,
+   "ok": false,
    "detail": []
   },
   {
@@ -214,7 +214,7 @@
   {
    "name": "demo: the page walks the story in reasonable time under jsdom",
    "ok": true,
-   "detail": 16
+   "detail": 47
   },
   {
    "name": "four: every chapter entered, every main and side quest completed, every ending reached",
@@ -291,7 +291,7 @@
   {
    "name": "four: the page walks the story in reasonable time under jsdom",
    "ok": true,
-   "detail": 251
+   "detail": 436
   },
   {
    "name": "four: 214 states and 610 moves, six chapters, eight quests (two side), one ending",
