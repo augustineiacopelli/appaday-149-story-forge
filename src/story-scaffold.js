@@ -18,7 +18,7 @@
   F.KINDS = ['gate', 'quest', 'story', 'counter'];
   F.INT_MIN = -2147483648;
   F.INT_MAX = 2147483647;
-  F.FAMILIES = ['flg|gate|', 'flg|quest|', 'flg|once|', 'flg|done|'];
+  F.FAMILIES = ['flg|gate|', 'flg|quest|', 'flg|once|', 'flg|done|', 'flg|obj|'];
   function isInt(v) { return typeof v === 'number' && isFinite(v) && Math.floor(v) === v && v >= F.INT_MIN && v <= F.INT_MAX; }
   F.isInt = isInt;
   function extend(a, b) { Object.keys(b || {}).forEach(function (k) { a[k] = b[k]; }); return a; }
@@ -77,6 +77,15 @@
       var body = { kind: 'quest', 'default': 0, range: [0, 1], notes: 'Set when the quest for the side quest seed ' + (q.name || q.id) + ' is finished. The seed\'s completion flag points here.' };
       if (typeof q.chapter === 'string' && hasChapter(q.chapter, b)) body.chapter = q.chapter;
       out.push({ key: 'flg|done|' + q.id, family: 'done', name: (q.name || q.id) + ' completed', body: body });
+    });
+    STORY.records.list('qst_', b).forEach(function (q) {
+      var idx = STORY.engineIndex(b).quests[q.id];
+      (idx && idx.objectives || []).forEach(function (o, n) {
+        if (!o.flg) return;
+        var body = { kind: 'counter', 'default': 0, range: [0, 99], of: q.id, notes: 'Counts toward the ' + (o.type === 'defeat' ? 'defeat' : 'talk') + ' objective of ' + (q.name || q.id) + ' while the quest is open. The shell writes it; do not set it by hand.' };
+        if (typeof q.chapter === 'string' && hasChapter(q.chapter, b)) body.chapter = q.chapter;
+        out.push({ key: 'flg|obj|' + q.id + '|' + n, family: 'obj', name: 'Objective ' + (n + 1) + ': ' + (q.name || q.id), body: body });
+      });
     });
     return out;
   };

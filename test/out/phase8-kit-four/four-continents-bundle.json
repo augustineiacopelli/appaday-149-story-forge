@@ -5,8 +5,8 @@
     "bundleId": "bnd_fourcontinents",
     "title": "Four Continents",
     "createdAt": "2026-10-01T18:12:57.020Z",
-    "updatedAt": "2026-12-09T16:20:19.409Z",
-    "contentHash": "336a39efe4a3cac383a76817edb820ed25da49cc8acbd2d8b0e0df607af0d041",
+    "updatedAt": "2026-12-13T01:45:23.128Z",
+    "contentHash": "0a0c485559bc69a87b1cc11d72f0936d6891d2c577ce5897f81e2973ec7f23eb",
     "opened": [
       "charter",
       "rules",
@@ -28,14 +28,14 @@
       },
       "148": {
         "status": "final",
-        "exportedAt": "2026-10-03T12:24:28.949Z",
+        "exportedAt": "2026-12-10T23:41:12.621Z",
         "worldVersion": "1.0.0",
         "generatorVersion": "1.0.0",
         "charterVersion": 1
       },
       "149": {
         "status": "final",
-        "exportedAt": "2026-12-09T16:20:19.410Z",
+        "exportedAt": "2026-12-13T01:45:23.128Z",
         "storyVersion": "1.0.0",
         "engineVersion": "1.0.0",
         "charterVersion": 1,
@@ -18257,7 +18257,7 @@
           "h": 30,
           "seed": 2885778978,
           "generatorVersion": "1.0.0",
-          "paramHash": "fcc27857:13",
+          "paramHash": "0b42d590:14",
           "digest": "fd7488af:1084",
           "attempts": 2,
           "tileset": "til_town_interior_1qep",
@@ -18455,7 +18455,7 @@
           "h": 30,
           "seed": 1198037412,
           "generatorVersion": "1.0.0",
-          "paramHash": "af3c6100:13",
+          "paramHash": "20e0f7f4:14",
           "digest": "5189b844:1207",
           "attempts": 1,
           "tileset": "til_dungeon_ceag",
@@ -18607,7 +18607,7 @@
           "h": 30,
           "seed": 2244283960,
           "generatorVersion": "1.0.0",
-          "paramHash": "1643f8cd:13",
+          "paramHash": "a3b23bc9:14",
           "digest": "f60921f8:1206",
           "attempts": 1,
           "tileset": "til_dungeon_ceag",
@@ -18753,7 +18753,7 @@
           "h": 30,
           "seed": 2244283960,
           "generatorVersion": "1.0.0",
-          "paramHash": "1643f8cd:13",
+          "paramHash": "a3b23bc9:14",
           "digest": "a7bf4c23:1208",
           "attempts": 1,
           "tileset": "til_dungeon_ceag",
@@ -18900,7 +18900,7 @@
           "h": 32,
           "seed": 3062484639,
           "generatorVersion": "1.0.0",
-          "paramHash": "c8ba3800:13",
+          "paramHash": "a5045eb0:14",
           "digest": "53cde48c:1413",
           "attempts": 1,
           "tileset": "til_dungeon_ceag",
@@ -18969,7 +18969,7 @@
           "h": 24,
           "seed": 3967501046,
           "generatorVersion": "1.0.0",
-          "paramHash": "8660a50b:13",
+          "paramHash": "012c77ce:14",
           "digest": "5be8a500:724",
           "attempts": 1,
           "tileset": "til_town_interior_1qep",
@@ -19121,7 +19121,7 @@
           "h": 28,
           "seed": 432358887,
           "generatorVersion": "1.0.0",
-          "paramHash": "cb78e073:13",
+          "paramHash": "2a8d93f5:14",
           "digest": "83786a98:956",
           "attempts": 1,
           "tileset": "til_town_interior_1qep",
@@ -19319,7 +19319,7 @@
           "h": 30,
           "seed": 1455820626,
           "generatorVersion": "1.0.0",
-          "paramHash": "662487ee:13",
+          "paramHash": "2ac474b7:14",
           "digest": "cc063256:1207",
           "attempts": 1,
           "tileset": "til_dungeon_ceag",
@@ -19459,7 +19459,7 @@
           "h": 30,
           "seed": 4160863783,
           "generatorVersion": "1.0.0",
-          "paramHash": "b7f606fa:13",
+          "paramHash": "97870299:14",
           "digest": "d4398488:1206",
           "attempts": 1,
           "tileset": "til_dungeon_ceag",
@@ -19593,7 +19593,7 @@
           "h": 30,
           "seed": 4160863783,
           "generatorVersion": "1.0.0",
-          "paramHash": "b7f606fa:13",
+          "paramHash": "97870299:14",
           "digest": "4c3f3588:1208",
           "attempts": 1,
           "tileset": "til_dungeon_ceag",
@@ -19761,7 +19761,7 @@
           "h": 32,
           "seed": 2798888239,
           "generatorVersion": "1.0.0",
-          "paramHash": "62272948:13",
+          "paramHash": "3f549d6f:14",
           "digest": "3034c99c:1413",
           "attempts": 1,
           "tileset": "til_dungeon_ceag",
@@ -19830,7 +19830,7 @@
           "h": 28,
           "seed": 1497801634,
           "generatorVersion": "1.0.0",
-          "paramHash": "d2223a1d:13",
+          "paramHash": "9c91102c:14",
           "digest": "dc751e7c:956",
           "attempts": 1,
           "tileset": "til_town_interior_1qep",
@@ -20028,7 +20028,7 @@
           "h": 30,
           "seed": 373766258,
           "generatorVersion": "1.0.0",
-          "paramHash": "1f4d9700:13",
+          "paramHash": "f5b6a1fe:14",
           "digest": "dc7b101d:1207",
           "attempts": 1,
           "tileset": "til_dungeon_ceag",
@@ -20176,7 +20176,7 @@
           "h": 30,
           "seed": 1264133158,
           "generatorVersion": "1.0.0",
-          "paramHash": "304550ce:13",
+          "paramHash": "5b286e70:14",
           "digest": "b87263d8:1206",
           "attempts": 1,
           "tileset": "til_dungeon_ceag",
@@ -20310,7 +20310,7 @@
           "h": 30,
           "seed": 1264133158,
           "generatorVersion": "1.0.0",
-          "paramHash": "304550ce:13",
+          "paramHash": "5b286e70:14",
           "digest": "da942889:1208",
           "attempts": 1,
           "tileset": "til_dungeon_ceag",
@@ -20469,7 +20469,7 @@
           "h": 32,
           "seed": 1329178257,
           "generatorVersion": "1.0.0",
-          "paramHash": "71c858ec:13",
+          "paramHash": "b6cd8f8c:14",
           "digest": "90237fb7:1413",
           "attempts": 1,
           "tileset": "til_dungeon_ceag",
@@ -20538,7 +20538,7 @@
           "h": 28,
           "seed": 435323021,
           "generatorVersion": "1.0.0",
-          "paramHash": "e2552580:13",
+          "paramHash": "3b3dfd8c:14",
           "digest": "8859df6e:956",
           "attempts": 1,
           "tileset": "til_town_interior_1qep",
@@ -20736,7 +20736,7 @@
           "h": 30,
           "seed": 3957593536,
           "generatorVersion": "1.0.0",
-          "paramHash": "67558c1b:13",
+          "paramHash": "6289546e:14",
           "digest": "06790c90:1207",
           "attempts": 1,
           "tileset": "til_dungeon_ceag",
@@ -20896,7 +20896,7 @@
           "h": 30,
           "seed": 3091107344,
           "generatorVersion": "1.0.0",
-          "paramHash": "b662d45d:13",
+          "paramHash": "8b071ef4:14",
           "digest": "df1b7fcf:1206",
           "attempts": 1,
           "tileset": "til_dungeon_ceag",
@@ -21038,7 +21038,7 @@
           "h": 30,
           "seed": 3091107344,
           "generatorVersion": "1.0.0",
-          "paramHash": "b662d45d:13",
+          "paramHash": "8b071ef4:14",
           "digest": "8c24f933:1208",
           "attempts": 1,
           "tileset": "til_dungeon_ceag",
@@ -21182,7 +21182,7 @@
           "h": 32,
           "seed": 1846630170,
           "generatorVersion": "1.0.0",
-          "paramHash": "aa2918e4:13",
+          "paramHash": "7fc253f9:14",
           "digest": "9758ae02:1413",
           "attempts": 1,
           "tileset": "til_dungeon_ceag",
@@ -21251,7 +21251,7 @@
           "h": 28,
           "seed": 3436926639,
           "generatorVersion": "1.0.0",
-          "paramHash": "26a4eee9:13",
+          "paramHash": "e5e59718:14",
           "digest": "d3b4d43c:956",
           "attempts": 1,
           "tileset": "til_town_interior_1qep",
@@ -21449,7 +21449,7 @@
           "h": 30,
           "seed": 1846722468,
           "generatorVersion": "1.0.0",
-          "paramHash": "3b664735:13",
+          "paramHash": "7f32fceb:14",
           "digest": "7c791890:1207",
           "attempts": 1,
           "tileset": "til_dungeon_ceag",
@@ -21609,7 +21609,7 @@
           "h": 30,
           "seed": 4120756481,
           "generatorVersion": "1.0.0",
-          "paramHash": "610143a0:13",
+          "paramHash": "5fa8dc1e:14",
           "digest": "7ee503bb:1206",
           "attempts": 1,
           "tileset": "til_dungeon_ceag",
@@ -21755,7 +21755,7 @@
           "h": 30,
           "seed": 4120756481,
           "generatorVersion": "1.0.0",
-          "paramHash": "610143a0:13",
+          "paramHash": "5fa8dc1e:14",
           "digest": "b66e6daf:1208",
           "attempts": 1,
           "tileset": "til_dungeon_ceag",
@@ -21914,7 +21914,7 @@
           "h": 32,
           "seed": 2531961081,
           "generatorVersion": "1.0.0",
-          "paramHash": "88353c30:13",
+          "paramHash": "0fa3e372:14",
           "digest": "f9e37d76:1413",
           "attempts": 1,
           "tileset": "til_dungeon_ceag",
@@ -21983,7 +21983,7 @@
           "h": 30,
           "seed": 4285217678,
           "generatorVersion": "1.0.0",
-          "paramHash": "0e883f27:13",
+          "paramHash": "6c543914:14",
           "digest": "aa75982f:1084",
           "attempts": 2,
           "tileset": "til_town_interior_1qep",
@@ -22181,7 +22181,7 @@
           "h": 30,
           "seed": 1972406185,
           "generatorVersion": "1.0.0",
-          "paramHash": "6e30a29b:13",
+          "paramHash": "2ebf2397:14",
           "digest": "30b3ebd0:1207",
           "attempts": 1,
           "tileset": "til_dungeon_ceag",
@@ -22317,7 +22317,7 @@
           "h": 36,
           "seed": 4287799835,
           "generatorVersion": "1.0.0",
-          "paramHash": "8082de9e:13",
+          "paramHash": "427d8a83:14",
           "digest": "ae98da28:1662",
           "attempts": 1,
           "tileset": "til_dungeon_ceag",
@@ -22455,7 +22455,7 @@
           "h": 36,
           "seed": 4287799835,
           "generatorVersion": "1.0.0",
-          "paramHash": "8082de9e:13",
+          "paramHash": "427d8a83:14",
           "digest": "84f528f1:1664",
           "attempts": 1,
           "tileset": "til_dungeon_ceag",
@@ -22616,7 +22616,7 @@
           "h": 32,
           "seed": 1821616746,
           "generatorVersion": "1.0.0",
-          "paramHash": "f894da26:13",
+          "paramHash": "64fd94e2:14",
           "digest": "20aca2f3:1413",
           "attempts": 1,
           "tileset": "til_dungeon_ceag",
@@ -24998,7 +24998,7 @@
               151
             ]
           },
-          "interiorHash": "fcc27857:13"
+          "interiorHash": "0b42d590:14"
         },
         "twn_twn_chp_the_marches_m4r2_start_c79v": {
           "id": "twn_twn_chp_the_marches_m4r2_start_c79v",
@@ -25051,7 +25051,7 @@
               182
             ]
           },
-          "interiorHash": "cb78e073:13"
+          "interiorHash": "2a8d93f5:14"
         },
         "twn_twn_chp_the_far_shore_izf4_start_ekxj": {
           "id": "twn_twn_chp_the_far_shore_izf4_start_ekxj",
@@ -25104,7 +25104,7 @@
               152
             ]
           },
-          "interiorHash": "d2223a1d:13"
+          "interiorHash": "9c91102c:14"
         },
         "twn_twn_chp_the_frost_reach_f7k1_start_w6vm": {
           "id": "twn_twn_chp_the_frost_reach_f7k1_start_w6vm",
@@ -25157,7 +25157,7 @@
               84
             ]
           },
-          "interiorHash": "e2552580:13"
+          "interiorHash": "3b3dfd8c:14"
         },
         "twn_twn_chp_the_sunken_coast_s2c9_start_47mi": {
           "id": "twn_twn_chp_the_sunken_coast_s2c9_start_47mi",
@@ -25210,7 +25210,7 @@
               52
             ]
           },
-          "interiorHash": "26a4eee9:13"
+          "interiorHash": "e5e59718:14"
         },
         "twn_twn_chp_the_last_light_l9t3_start_7csu": {
           "id": "twn_twn_chp_the_last_light_l9t3_start_7csu",
@@ -25263,7 +25263,7 @@
               35
             ]
           },
-          "interiorHash": "0e883f27:13"
+          "interiorHash": "6c543914:14"
         },
         "twn_twn_chp_the_lowlands_auem_town_smo6": {
           "id": "twn_twn_chp_the_lowlands_auem_town_smo6",
@@ -25312,7 +25312,7 @@
               125
             ]
           },
-          "interiorHash": "8660a50b:13"
+          "interiorHash": "012c77ce:14"
         }
       },
       "dgn_": {
@@ -25355,7 +25355,7 @@
               151
             ]
           },
-          "interiorHash": "af3c6100:13"
+          "interiorHash": "20e0f7f4:14"
         },
         "dgn_dgn_chp_the_lowlands_auem_boss_po39": {
           "id": "dgn_dgn_chp_the_lowlands_auem_boss_po39",
@@ -25401,7 +25401,7 @@
               166
             ]
           },
-          "interiorHash": "1643f8cd:13"
+          "interiorHash": "a3b23bc9:14"
         },
         "dgn_dgn_chp_the_marches_m4r2_key_7zky": {
           "id": "dgn_dgn_chp_the_marches_m4r2_key_7zky",
@@ -25442,7 +25442,7 @@
               179
             ]
           },
-          "interiorHash": "662487ee:13"
+          "interiorHash": "2ac474b7:14"
         },
         "dgn_dgn_chp_the_marches_m4r2_boss_jc17": {
           "id": "dgn_dgn_chp_the_marches_m4r2_boss_jc17",
@@ -25489,7 +25489,7 @@
               153
             ]
           },
-          "interiorHash": "b7f606fa:13"
+          "interiorHash": "97870299:14"
         },
         "dgn_dgn_chp_the_far_shore_izf4_key_77e7": {
           "id": "dgn_dgn_chp_the_far_shore_izf4_key_77e7",
@@ -25530,7 +25530,7 @@
               162
             ]
           },
-          "interiorHash": "1f4d9700:13"
+          "interiorHash": "f5b6a1fe:14"
         },
         "dgn_dgn_chp_the_far_shore_izf4_boss_plrq": {
           "id": "dgn_dgn_chp_the_far_shore_izf4_boss_plrq",
@@ -25576,7 +25576,7 @@
               163
             ]
           },
-          "interiorHash": "304550ce:13"
+          "interiorHash": "5b286e70:14"
         },
         "dgn_dgn_chp_the_frost_reach_f7k1_key_i7zx": {
           "id": "dgn_dgn_chp_the_frost_reach_f7k1_key_i7zx",
@@ -25617,7 +25617,7 @@
               91
             ]
           },
-          "interiorHash": "67558c1b:13"
+          "interiorHash": "6289546e:14"
         },
         "dgn_dgn_chp_the_frost_reach_f7k1_boss_a0ek": {
           "id": "dgn_dgn_chp_the_frost_reach_f7k1_boss_a0ek",
@@ -25664,7 +25664,7 @@
               59
             ]
           },
-          "interiorHash": "b662d45d:13"
+          "interiorHash": "8b071ef4:14"
         },
         "dgn_dgn_chp_the_sunken_coast_s2c9_key_fw68": {
           "id": "dgn_dgn_chp_the_sunken_coast_s2c9_key_fw68",
@@ -25705,7 +25705,7 @@
               60
             ]
           },
-          "interiorHash": "3b664735:13"
+          "interiorHash": "7f32fceb:14"
         },
         "dgn_dgn_chp_the_sunken_coast_s2c9_boss_suof": {
           "id": "dgn_dgn_chp_the_sunken_coast_s2c9_boss_suof",
@@ -25751,7 +25751,7 @@
               96
             ]
           },
-          "interiorHash": "610143a0:13"
+          "interiorHash": "5fa8dc1e:14"
         },
         "dgn_dgn_chp_the_last_light_l9t3_key_ztn0": {
           "id": "dgn_dgn_chp_the_last_light_l9t3_key_ztn0",
@@ -25792,7 +25792,7 @@
               47
             ]
           },
-          "interiorHash": "6e30a29b:13"
+          "interiorHash": "2ebf2397:14"
         },
         "dgn_dgn_chp_the_last_light_l9t3_boss_z5em": {
           "id": "dgn_dgn_chp_the_last_light_l9t3_boss_z5em",
@@ -25836,7 +25836,7 @@
               46
             ]
           },
-          "interiorHash": "8082de9e:13"
+          "interiorHash": "427d8a83:14"
         },
         "dgn_dgn_chp_the_lowlands_auem_cave_gdjm": {
           "id": "dgn_dgn_chp_the_lowlands_auem_cave_gdjm",
@@ -25875,7 +25875,7 @@
               164
             ]
           },
-          "interiorHash": "c8ba3800:13"
+          "interiorHash": "a5045eb0:14"
         },
         "dgn_dgn_chp_the_marches_m4r2_cave_2l57": {
           "id": "dgn_dgn_chp_the_marches_m4r2_cave_2l57",
@@ -25914,7 +25914,7 @@
               181
             ]
           },
-          "interiorHash": "62272948:13"
+          "interiorHash": "3f549d6f:14"
         },
         "dgn_dgn_chp_the_far_shore_izf4_cave_wcwn": {
           "id": "dgn_dgn_chp_the_far_shore_izf4_cave_wcwn",
@@ -25953,7 +25953,7 @@
               121
             ]
           },
-          "interiorHash": "71c858ec:13"
+          "interiorHash": "b6cd8f8c:14"
         },
         "dgn_dgn_chp_the_frost_reach_f7k1_cave_tej2": {
           "id": "dgn_dgn_chp_the_frost_reach_f7k1_cave_tej2",
@@ -25992,7 +25992,7 @@
               71
             ]
           },
-          "interiorHash": "aa2918e4:13"
+          "interiorHash": "7fc253f9:14"
         },
         "dgn_dgn_chp_the_sunken_coast_s2c9_cave_8q29": {
           "id": "dgn_dgn_chp_the_sunken_coast_s2c9_cave_8q29",
@@ -26031,7 +26031,7 @@
               74
             ]
           },
-          "interiorHash": "88353c30:13"
+          "interiorHash": "0fa3e372:14"
         },
         "dgn_dgn_chp_the_last_light_l9t3_cave_ay5x": {
           "id": "dgn_dgn_chp_the_last_light_l9t3_cave_ay5x",
@@ -26070,7 +26070,7 @@
               64
             ]
           },
-          "interiorHash": "f894da26:13"
+          "interiorHash": "64fd94e2:14"
         }
       }
     },
@@ -26943,12 +26943,13 @@
           "message": "Chapter The Marches has no boss troop, so its boss dungeon has an empty troop slot for Day 149 to fill."
         }
       ],
-      "digest": "5f9c0ac5:41"
+      "digest": "5f9c0ac5:41",
+      "names": "{\"chp_the_far_shore_izf4\":{\"boss\":\"\",\"cave\":\"\",\"key\":\"\",\"start\":\"\",\"town\":\"\"},\"chp_the_frost_reach_f7k1\":{\"boss\":\"\",\"cave\":\"\",\"key\":\"\",\"start\":\"\",\"town\":\"\"},\"chp_the_last_light_l9t3\":{\"boss\":\"\",\"cave\":\"\",\"key\":\"\",\"start\":\"\",\"town\":\"\"},\"chp_the_lowlands_auem\":{\"boss\":\"\",\"cave\":\"\",\"key\":\"\",\"start\":\"\",\"town\":\"\"},\"chp_the_marches_m4r2\":{\"boss\":\"\",\"cave\":\"\",\"key\":\"\",\"start\":\"\",\"town\":\"\"},\"chp_the_sunken_coast_s2c9\":{\"boss\":\"\",\"cave\":\"\",\"key\":\"\",\"start\":\"\",\"town\":\"\"}}"
     },
     "zones": {
       "version": 1,
       "generatorVersion": "1.0.0",
-      "paramHash": "aabd87f9:8",
+      "paramHash": "9905c50c:8",
       "digest": "3ed1810c:445",
       "field": [
         {
@@ -31339,12 +31340,12 @@
           },
           "chapter": "chp_the_lowlands_auem"
         },
-        "dlg_dlg_role_guard_chp_the_far_shore_izf4_ojf0": {
-          "id": "dlg_dlg_role_guard_chp_the_far_shore_izf4_ojf0",
-          "name": "Guard in The Far Shore",
-          "key": "dlg|role|guard|chp_the_far_shore_izf4",
+        "dlg_dlg_role_guard_chp_the_far_shore_izf4_2_9g1c": {
+          "id": "dlg_dlg_role_guard_chp_the_far_shore_izf4_2_9g1c",
+          "name": "Guard in The Far Shore (3)",
+          "key": "dlg|role|guard|chp_the_far_shore_izf4|2",
           "origin": "generated",
-          "notes": "What every guard says in The Far Shore unless a page of their own says otherwise.",
+          "notes": "What a guard says in The Far Shore (conversation 3 of 4). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "guard",
@@ -31353,17 +31354,38 @@
           "nodes": {
             "hello": {
               "lines": [
-                "We have our eyes open. Trouble will not catch The Far Shore sleeping."
+                "Nothing to report. Which, these days, is a report in itself.",
+                "Walk well, and tell the next guard you meet that we are still standing."
               ]
             }
           }
         },
-        "dlg_dlg_role_guard_chp_the_frost_reach_f7k1_bc2g": {
-          "id": "dlg_dlg_role_guard_chp_the_frost_reach_f7k1_bc2g",
-          "name": "Guard in The Frost Reach",
-          "key": "dlg|role|guard|chp_the_frost_reach_f7k1",
+        "dlg_dlg_role_guard_chp_the_far_shore_izf4_3_j50m": {
+          "id": "dlg_dlg_role_guard_chp_the_far_shore_izf4_3_j50m",
+          "name": "Guard in The Far Shore (4)",
+          "key": "dlg|role|guard|chp_the_far_shore_izf4|3",
           "origin": "generated",
-          "notes": "What every guard says in The Frost Reach unless a page of their own says otherwise.",
+          "notes": "What a guard says in The Far Shore (conversation 4 of 4). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
+          "tags": [],
+          "kind": "role",
+          "role": "guard",
+          "chapter": "chp_the_far_shore_izf4",
+          "start": "hello",
+          "nodes": {
+            "hello": {
+              "lines": [
+                "I have stood this post since before the first ashfall.",
+                "I will stand it after the last one, if I am permitted."
+              ]
+            }
+          }
+        },
+        "dlg_dlg_role_guard_chp_the_frost_reach_f7k1_gaek": {
+          "id": "dlg_dlg_role_guard_chp_the_frost_reach_f7k1_gaek",
+          "name": "Guard in The Frost Reach (3)",
+          "key": "dlg|role|guard|chp_the_frost_reach_f7k1|2",
+          "origin": "generated",
+          "notes": "What a guard says in The Frost Reach (conversation 3 of 4). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "guard",
@@ -31372,7 +31394,28 @@
           "nodes": {
             "hello": {
               "lines": [
-                "Halt. State your business in The Frost Reach. Ah, carry on, traveler."
+                "Nothing to report. Which, these days, is a report in itself.",
+                "Walk well, and tell the next guard you meet that we are still standing."
+              ]
+            }
+          }
+        },
+        "dlg_dlg_role_guard_chp_the_frost_reach_f7k1_mwy7": {
+          "id": "dlg_dlg_role_guard_chp_the_frost_reach_f7k1_mwy7",
+          "name": "Guard in The Frost Reach (2)",
+          "key": "dlg|role|guard|chp_the_frost_reach_f7k1|1",
+          "origin": "generated",
+          "notes": "What a guard says in The Frost Reach (conversation 2 of 4). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
+          "tags": [],
+          "kind": "role",
+          "role": "guard",
+          "chapter": "chp_the_frost_reach_f7k1",
+          "start": "hello",
+          "nodes": {
+            "hello": {
+              "lines": [
+                "Keep to the road and you will come to no harm.",
+                "Strange things walk the ash after dark. We do not chase them."
               ]
             }
           }
@@ -31382,7 +31425,7 @@
           "name": "Guard in The Last Light",
           "key": "dlg|role|guard|chp_the_last_light_l9t3",
           "origin": "generated",
-          "notes": "What every guard says in The Last Light unless a page of their own says otherwise.",
+          "notes": "What a guard says in The Last Light (conversation 1 of 4). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "guard",
@@ -31391,7 +31434,48 @@
           "nodes": {
             "hello": {
               "lines": [
-                "We have our eyes open. Trouble will not catch The Last Light sleeping."
+                "Halt. State your business. Ah, carry on, traveler.",
+                "We keep our eyes open here. Trouble has not caught us sleeping yet."
+              ]
+            }
+          }
+        },
+        "dlg_dlg_role_guard_chp_the_last_light_l9t3_3_r53j": {
+          "id": "dlg_dlg_role_guard_chp_the_last_light_l9t3_3_r53j",
+          "name": "Guard in The Last Light (4)",
+          "key": "dlg|role|guard|chp_the_last_light_l9t3|3",
+          "origin": "generated",
+          "notes": "What a guard says in The Last Light (conversation 4 of 4). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
+          "tags": [],
+          "kind": "role",
+          "role": "guard",
+          "chapter": "chp_the_last_light_l9t3",
+          "start": "hello",
+          "nodes": {
+            "hello": {
+              "lines": [
+                "I have stood this post since before the first ashfall.",
+                "I will stand it after the last one, if I am permitted."
+              ]
+            }
+          }
+        },
+        "dlg_dlg_role_guard_chp_the_lowlands_auem_1_spd8": {
+          "id": "dlg_dlg_role_guard_chp_the_lowlands_auem_1_spd8",
+          "name": "Guard in The Lowlands (2)",
+          "key": "dlg|role|guard|chp_the_lowlands_auem|1",
+          "origin": "generated",
+          "notes": "What a guard says in The Lowlands (conversation 2 of 4). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
+          "tags": [],
+          "kind": "role",
+          "role": "guard",
+          "chapter": "chp_the_lowlands_auem",
+          "start": "hello",
+          "nodes": {
+            "hello": {
+              "lines": [
+                "Keep to the road and you will come to no harm.",
+                "Strange things walk the ash after dark. We do not chase them."
               ]
             }
           }
@@ -31401,7 +31485,7 @@
           "name": "Guard in The Lowlands",
           "key": "dlg|role|guard|chp_the_lowlands_auem",
           "origin": "generated",
-          "notes": "What every guard says in The Lowlands unless a page of their own says otherwise.",
+          "notes": "What a guard says in The Lowlands (conversation 1 of 4). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "guard",
@@ -31410,7 +31494,28 @@
           "nodes": {
             "hello": {
               "lines": [
-                "Halt. State your business in The Lowlands. Ah, carry on, traveler."
+                "Halt. State your business. Ah, carry on, traveler.",
+                "We keep our eyes open here. Trouble has not caught us sleeping yet."
+              ]
+            }
+          }
+        },
+        "dlg_dlg_role_guard_chp_the_marches_m4r2_3_ze2t": {
+          "id": "dlg_dlg_role_guard_chp_the_marches_m4r2_3_ze2t",
+          "name": "Guard in The Marches (4)",
+          "key": "dlg|role|guard|chp_the_marches_m4r2|3",
+          "origin": "generated",
+          "notes": "What a guard says in The Marches (conversation 4 of 4). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
+          "tags": [],
+          "kind": "role",
+          "role": "guard",
+          "chapter": "chp_the_marches_m4r2",
+          "start": "hello",
+          "nodes": {
+            "hello": {
+              "lines": [
+                "I have stood this post since before the first ashfall.",
+                "I will stand it after the last one, if I am permitted."
               ]
             }
           }
@@ -31420,7 +31525,7 @@
           "name": "Guard in The Marches",
           "key": "dlg|role|guard|chp_the_marches_m4r2",
           "origin": "generated",
-          "notes": "What every guard says in The Marches unless a page of their own says otherwise.",
+          "notes": "What a guard says in The Marches (conversation 1 of 4). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "guard",
@@ -31429,7 +31534,28 @@
           "nodes": {
             "hello": {
               "lines": [
-                "Keep to the road and you will come to no harm in The Marches."
+                "Halt. State your business. Ah, carry on, traveler.",
+                "We keep our eyes open here. Trouble has not caught us sleeping yet."
+              ]
+            }
+          }
+        },
+        "dlg_dlg_role_guard_chp_the_sunken_coast_s2c9_9pc3": {
+          "id": "dlg_dlg_role_guard_chp_the_sunken_coast_s2c9_9pc3",
+          "name": "Guard in The Sunken Coast (2)",
+          "key": "dlg|role|guard|chp_the_sunken_coast_s2c9|1",
+          "origin": "generated",
+          "notes": "What a guard says in The Sunken Coast (conversation 2 of 4). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
+          "tags": [],
+          "kind": "role",
+          "role": "guard",
+          "chapter": "chp_the_sunken_coast_s2c9",
+          "start": "hello",
+          "nodes": {
+            "hello": {
+              "lines": [
+                "Keep to the road and you will come to no harm.",
+                "Strange things walk the ash after dark. We do not chase them."
               ]
             }
           }
@@ -31439,7 +31565,7 @@
           "name": "Guard in The Sunken Coast",
           "key": "dlg|role|guard|chp_the_sunken_coast_s2c9",
           "origin": "generated",
-          "notes": "What every guard says in The Sunken Coast unless a page of their own says otherwise.",
+          "notes": "What a guard says in The Sunken Coast (conversation 1 of 4). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "guard",
@@ -31448,7 +31574,8 @@
           "nodes": {
             "hello": {
               "lines": [
-                "Keep to the road and you will come to no harm in The Sunken Coast."
+                "Halt. State your business. Ah, carry on, traveler.",
+                "We keep our eyes open here. Trouble has not caught us sleeping yet."
               ]
             }
           }
@@ -31458,7 +31585,7 @@
           "name": "Innkeeper in The Far Shore",
           "key": "dlg|role|innkeeper|chp_the_far_shore_izf4",
           "origin": "generated",
-          "notes": "What every innkeeper says in The Far Shore unless a page of their own says otherwise.",
+          "notes": "What a innkeeper says in The Far Shore (conversation 1 of 3). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "innkeeper",
@@ -31467,7 +31594,8 @@
           "nodes": {
             "hello": {
               "lines": [
-                "Every traveler through The Far Shore stops here sooner or later. What can I do for you?"
+                "Rest your feet, traveler. No one is ever turned away from a warm bed.",
+                "The stew is on the fire, and the roof has held through every storm so far."
               ]
             }
           }
@@ -31477,7 +31605,7 @@
           "name": "Innkeeper in The Frost Reach",
           "key": "dlg|role|innkeeper|chp_the_frost_reach_f7k1",
           "origin": "generated",
-          "notes": "What every innkeeper says in The Frost Reach unless a page of their own says otherwise.",
+          "notes": "What a innkeeper says in The Frost Reach (conversation 1 of 3). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "innkeeper",
@@ -31486,7 +31614,8 @@
           "nodes": {
             "hello": {
               "lines": [
-                "Rest your feet, traveler. A bed in The Frost Reach is never turned away."
+                "Rest your feet, traveler. No one is ever turned away from a warm bed.",
+                "The stew is on the fire, and the roof has held through every storm so far."
               ]
             }
           }
@@ -31496,7 +31625,7 @@
           "name": "Innkeeper in The Last Light",
           "key": "dlg|role|innkeeper|chp_the_last_light_l9t3",
           "origin": "generated",
-          "notes": "What every innkeeper says in The Last Light unless a page of their own says otherwise.",
+          "notes": "What a innkeeper says in The Last Light (conversation 1 of 3). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "innkeeper",
@@ -31505,7 +31634,8 @@
           "nodes": {
             "hello": {
               "lines": [
-                "Every traveler through The Last Light stops here sooner or later. What can I do for you?"
+                "Rest your feet, traveler. No one is ever turned away from a warm bed.",
+                "The stew is on the fire, and the roof has held through every storm so far."
               ]
             }
           }
@@ -31515,7 +31645,7 @@
           "name": "Innkeeper in The Lowlands",
           "key": "dlg|role|innkeeper|chp_the_lowlands_auem",
           "origin": "generated",
-          "notes": "What every innkeeper says in The Lowlands unless a page of their own says otherwise.",
+          "notes": "What a innkeeper says in The Lowlands (conversation 1 of 3). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "innkeeper",
@@ -31524,7 +31654,8 @@
           "nodes": {
             "hello": {
               "lines": [
-                "Rest your feet, traveler. A bed in The Lowlands is never turned away."
+                "Rest your feet, traveler. No one is ever turned away from a warm bed.",
+                "The stew is on the fire, and the roof has held through every storm so far."
               ]
             }
           }
@@ -31534,7 +31665,7 @@
           "name": "Innkeeper in The Marches",
           "key": "dlg|role|innkeeper|chp_the_marches_m4r2",
           "origin": "generated",
-          "notes": "What every innkeeper says in The Marches unless a page of their own says otherwise.",
+          "notes": "What a innkeeper says in The Marches (conversation 1 of 3). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "innkeeper",
@@ -31543,7 +31674,8 @@
           "nodes": {
             "hello": {
               "lines": [
-                "You look worn from the road. Stay a while and be warm."
+                "Rest your feet, traveler. No one is ever turned away from a warm bed.",
+                "The stew is on the fire, and the roof has held through every storm so far."
               ]
             }
           }
@@ -31553,7 +31685,7 @@
           "name": "Innkeeper in The Sunken Coast",
           "key": "dlg|role|innkeeper|chp_the_sunken_coast_s2c9",
           "origin": "generated",
-          "notes": "What every innkeeper says in The Sunken Coast unless a page of their own says otherwise.",
+          "notes": "What a innkeeper says in The Sunken Coast (conversation 1 of 3). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "innkeeper",
@@ -31562,7 +31694,8 @@
           "nodes": {
             "hello": {
               "lines": [
-                "You look worn from the road. Stay a while and be warm."
+                "Rest your feet, traveler. No one is ever turned away from a warm bed.",
+                "The stew is on the fire, and the roof has held through every storm so far."
               ]
             }
           }
@@ -31572,7 +31705,7 @@
           "name": "Priest in The Far Shore",
           "key": "dlg|role|priest|chp_the_far_shore_izf4",
           "origin": "generated",
-          "notes": "What every priest says in The Far Shore unless a page of their own says otherwise.",
+          "notes": "What a priest says in The Far Shore (conversation 1 of 3). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "priest",
@@ -31581,7 +31714,8 @@
           "nodes": {
             "hello": {
               "lines": [
-                "Troubled times test us all. Be steady, traveler."
+                "May the light keep you on the road.",
+                "We pray for every traveler who passes, whether they ask or not."
               ]
             }
           }
@@ -31591,7 +31725,7 @@
           "name": "Priest in The Frost Reach",
           "key": "dlg|role|priest|chp_the_frost_reach_f7k1",
           "origin": "generated",
-          "notes": "What every priest says in The Frost Reach unless a page of their own says otherwise.",
+          "notes": "What a priest says in The Frost Reach (conversation 1 of 3). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "priest",
@@ -31600,7 +31734,8 @@
           "nodes": {
             "hello": {
               "lines": [
-                "May the light keep you on the road through The Frost Reach."
+                "May the light keep you on the road.",
+                "We pray for every traveler who passes, whether they ask or not."
               ]
             }
           }
@@ -31610,7 +31745,7 @@
           "name": "Priest in The Last Light",
           "key": "dlg|role|priest|chp_the_last_light_l9t3",
           "origin": "generated",
-          "notes": "What every priest says in The Last Light unless a page of their own says otherwise.",
+          "notes": "What a priest says in The Last Light (conversation 1 of 3). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "priest",
@@ -31619,7 +31754,8 @@
           "nodes": {
             "hello": {
               "lines": [
-                "Troubled times test us all. Be steady, traveler."
+                "May the light keep you on the road.",
+                "We pray for every traveler who passes, whether they ask or not."
               ]
             }
           }
@@ -31629,7 +31765,7 @@
           "name": "Priest in The Lowlands",
           "key": "dlg|role|priest|chp_the_lowlands_auem",
           "origin": "generated",
-          "notes": "What every priest says in The Lowlands unless a page of their own says otherwise.",
+          "notes": "What a priest says in The Lowlands (conversation 1 of 3). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "priest",
@@ -31638,7 +31774,8 @@
           "nodes": {
             "hello": {
               "lines": [
-                "May the light keep you on the road through The Lowlands."
+                "May the light keep you on the road.",
+                "We pray for every traveler who passes, whether they ask or not."
               ]
             }
           }
@@ -31648,7 +31785,7 @@
           "name": "Priest in The Marches",
           "key": "dlg|role|priest|chp_the_marches_m4r2",
           "origin": "generated",
-          "notes": "What every priest says in The Marches unless a page of their own says otherwise.",
+          "notes": "What a priest says in The Marches (conversation 1 of 3). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "priest",
@@ -31657,7 +31794,8 @@
           "nodes": {
             "hello": {
               "lines": [
-                "The faithful of The Marches will pray for your journey."
+                "May the light keep you on the road.",
+                "We pray for every traveler who passes, whether they ask or not."
               ]
             }
           }
@@ -31667,7 +31805,7 @@
           "name": "Priest in The Sunken Coast",
           "key": "dlg|role|priest|chp_the_sunken_coast_s2c9",
           "origin": "generated",
-          "notes": "What every priest says in The Sunken Coast unless a page of their own says otherwise.",
+          "notes": "What a priest says in The Sunken Coast (conversation 1 of 3). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "priest",
@@ -31676,7 +31814,68 @@
           "nodes": {
             "hello": {
               "lines": [
-                "The faithful of The Sunken Coast will pray for your journey."
+                "May the light keep you on the road.",
+                "We pray for every traveler who passes, whether they ask or not."
+              ]
+            }
+          }
+        },
+        "dlg_dlg_role_resident_chp_the_far_shore_izf4_39qf": {
+          "id": "dlg_dlg_role_resident_chp_the_far_shore_izf4_39qf",
+          "name": "Resident in The Far Shore (7)",
+          "key": "dlg|role|resident|chp_the_far_shore_izf4|6",
+          "origin": "generated",
+          "notes": "What a resident says in The Far Shore (conversation 7 of 8). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
+          "tags": [],
+          "kind": "role",
+          "role": "resident",
+          "chapter": "chp_the_far_shore_izf4",
+          "start": "hello",
+          "nodes": {
+            "hello": {
+              "lines": [
+                "That smoke on the horizon is not a cookfire. We all pretend it is.",
+                "Pretending gets us through supper, at least."
+              ]
+            }
+          }
+        },
+        "dlg_dlg_role_resident_chp_the_far_shore_izf4_3sxt": {
+          "id": "dlg_dlg_role_resident_chp_the_far_shore_izf4_3sxt",
+          "name": "Resident in The Far Shore (8)",
+          "key": "dlg|role|resident|chp_the_far_shore_izf4|7",
+          "origin": "generated",
+          "notes": "What a resident says in The Far Shore (conversation 8 of 8). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
+          "tags": [],
+          "kind": "role",
+          "role": "resident",
+          "chapter": "chp_the_far_shore_izf4",
+          "start": "hello",
+          "nodes": {
+            "hello": {
+              "lines": [
+                "I buried seed corn under the floorboards in case the worst comes.",
+                "Tell no one. Well, you are a stranger, so I suppose it is safe to tell you."
+              ]
+            }
+          }
+        },
+        "dlg_dlg_role_resident_chp_the_far_shore_izf4_nxgx": {
+          "id": "dlg_dlg_role_resident_chp_the_far_shore_izf4_nxgx",
+          "name": "Resident in The Far Shore (3)",
+          "key": "dlg|role|resident|chp_the_far_shore_izf4|2",
+          "origin": "generated",
+          "notes": "What a resident says in The Far Shore (conversation 3 of 8). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
+          "tags": [],
+          "kind": "role",
+          "role": "resident",
+          "chapter": "chp_the_far_shore_izf4",
+          "start": "hello",
+          "nodes": {
+            "hello": {
+              "lines": [
+                "My boy wants to be a Beacon warden when he grows up.",
+                "I tell him to learn a trade that keeps him home. He does not listen. Children never do."
               ]
             }
           }
@@ -31686,7 +31885,7 @@
           "name": "Resident in The Far Shore",
           "key": "dlg|role|resident|chp_the_far_shore_izf4",
           "origin": "generated",
-          "notes": "What every resident says in The Far Shore unless a page of their own says otherwise.",
+          "notes": "What a resident says in The Far Shore (conversation 1 of 8). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "resident",
@@ -31695,17 +31894,58 @@
           "nodes": {
             "hello": {
               "lines": [
-                "I have lived near The Far Shore all my life, and I have never known a season like this one."
+                "Ashfall again this morning. I swept the step twice before breakfast.",
+                "My grandmother said the Stormwrights could turn a drought to rain with a single song. I would settle for the sweeping staying done."
               ]
             }
           }
         },
-        "dlg_dlg_role_resident_chp_the_frost_reach_f7_lv82": {
-          "id": "dlg_dlg_role_resident_chp_the_frost_reach_f7_lv82",
-          "name": "Resident in The Frost Reach",
-          "key": "dlg|role|resident|chp_the_frost_reach_f7k1",
+        "dlg_dlg_role_resident_chp_the_far_shore_izf4_pn5z": {
+          "id": "dlg_dlg_role_resident_chp_the_far_shore_izf4_pn5z",
+          "name": "Resident in The Far Shore (4)",
+          "key": "dlg|role|resident|chp_the_far_shore_izf4|3",
           "origin": "generated",
-          "notes": "What every resident says in The Frost Reach unless a page of their own says otherwise.",
+          "notes": "What a resident says in The Far Shore (conversation 4 of 8). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
+          "tags": [],
+          "kind": "role",
+          "role": "resident",
+          "chapter": "chp_the_far_shore_izf4",
+          "start": "hello",
+          "nodes": {
+            "hello": {
+              "lines": [
+                "The well still runs clear, thank the saints, though it tastes of cinders lately.",
+                "Boil it first, traveler, and you will be fine."
+              ]
+            }
+          }
+        },
+        "dlg_dlg_role_resident_chp_the_far_shore_izf4_psdb": {
+          "id": "dlg_dlg_role_resident_chp_the_far_shore_izf4_psdb",
+          "name": "Resident in The Far Shore (2)",
+          "key": "dlg|role|resident|chp_the_far_shore_izf4|1",
+          "origin": "generated",
+          "notes": "What a resident says in The Far Shore (conversation 2 of 8). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
+          "tags": [],
+          "kind": "role",
+          "role": "resident",
+          "chapter": "chp_the_far_shore_izf4",
+          "start": "hello",
+          "nodes": {
+            "hello": {
+              "lines": [
+                "You look like you have walked a long way. Mind the road after dark.",
+                "Folk say the Beacons kept the winter out once. I never saw one lit myself."
+              ]
+            }
+          }
+        },
+        "dlg_dlg_role_resident_chp_the_frost_reach_f7_5y4c": {
+          "id": "dlg_dlg_role_resident_chp_the_frost_reach_f7_5y4c",
+          "name": "Resident in The Frost Reach (6)",
+          "key": "dlg|role|resident|chp_the_frost_reach_f7k1|5",
+          "origin": "generated",
+          "notes": "What a resident says in The Frost Reach (conversation 6 of 8). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "resident",
@@ -31714,7 +31954,188 @@
           "nodes": {
             "hello": {
               "lines": [
-                "Welcome, traveler. Folk in The Frost Reach keep to themselves, but we look after our own."
+                "Trade is slow. Fewer wagons come through each week, and the ones that do leave quickly.",
+                "If you are heading out, take a warm coat. The cold comes earlier every year."
+              ]
+            }
+          }
+        },
+        "dlg_dlg_role_resident_chp_the_frost_reach_f7_6apz": {
+          "id": "dlg_dlg_role_resident_chp_the_frost_reach_f7_6apz",
+          "name": "Resident in The Frost Reach (5)",
+          "key": "dlg|role|resident|chp_the_frost_reach_f7k1|4",
+          "origin": "generated",
+          "notes": "What a resident says in The Frost Reach (conversation 5 of 8). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
+          "tags": [],
+          "kind": "role",
+          "role": "resident",
+          "chapter": "chp_the_frost_reach_f7k1",
+          "start": "hello",
+          "nodes": {
+            "hello": {
+              "lines": [
+                "I keep hearing bells at night, though no one has rung them in years.",
+                "Probably the wind. Probably."
+              ]
+            }
+          }
+        },
+        "dlg_dlg_role_resident_chp_the_frost_reach_f7_i1og": {
+          "id": "dlg_dlg_role_resident_chp_the_frost_reach_f7_i1og",
+          "name": "Resident in The Frost Reach (7)",
+          "key": "dlg|role|resident|chp_the_frost_reach_f7k1|6",
+          "origin": "generated",
+          "notes": "What a resident says in The Frost Reach (conversation 7 of 8). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
+          "tags": [],
+          "kind": "role",
+          "role": "resident",
+          "chapter": "chp_the_frost_reach_f7k1",
+          "start": "hello",
+          "nodes": {
+            "hello": {
+              "lines": [
+                "That smoke on the horizon is not a cookfire. We all pretend it is.",
+                "Pretending gets us through supper, at least."
+              ]
+            }
+          }
+        },
+        "dlg_dlg_role_resident_chp_the_frost_reach_f7_qjk6": {
+          "id": "dlg_dlg_role_resident_chp_the_frost_reach_f7_qjk6",
+          "name": "Resident in The Frost Reach (3)",
+          "key": "dlg|role|resident|chp_the_frost_reach_f7k1|2",
+          "origin": "generated",
+          "notes": "What a resident says in The Frost Reach (conversation 3 of 8). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
+          "tags": [],
+          "kind": "role",
+          "role": "resident",
+          "chapter": "chp_the_frost_reach_f7k1",
+          "start": "hello",
+          "nodes": {
+            "hello": {
+              "lines": [
+                "My boy wants to be a Beacon warden when he grows up.",
+                "I tell him to learn a trade that keeps him home. He does not listen. Children never do."
+              ]
+            }
+          }
+        },
+        "dlg_dlg_role_resident_chp_the_frost_reach_f7_tgbv": {
+          "id": "dlg_dlg_role_resident_chp_the_frost_reach_f7_tgbv",
+          "name": "Resident in The Frost Reach (4)",
+          "key": "dlg|role|resident|chp_the_frost_reach_f7k1|3",
+          "origin": "generated",
+          "notes": "What a resident says in The Frost Reach (conversation 4 of 8). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
+          "tags": [],
+          "kind": "role",
+          "role": "resident",
+          "chapter": "chp_the_frost_reach_f7k1",
+          "start": "hello",
+          "nodes": {
+            "hello": {
+              "lines": [
+                "The well still runs clear, thank the saints, though it tastes of cinders lately.",
+                "Boil it first, traveler, and you will be fine."
+              ]
+            }
+          }
+        },
+        "dlg_dlg_role_resident_chp_the_frost_reach_f7_xa9j": {
+          "id": "dlg_dlg_role_resident_chp_the_frost_reach_f7_xa9j",
+          "name": "Resident in The Frost Reach (2)",
+          "key": "dlg|role|resident|chp_the_frost_reach_f7k1|1",
+          "origin": "generated",
+          "notes": "What a resident says in The Frost Reach (conversation 2 of 8). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
+          "tags": [],
+          "kind": "role",
+          "role": "resident",
+          "chapter": "chp_the_frost_reach_f7k1",
+          "start": "hello",
+          "nodes": {
+            "hello": {
+              "lines": [
+                "You look like you have walked a long way. Mind the road after dark.",
+                "Folk say the Beacons kept the winter out once. I never saw one lit myself."
+              ]
+            }
+          }
+        },
+        "dlg_dlg_role_resident_chp_the_last_light_l9t_0s23": {
+          "id": "dlg_dlg_role_resident_chp_the_last_light_l9t_0s23",
+          "name": "Resident in The Last Light (5)",
+          "key": "dlg|role|resident|chp_the_last_light_l9t3|4",
+          "origin": "generated",
+          "notes": "What a resident says in The Last Light (conversation 5 of 8). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
+          "tags": [],
+          "kind": "role",
+          "role": "resident",
+          "chapter": "chp_the_last_light_l9t3",
+          "start": "hello",
+          "nodes": {
+            "hello": {
+              "lines": [
+                "I keep hearing bells at night, though no one has rung them in years.",
+                "Probably the wind. Probably."
+              ]
+            }
+          }
+        },
+        "dlg_dlg_role_resident_chp_the_last_light_l9t_2y5r": {
+          "id": "dlg_dlg_role_resident_chp_the_last_light_l9t_2y5r",
+          "name": "Resident in The Last Light (8)",
+          "key": "dlg|role|resident|chp_the_last_light_l9t3|7",
+          "origin": "generated",
+          "notes": "What a resident says in The Last Light (conversation 8 of 8). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
+          "tags": [],
+          "kind": "role",
+          "role": "resident",
+          "chapter": "chp_the_last_light_l9t3",
+          "start": "hello",
+          "nodes": {
+            "hello": {
+              "lines": [
+                "I buried seed corn under the floorboards in case the worst comes.",
+                "Tell no one. Well, you are a stranger, so I suppose it is safe to tell you."
+              ]
+            }
+          }
+        },
+        "dlg_dlg_role_resident_chp_the_last_light_l9t_57ei": {
+          "id": "dlg_dlg_role_resident_chp_the_last_light_l9t_57ei",
+          "name": "Resident in The Last Light (4)",
+          "key": "dlg|role|resident|chp_the_last_light_l9t3|3",
+          "origin": "generated",
+          "notes": "What a resident says in The Last Light (conversation 4 of 8). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
+          "tags": [],
+          "kind": "role",
+          "role": "resident",
+          "chapter": "chp_the_last_light_l9t3",
+          "start": "hello",
+          "nodes": {
+            "hello": {
+              "lines": [
+                "The well still runs clear, thank the saints, though it tastes of cinders lately.",
+                "Boil it first, traveler, and you will be fine."
+              ]
+            }
+          }
+        },
+        "dlg_dlg_role_resident_chp_the_last_light_l9t_9upz": {
+          "id": "dlg_dlg_role_resident_chp_the_last_light_l9t_9upz",
+          "name": "Resident in The Last Light (3)",
+          "key": "dlg|role|resident|chp_the_last_light_l9t3|2",
+          "origin": "generated",
+          "notes": "What a resident says in The Last Light (conversation 3 of 8). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
+          "tags": [],
+          "kind": "role",
+          "role": "resident",
+          "chapter": "chp_the_last_light_l9t3",
+          "start": "hello",
+          "nodes": {
+            "hello": {
+              "lines": [
+                "My boy wants to be a Beacon warden when he grows up.",
+                "I tell him to learn a trade that keeps him home. He does not listen. Children never do."
               ]
             }
           }
@@ -31724,7 +32145,7 @@
           "name": "Resident in The Last Light",
           "key": "dlg|role|resident|chp_the_last_light_l9t3",
           "origin": "generated",
-          "notes": "What every resident says in The Last Light unless a page of their own says otherwise.",
+          "notes": "What a resident says in The Last Light (conversation 1 of 8). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "resident",
@@ -31733,7 +32154,128 @@
           "nodes": {
             "hello": {
               "lines": [
-                "I have lived near The Last Light all my life, and I have never known a season like this one."
+                "Ashfall again this morning. I swept the step twice before breakfast.",
+                "My grandmother said the Stormwrights could turn a drought to rain with a single song. I would settle for the sweeping staying done."
+              ]
+            }
+          }
+        },
+        "dlg_dlg_role_resident_chp_the_last_light_l9t_yzre": {
+          "id": "dlg_dlg_role_resident_chp_the_last_light_l9t_yzre",
+          "name": "Resident in The Last Light (2)",
+          "key": "dlg|role|resident|chp_the_last_light_l9t3|1",
+          "origin": "generated",
+          "notes": "What a resident says in The Last Light (conversation 2 of 8). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
+          "tags": [],
+          "kind": "role",
+          "role": "resident",
+          "chapter": "chp_the_last_light_l9t3",
+          "start": "hello",
+          "nodes": {
+            "hello": {
+              "lines": [
+                "You look like you have walked a long way. Mind the road after dark.",
+                "Folk say the Beacons kept the winter out once. I never saw one lit myself."
+              ]
+            }
+          }
+        },
+        "dlg_dlg_role_resident_chp_the_lowlands_auem_0tpi": {
+          "id": "dlg_dlg_role_resident_chp_the_lowlands_auem_0tpi",
+          "name": "Resident in The Lowlands (5)",
+          "key": "dlg|role|resident|chp_the_lowlands_auem|4",
+          "origin": "generated",
+          "notes": "What a resident says in The Lowlands (conversation 5 of 8). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
+          "tags": [],
+          "kind": "role",
+          "role": "resident",
+          "chapter": "chp_the_lowlands_auem",
+          "start": "hello",
+          "nodes": {
+            "hello": {
+              "lines": [
+                "I keep hearing bells at night, though no one has rung them in years.",
+                "Probably the wind. Probably."
+              ]
+            }
+          }
+        },
+        "dlg_dlg_role_resident_chp_the_lowlands_auem_2u12": {
+          "id": "dlg_dlg_role_resident_chp_the_lowlands_auem_2u12",
+          "name": "Resident in The Lowlands (2)",
+          "key": "dlg|role|resident|chp_the_lowlands_auem|1",
+          "origin": "generated",
+          "notes": "What a resident says in The Lowlands (conversation 2 of 8). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
+          "tags": [],
+          "kind": "role",
+          "role": "resident",
+          "chapter": "chp_the_lowlands_auem",
+          "start": "hello",
+          "nodes": {
+            "hello": {
+              "lines": [
+                "You look like you have walked a long way. Mind the road after dark.",
+                "Folk say the Beacons kept the winter out once. I never saw one lit myself."
+              ]
+            }
+          }
+        },
+        "dlg_dlg_role_resident_chp_the_lowlands_auem_9a76": {
+          "id": "dlg_dlg_role_resident_chp_the_lowlands_auem_9a76",
+          "name": "Resident in The Lowlands (6)",
+          "key": "dlg|role|resident|chp_the_lowlands_auem|5",
+          "origin": "generated",
+          "notes": "What a resident says in The Lowlands (conversation 6 of 8). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
+          "tags": [],
+          "kind": "role",
+          "role": "resident",
+          "chapter": "chp_the_lowlands_auem",
+          "start": "hello",
+          "nodes": {
+            "hello": {
+              "lines": [
+                "Trade is slow. Fewer wagons come through each week, and the ones that do leave quickly.",
+                "If you are heading out, take a warm coat. The cold comes earlier every year."
+              ]
+            }
+          }
+        },
+        "dlg_dlg_role_resident_chp_the_lowlands_auem_aew9": {
+          "id": "dlg_dlg_role_resident_chp_the_lowlands_auem_aew9",
+          "name": "Resident in The Lowlands (4)",
+          "key": "dlg|role|resident|chp_the_lowlands_auem|3",
+          "origin": "generated",
+          "notes": "What a resident says in The Lowlands (conversation 4 of 8). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
+          "tags": [],
+          "kind": "role",
+          "role": "resident",
+          "chapter": "chp_the_lowlands_auem",
+          "start": "hello",
+          "nodes": {
+            "hello": {
+              "lines": [
+                "The well still runs clear, thank the saints, though it tastes of cinders lately.",
+                "Boil it first, traveler, and you will be fine."
+              ]
+            }
+          }
+        },
+        "dlg_dlg_role_resident_chp_the_lowlands_auem_ij1o": {
+          "id": "dlg_dlg_role_resident_chp_the_lowlands_auem_ij1o",
+          "name": "Resident in The Lowlands (3)",
+          "key": "dlg|role|resident|chp_the_lowlands_auem|2",
+          "origin": "generated",
+          "notes": "What a resident says in The Lowlands (conversation 3 of 8). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
+          "tags": [],
+          "kind": "role",
+          "role": "resident",
+          "chapter": "chp_the_lowlands_auem",
+          "start": "hello",
+          "nodes": {
+            "hello": {
+              "lines": [
+                "My boy wants to be a Beacon warden when he grows up.",
+                "I tell him to learn a trade that keeps him home. He does not listen. Children never do."
               ]
             }
           }
@@ -31743,7 +32285,7 @@
           "name": "Resident in The Lowlands",
           "key": "dlg|role|resident|chp_the_lowlands_auem",
           "origin": "generated",
-          "notes": "What every resident says in The Lowlands unless a page of their own says otherwise.",
+          "notes": "What a resident says in The Lowlands (conversation 1 of 8). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "resident",
@@ -31752,7 +32294,108 @@
           "nodes": {
             "hello": {
               "lines": [
-                "Welcome, traveler. Folk in The Lowlands keep to themselves, but we look after our own."
+                "Ashfall again this morning. I swept the step twice before breakfast.",
+                "My grandmother said the Stormwrights could turn a drought to rain with a single song. I would settle for the sweeping staying done."
+              ]
+            }
+          }
+        },
+        "dlg_dlg_role_resident_chp_the_marches_m4r2_3_g98f": {
+          "id": "dlg_dlg_role_resident_chp_the_marches_m4r2_3_g98f",
+          "name": "Resident in The Marches (4)",
+          "key": "dlg|role|resident|chp_the_marches_m4r2|3",
+          "origin": "generated",
+          "notes": "What a resident says in The Marches (conversation 4 of 8). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
+          "tags": [],
+          "kind": "role",
+          "role": "resident",
+          "chapter": "chp_the_marches_m4r2",
+          "start": "hello",
+          "nodes": {
+            "hello": {
+              "lines": [
+                "The well still runs clear, thank the saints, though it tastes of cinders lately.",
+                "Boil it first, traveler, and you will be fine."
+              ]
+            }
+          }
+        },
+        "dlg_dlg_role_resident_chp_the_marches_m4r2_4_xfmd": {
+          "id": "dlg_dlg_role_resident_chp_the_marches_m4r2_4_xfmd",
+          "name": "Resident in The Marches (5)",
+          "key": "dlg|role|resident|chp_the_marches_m4r2|4",
+          "origin": "generated",
+          "notes": "What a resident says in The Marches (conversation 5 of 8). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
+          "tags": [],
+          "kind": "role",
+          "role": "resident",
+          "chapter": "chp_the_marches_m4r2",
+          "start": "hello",
+          "nodes": {
+            "hello": {
+              "lines": [
+                "I keep hearing bells at night, though no one has rung them in years.",
+                "Probably the wind. Probably."
+              ]
+            }
+          }
+        },
+        "dlg_dlg_role_resident_chp_the_marches_m4r2_5_ruxi": {
+          "id": "dlg_dlg_role_resident_chp_the_marches_m4r2_5_ruxi",
+          "name": "Resident in The Marches (6)",
+          "key": "dlg|role|resident|chp_the_marches_m4r2|5",
+          "origin": "generated",
+          "notes": "What a resident says in The Marches (conversation 6 of 8). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
+          "tags": [],
+          "kind": "role",
+          "role": "resident",
+          "chapter": "chp_the_marches_m4r2",
+          "start": "hello",
+          "nodes": {
+            "hello": {
+              "lines": [
+                "Trade is slow. Fewer wagons come through each week, and the ones that do leave quickly.",
+                "If you are heading out, take a warm coat. The cold comes earlier every year."
+              ]
+            }
+          }
+        },
+        "dlg_dlg_role_resident_chp_the_marches_m4r2_6_88jx": {
+          "id": "dlg_dlg_role_resident_chp_the_marches_m4r2_6_88jx",
+          "name": "Resident in The Marches (7)",
+          "key": "dlg|role|resident|chp_the_marches_m4r2|6",
+          "origin": "generated",
+          "notes": "What a resident says in The Marches (conversation 7 of 8). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
+          "tags": [],
+          "kind": "role",
+          "role": "resident",
+          "chapter": "chp_the_marches_m4r2",
+          "start": "hello",
+          "nodes": {
+            "hello": {
+              "lines": [
+                "That smoke on the horizon is not a cookfire. We all pretend it is.",
+                "Pretending gets us through supper, at least."
+              ]
+            }
+          }
+        },
+        "dlg_dlg_role_resident_chp_the_marches_m4r2_7_91k5": {
+          "id": "dlg_dlg_role_resident_chp_the_marches_m4r2_7_91k5",
+          "name": "Resident in The Marches (8)",
+          "key": "dlg|role|resident|chp_the_marches_m4r2|7",
+          "origin": "generated",
+          "notes": "What a resident says in The Marches (conversation 8 of 8). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
+          "tags": [],
+          "kind": "role",
+          "role": "resident",
+          "chapter": "chp_the_marches_m4r2",
+          "start": "hello",
+          "nodes": {
+            "hello": {
+              "lines": [
+                "I buried seed corn under the floorboards in case the worst comes.",
+                "Tell no one. Well, you are a stranger, so I suppose it is safe to tell you."
               ]
             }
           }
@@ -31762,7 +32405,7 @@
           "name": "Resident in The Marches",
           "key": "dlg|role|resident|chp_the_marches_m4r2",
           "origin": "generated",
-          "notes": "What every resident says in The Marches unless a page of their own says otherwise.",
+          "notes": "What a resident says in The Marches (conversation 1 of 8). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "resident",
@@ -31771,7 +32414,28 @@
           "nodes": {
             "hello": {
               "lines": [
-                "The roads around The Marches have been strange lately. Keep your wits about you."
+                "Ashfall again this morning. I swept the step twice before breakfast.",
+                "My grandmother said the Stormwrights could turn a drought to rain with a single song. I would settle for the sweeping staying done."
+              ]
+            }
+          }
+        },
+        "dlg_dlg_role_resident_chp_the_sunken_coast_s_32ie": {
+          "id": "dlg_dlg_role_resident_chp_the_sunken_coast_s_32ie",
+          "name": "Resident in The Sunken Coast (5)",
+          "key": "dlg|role|resident|chp_the_sunken_coast_s2c9|4",
+          "origin": "generated",
+          "notes": "What a resident says in The Sunken Coast (conversation 5 of 8). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
+          "tags": [],
+          "kind": "role",
+          "role": "resident",
+          "chapter": "chp_the_sunken_coast_s2c9",
+          "start": "hello",
+          "nodes": {
+            "hello": {
+              "lines": [
+                "I keep hearing bells at night, though no one has rung them in years.",
+                "Probably the wind. Probably."
               ]
             }
           }
@@ -31781,7 +32445,7 @@
           "name": "Resident in The Sunken Coast",
           "key": "dlg|role|resident|chp_the_sunken_coast_s2c9",
           "origin": "generated",
-          "notes": "What every resident says in The Sunken Coast unless a page of their own says otherwise.",
+          "notes": "What a resident says in The Sunken Coast (conversation 1 of 8). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "resident",
@@ -31790,7 +32454,88 @@
           "nodes": {
             "hello": {
               "lines": [
-                "The roads around The Sunken Coast have been strange lately. Keep your wits about you."
+                "Ashfall again this morning. I swept the step twice before breakfast.",
+                "My grandmother said the Stormwrights could turn a drought to rain with a single song. I would settle for the sweeping staying done."
+              ]
+            }
+          }
+        },
+        "dlg_dlg_role_resident_chp_the_sunken_coast_s_6a24": {
+          "id": "dlg_dlg_role_resident_chp_the_sunken_coast_s_6a24",
+          "name": "Resident in The Sunken Coast (7)",
+          "key": "dlg|role|resident|chp_the_sunken_coast_s2c9|6",
+          "origin": "generated",
+          "notes": "What a resident says in The Sunken Coast (conversation 7 of 8). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
+          "tags": [],
+          "kind": "role",
+          "role": "resident",
+          "chapter": "chp_the_sunken_coast_s2c9",
+          "start": "hello",
+          "nodes": {
+            "hello": {
+              "lines": [
+                "That smoke on the horizon is not a cookfire. We all pretend it is.",
+                "Pretending gets us through supper, at least."
+              ]
+            }
+          }
+        },
+        "dlg_dlg_role_resident_chp_the_sunken_coast_s_ine4": {
+          "id": "dlg_dlg_role_resident_chp_the_sunken_coast_s_ine4",
+          "name": "Resident in The Sunken Coast (6)",
+          "key": "dlg|role|resident|chp_the_sunken_coast_s2c9|5",
+          "origin": "generated",
+          "notes": "What a resident says in The Sunken Coast (conversation 6 of 8). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
+          "tags": [],
+          "kind": "role",
+          "role": "resident",
+          "chapter": "chp_the_sunken_coast_s2c9",
+          "start": "hello",
+          "nodes": {
+            "hello": {
+              "lines": [
+                "Trade is slow. Fewer wagons come through each week, and the ones that do leave quickly.",
+                "If you are heading out, take a warm coat. The cold comes earlier every year."
+              ]
+            }
+          }
+        },
+        "dlg_dlg_role_resident_chp_the_sunken_coast_s_ium9": {
+          "id": "dlg_dlg_role_resident_chp_the_sunken_coast_s_ium9",
+          "name": "Resident in The Sunken Coast (8)",
+          "key": "dlg|role|resident|chp_the_sunken_coast_s2c9|7",
+          "origin": "generated",
+          "notes": "What a resident says in The Sunken Coast (conversation 8 of 8). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
+          "tags": [],
+          "kind": "role",
+          "role": "resident",
+          "chapter": "chp_the_sunken_coast_s2c9",
+          "start": "hello",
+          "nodes": {
+            "hello": {
+              "lines": [
+                "I buried seed corn under the floorboards in case the worst comes.",
+                "Tell no one. Well, you are a stranger, so I suppose it is safe to tell you."
+              ]
+            }
+          }
+        },
+        "dlg_dlg_role_resident_chp_the_sunken_coast_s_r9rr": {
+          "id": "dlg_dlg_role_resident_chp_the_sunken_coast_s_r9rr",
+          "name": "Resident in The Sunken Coast (2)",
+          "key": "dlg|role|resident|chp_the_sunken_coast_s2c9|1",
+          "origin": "generated",
+          "notes": "What a resident says in The Sunken Coast (conversation 2 of 8). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
+          "tags": [],
+          "kind": "role",
+          "role": "resident",
+          "chapter": "chp_the_sunken_coast_s2c9",
+          "start": "hello",
+          "nodes": {
+            "hello": {
+              "lines": [
+                "You look like you have walked a long way. Mind the road after dark.",
+                "Folk say the Beacons kept the winter out once. I never saw one lit myself."
               ]
             }
           }
@@ -31800,7 +32545,7 @@
           "name": "Armor shop in The Far Shore",
           "key": "dlg|role|shop:armor|chp_the_far_shore_izf4",
           "origin": "generated",
-          "notes": "What every armor shop says in The Far Shore unless a page of their own says otherwise.",
+          "notes": "What a armor shop says in The Far Shore (conversation 1 of 3). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "shop:armor",
@@ -31809,7 +32554,8 @@
           "nodes": {
             "hello": {
               "lines": [
-                "Keep your guard up out there, and your plate sound."
+                "A good coat of mail has saved more lives than any sword.",
+                "Try one on. It is lighter than it looks."
               ]
             }
           }
@@ -31819,7 +32565,7 @@
           "name": "Armor shop in The Frost Reach",
           "key": "dlg|role|shop:armor|chp_the_frost_reach_f7k1",
           "origin": "generated",
-          "notes": "What every armor shop says in The Frost Reach unless a page of their own says otherwise.",
+          "notes": "What a armor shop says in The Frost Reach (conversation 1 of 3). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "shop:armor",
@@ -31828,7 +32574,8 @@
           "nodes": {
             "hello": {
               "lines": [
-                "A good coat of mail has saved more lives than any sword."
+                "A good coat of mail has saved more lives than any sword.",
+                "Try one on. It is lighter than it looks."
               ]
             }
           }
@@ -31838,7 +32585,7 @@
           "name": "Armor shop in The Last Light",
           "key": "dlg|role|shop:armor|chp_the_last_light_l9t3",
           "origin": "generated",
-          "notes": "What every armor shop says in The Last Light unless a page of their own says otherwise.",
+          "notes": "What a armor shop says in The Last Light (conversation 1 of 3). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "shop:armor",
@@ -31847,7 +32594,8 @@
           "nodes": {
             "hello": {
               "lines": [
-                "Keep your guard up out there, and your plate sound."
+                "A good coat of mail has saved more lives than any sword.",
+                "Try one on. It is lighter than it looks."
               ]
             }
           }
@@ -31857,7 +32605,7 @@
           "name": "Armor shop in The Lowlands",
           "key": "dlg|role|shop:armor|chp_the_lowlands_auem",
           "origin": "generated",
-          "notes": "What every armor shop says in The Lowlands unless a page of their own says otherwise.",
+          "notes": "What a armor shop says in The Lowlands (conversation 1 of 3). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "shop:armor",
@@ -31866,7 +32614,8 @@
           "nodes": {
             "hello": {
               "lines": [
-                "A good coat of mail has saved more lives than any sword."
+                "A good coat of mail has saved more lives than any sword.",
+                "Try one on. It is lighter than it looks."
               ]
             }
           }
@@ -31876,7 +32625,7 @@
           "name": "Armor shop in The Marches",
           "key": "dlg|role|shop:armor|chp_the_marches_m4r2",
           "origin": "generated",
-          "notes": "What every armor shop says in The Marches unless a page of their own says otherwise.",
+          "notes": "What a armor shop says in The Marches (conversation 1 of 3). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "shop:armor",
@@ -31885,7 +32634,8 @@
           "nodes": {
             "hello": {
               "lines": [
-                "Armor fitted for the roads of The Marches. Try something on."
+                "A good coat of mail has saved more lives than any sword.",
+                "Try one on. It is lighter than it looks."
               ]
             }
           }
@@ -31895,7 +32645,7 @@
           "name": "Armor shop in The Sunken Coast",
           "key": "dlg|role|shop:armor|chp_the_sunken_coast_s2c9",
           "origin": "generated",
-          "notes": "What every armor shop says in The Sunken Coast unless a page of their own says otherwise.",
+          "notes": "What a armor shop says in The Sunken Coast (conversation 1 of 3). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "shop:armor",
@@ -31904,7 +32654,8 @@
           "nodes": {
             "hello": {
               "lines": [
-                "Armor fitted for the roads of The Sunken Coast. Try something on."
+                "A good coat of mail has saved more lives than any sword.",
+                "Try one on. It is lighter than it looks."
               ]
             }
           }
@@ -31914,7 +32665,7 @@
           "name": "Item shop in The Far Shore",
           "key": "dlg|role|shop:item|chp_the_far_shore_izf4",
           "origin": "generated",
-          "notes": "What every item shop says in The Far Shore unless a page of their own says otherwise.",
+          "notes": "What a item shop says in The Far Shore (conversation 1 of 3). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "shop:item",
@@ -31923,7 +32674,8 @@
           "nodes": {
             "hello": {
               "lines": [
-                "Everything an honest traveler needs, and a little more."
+                "Potions and remedies, fresh for the road.",
+                "Holy Water too, if you have a companion you cannot bear to lose."
               ]
             }
           }
@@ -31933,7 +32685,7 @@
           "name": "Item shop in The Frost Reach",
           "key": "dlg|role|shop:item|chp_the_frost_reach_f7k1",
           "origin": "generated",
-          "notes": "What every item shop says in The Frost Reach unless a page of their own says otherwise.",
+          "notes": "What a item shop says in The Frost Reach (conversation 1 of 3). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "shop:item",
@@ -31942,7 +32694,8 @@
           "nodes": {
             "hello": {
               "lines": [
-                "Potions and remedies, fresh for the road through The Frost Reach."
+                "Potions and remedies, fresh for the road.",
+                "Holy Water too, if you have a companion you cannot bear to lose."
               ]
             }
           }
@@ -31952,7 +32705,7 @@
           "name": "Item shop in The Last Light",
           "key": "dlg|role|shop:item|chp_the_last_light_l9t3",
           "origin": "generated",
-          "notes": "What every item shop says in The Last Light unless a page of their own says otherwise.",
+          "notes": "What a item shop says in The Last Light (conversation 1 of 3). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "shop:item",
@@ -31961,7 +32714,8 @@
           "nodes": {
             "hello": {
               "lines": [
-                "Everything an honest traveler needs, and a little more."
+                "Potions and remedies, fresh for the road.",
+                "Holy Water too, if you have a companion you cannot bear to lose."
               ]
             }
           }
@@ -31971,7 +32725,7 @@
           "name": "Item shop in The Lowlands",
           "key": "dlg|role|shop:item|chp_the_lowlands_auem",
           "origin": "generated",
-          "notes": "What every item shop says in The Lowlands unless a page of their own says otherwise.",
+          "notes": "What a item shop says in The Lowlands (conversation 1 of 3). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "shop:item",
@@ -31980,7 +32734,8 @@
           "nodes": {
             "hello": {
               "lines": [
-                "Potions and remedies, fresh for the road through The Lowlands."
+                "Potions and remedies, fresh for the road.",
+                "Holy Water too, if you have a companion you cannot bear to lose."
               ]
             }
           }
@@ -31990,7 +32745,7 @@
           "name": "Item shop in The Marches",
           "key": "dlg|role|shop:item|chp_the_marches_m4r2",
           "origin": "generated",
-          "notes": "What every item shop says in The Marches unless a page of their own says otherwise.",
+          "notes": "What a item shop says in The Marches (conversation 1 of 3). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "shop:item",
@@ -31999,7 +32754,8 @@
           "nodes": {
             "hello": {
               "lines": [
-                "Stock up before you go. The Marches is no place to run short."
+                "Potions and remedies, fresh for the road.",
+                "Holy Water too, if you have a companion you cannot bear to lose."
               ]
             }
           }
@@ -32009,7 +32765,7 @@
           "name": "Item shop in The Sunken Coast",
           "key": "dlg|role|shop:item|chp_the_sunken_coast_s2c9",
           "origin": "generated",
-          "notes": "What every item shop says in The Sunken Coast unless a page of their own says otherwise.",
+          "notes": "What a item shop says in The Sunken Coast (conversation 1 of 3). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "shop:item",
@@ -32018,7 +32774,8 @@
           "nodes": {
             "hello": {
               "lines": [
-                "Stock up before you go. The Sunken Coast is no place to run short."
+                "Potions and remedies, fresh for the road.",
+                "Holy Water too, if you have a companion you cannot bear to lose."
               ]
             }
           }
@@ -32028,7 +32785,7 @@
           "name": "Weapon shop in The Far Shore",
           "key": "dlg|role|shop:weapon|chp_the_far_shore_izf4",
           "origin": "generated",
-          "notes": "What every weapon shop says in The Far Shore unless a page of their own says otherwise.",
+          "notes": "What a weapon shop says in The Far Shore (conversation 1 of 3). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "shop:weapon",
@@ -32037,7 +32794,8 @@
           "nodes": {
             "hello": {
               "lines": [
-                "You will want something sharper for what lies ahead."
+                "Good steel for the hard roads. Take a look.",
+                "Mind the edge. I sharpen everything myself."
               ]
             }
           }
@@ -32047,7 +32805,7 @@
           "name": "Weapon shop in The Frost Reach",
           "key": "dlg|role|shop:weapon|chp_the_frost_reach_f7k1",
           "origin": "generated",
-          "notes": "What every weapon shop says in The Frost Reach unless a page of their own says otherwise.",
+          "notes": "What a weapon shop says in The Frost Reach (conversation 1 of 3). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "shop:weapon",
@@ -32056,7 +32814,8 @@
           "nodes": {
             "hello": {
               "lines": [
-                "Good steel for hard roads. Take a look."
+                "Good steel for the hard roads. Take a look.",
+                "Mind the edge. I sharpen everything myself."
               ]
             }
           }
@@ -32066,7 +32825,7 @@
           "name": "Weapon shop in The Last Light",
           "key": "dlg|role|shop:weapon|chp_the_last_light_l9t3",
           "origin": "generated",
-          "notes": "What every weapon shop says in The Last Light unless a page of their own says otherwise.",
+          "notes": "What a weapon shop says in The Last Light (conversation 1 of 3). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "shop:weapon",
@@ -32075,7 +32834,8 @@
           "nodes": {
             "hello": {
               "lines": [
-                "You will want something sharper for what lies ahead."
+                "Good steel for the hard roads. Take a look.",
+                "Mind the edge. I sharpen everything myself."
               ]
             }
           }
@@ -32085,7 +32845,7 @@
           "name": "Weapon shop in The Lowlands",
           "key": "dlg|role|shop:weapon|chp_the_lowlands_auem",
           "origin": "generated",
-          "notes": "What every weapon shop says in The Lowlands unless a page of their own says otherwise.",
+          "notes": "What a weapon shop says in The Lowlands (conversation 1 of 3). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "shop:weapon",
@@ -32094,7 +32854,8 @@
           "nodes": {
             "hello": {
               "lines": [
-                "Good steel for hard roads. Take a look."
+                "Good steel for the hard roads. Take a look.",
+                "Mind the edge. I sharpen everything myself."
               ]
             }
           }
@@ -32104,7 +32865,7 @@
           "name": "Weapon shop in The Marches",
           "key": "dlg|role|shop:weapon|chp_the_marches_m4r2",
           "origin": "generated",
-          "notes": "What every weapon shop says in The Marches unless a page of their own says otherwise.",
+          "notes": "What a weapon shop says in The Marches (conversation 1 of 3). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "shop:weapon",
@@ -32113,7 +32874,8 @@
           "nodes": {
             "hello": {
               "lines": [
-                "Blades and bows from the best smiths in The Marches."
+                "Good steel for the hard roads. Take a look.",
+                "Mind the edge. I sharpen everything myself."
               ]
             }
           }
@@ -32123,7 +32885,7 @@
           "name": "Weapon shop in The Sunken Coast",
           "key": "dlg|role|shop:weapon|chp_the_sunken_coast_s2c9",
           "origin": "generated",
-          "notes": "What every weapon shop says in The Sunken Coast unless a page of their own says otherwise.",
+          "notes": "What a weapon shop says in The Sunken Coast (conversation 1 of 3). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "shop:weapon",
@@ -32132,7 +32894,8 @@
           "nodes": {
             "hello": {
               "lines": [
-                "Blades and bows from the best smiths in The Sunken Coast."
+                "Good steel for the hard roads. Take a look.",
+                "Mind the edge. I sharpen everything myself."
               ]
             }
           }
@@ -32182,6 +32945,14 @@
                   "evt": "evt_evt_scene_boss_chp_the_far_shore_izf4_8gr3"
                 },
                 {
+                  "op": "text",
+                  "speaker": "The Warden",
+                  "lines": [
+                    "So you are the ones who have come this far.",
+                    "Turn back now, or fall here."
+                  ]
+                },
+                {
                   "op": "startBattle",
                   "win": [
                     {
@@ -32191,6 +32962,14 @@
                     {
                       "op": "callEvent",
                       "evt": "evt_evt_scene_victory_chp_the_far_shore_izf4_oegd"
+                    },
+                    {
+                      "op": "text",
+                      "speaker": "The Warden",
+                      "lines": [
+                        "No... this cannot be.",
+                        "The dark does not end with me."
+                      ]
                     },
                     {
                       "op": "setFlag",
@@ -32203,6 +32982,11 @@
                         "The The Warden falls."
                       ]
                     }
+                  ],
+                  "moments": [
+                    null,
+                    null,
+                    null
                   ],
                   "trp": "trp_the_warden_n1yb"
                 }
@@ -32218,7 +33002,7 @@
           "kind": "boss",
           "chapter": "chp_the_far_shore_izf4",
           "priority": 10,
-          "gen": "1510cc1d:1"
+          "gen": "a1984f04:1"
         },
         "evt_evt_boss_chp_the_frost_reach_f7k1_nfmm": {
           "id": "evt_evt_boss_chp_the_frost_reach_f7k1_nfmm",
@@ -32274,6 +33058,14 @@
                   "evt": "evt_evt_scene_boss_chp_the_frost_reach_f7k1_q7pk"
                 },
                 {
+                  "op": "text",
+                  "speaker": "Frost Wolf",
+                  "lines": [
+                    "So you are the ones who have come this far.",
+                    "Turn back now, or fall here."
+                  ]
+                },
+                {
                   "op": "startBattle",
                   "win": [
                     {
@@ -32283,6 +33075,14 @@
                     {
                       "op": "callEvent",
                       "evt": "evt_evt_scene_victory_chp_the_frost_reach_f7_vmp0"
+                    },
+                    {
+                      "op": "text",
+                      "speaker": "Frost Wolf",
+                      "lines": [
+                        "No... this cannot be.",
+                        "The dark does not end with me."
+                      ]
                     },
                     {
                       "op": "setFlag",
@@ -32302,6 +33102,11 @@
                       ]
                     }
                   ],
+                  "moments": [
+                    null,
+                    null,
+                    null
+                  ],
                   "trp": "trp_frost_wolf_f8b9"
                 }
               ]
@@ -32316,7 +33121,7 @@
           "kind": "boss",
           "chapter": "chp_the_frost_reach_f7k1",
           "priority": 10,
-          "gen": "4f3ac172:1"
+          "gen": "b19b6053:1"
         },
         "evt_evt_boss_chp_the_last_light_l9t3_ng9v": {
           "id": "evt_evt_boss_chp_the_last_light_l9t3_ng9v",
@@ -32361,6 +33166,14 @@
                   "evt": "evt_evt_scene_boss_chp_the_last_light_l9t3_nyv1"
                 },
                 {
+                  "op": "text",
+                  "speaker": "The Hollow One",
+                  "lines": [
+                    "So you are the ones who have come this far.",
+                    "Turn back now, or fall here."
+                  ]
+                },
+                {
                   "op": "startBattle",
                   "win": [
                     {
@@ -32370,6 +33183,14 @@
                     {
                       "op": "callEvent",
                       "evt": "evt_evt_scene_victory_chp_the_last_light_l9t_go3u"
+                    },
+                    {
+                      "op": "text",
+                      "speaker": "The Hollow One",
+                      "lines": [
+                        "No... this cannot be.",
+                        "The dark does not end with me."
+                      ]
                     },
                     {
                       "op": "setFlag",
@@ -32383,6 +33204,11 @@
                         "The last shadow is gone."
                       ]
                     }
+                  ],
+                  "moments": [
+                    null,
+                    null,
+                    null
                   ],
                   "trp": "trp_hollow_one_h9b2"
                 }
@@ -32398,7 +33224,7 @@
           "kind": "boss",
           "chapter": "chp_the_last_light_l9t3",
           "priority": 10,
-          "gen": "42a0cb4d:1"
+          "gen": "0841caa0:1"
         },
         "evt_evt_boss_chp_the_lowlands_auem_kkvs": {
           "id": "evt_evt_boss_chp_the_lowlands_auem_kkvs",
@@ -32443,6 +33269,14 @@
                   "evt": "evt_evt_scene_boss_chp_the_lowlands_auem_x3vr"
                 },
                 {
+                  "op": "text",
+                  "speaker": "Slime King",
+                  "lines": [
+                    "So you are the ones who have come this far.",
+                    "Turn back now, or fall here."
+                  ]
+                },
+                {
                   "op": "startBattle",
                   "win": [
                     {
@@ -32452,6 +33286,14 @@
                     {
                       "op": "callEvent",
                       "evt": "evt_evt_scene_victory_chp_the_lowlands_auem_5s9n"
+                    },
+                    {
+                      "op": "text",
+                      "speaker": "Slime King",
+                      "lines": [
+                        "No... this cannot be.",
+                        "The dark does not end with me."
+                      ]
                     },
                     {
                       "op": "setFlag",
@@ -32464,6 +33306,11 @@
                         "The Slime King falls."
                       ]
                     }
+                  ],
+                  "moments": [
+                    null,
+                    null,
+                    null
                   ],
                   "trp": "trp_slime_king_k4t2"
                 }
@@ -32479,7 +33326,7 @@
           "kind": "boss",
           "chapter": "chp_the_lowlands_auem",
           "priority": 10,
-          "gen": "57cf5568:1"
+          "gen": "8ec46b43:1"
         },
         "evt_evt_boss_chp_the_marches_m4r2_9gha": {
           "id": "evt_evt_boss_chp_the_marches_m4r2_9gha",
@@ -32535,6 +33382,14 @@
                   "evt": "evt_evt_scene_boss_chp_the_marches_m4r2_6iml"
                 },
                 {
+                  "op": "text",
+                  "speaker": "March Mixed",
+                  "lines": [
+                    "So you are the ones who have come this far.",
+                    "Turn back now, or fall here."
+                  ]
+                },
+                {
                   "op": "startBattle",
                   "win": [
                     {
@@ -32544,6 +33399,14 @@
                     {
                       "op": "callEvent",
                       "evt": "evt_evt_scene_victory_chp_the_marches_m4r2_g0of"
+                    },
+                    {
+                      "op": "text",
+                      "speaker": "March Mixed",
+                      "lines": [
+                        "No... this cannot be.",
+                        "The dark does not end with me."
+                      ]
                     },
                     {
                       "op": "setFlag",
@@ -32563,6 +33426,11 @@
                       ]
                     }
                   ],
+                  "moments": [
+                    null,
+                    null,
+                    null
+                  ],
                   "trp": "trp_march_mixed_m5x3"
                 }
               ]
@@ -32578,7 +33446,7 @@
           "kind": "boss",
           "chapter": "chp_the_marches_m4r2",
           "priority": 10,
-          "gen": "a93f6b6f:1"
+          "gen": "a9628fee:1"
         },
         "evt_evt_boss_chp_the_sunken_coast_s2c9_xksj": {
           "id": "evt_evt_boss_chp_the_sunken_coast_s2c9_xksj",
@@ -32623,6 +33491,14 @@
                   "evt": "evt_evt_scene_boss_chp_the_sunken_coast_s2c9_uq1i"
                 },
                 {
+                  "op": "text",
+                  "speaker": "Tide Wisp",
+                  "lines": [
+                    "So you are the ones who have come this far.",
+                    "Turn back now, or fall here."
+                  ]
+                },
+                {
                   "op": "startBattle",
                   "win": [
                     {
@@ -32632,6 +33508,14 @@
                     {
                       "op": "callEvent",
                       "evt": "evt_evt_scene_victory_chp_the_sunken_coast_s_wvf3"
+                    },
+                    {
+                      "op": "text",
+                      "speaker": "Tide Wisp",
+                      "lines": [
+                        "No... this cannot be.",
+                        "The dark does not end with me."
+                      ]
                     },
                     {
                       "op": "setFlag",
@@ -32644,6 +33528,11 @@
                         "The Tide Wisp falls."
                       ]
                     }
+                  ],
+                  "moments": [
+                    null,
+                    null,
+                    null
                   ],
                   "trp": "trp_tide_wisp_t2b7"
                 }
@@ -32659,7 +33548,7 @@
           "kind": "boss",
           "chapter": "chp_the_sunken_coast_s2c9",
           "priority": 10,
-          "gen": "b49eaf74:1"
+          "gen": "b87cbf43:1"
         },
         "evt_evt_exit_chp_the_far_shore_izf4_732d": {
           "id": "evt_evt_exit_chp_the_far_shore_izf4_732d",
@@ -34733,12 +35622,18 @@
       "dlg|quest|qst_qst_main_chp_the_sunken_coast_s2c9_a0iw": "dlg_dlg_quest_qst_qst_main_chp_the_sunken_co_7swq",
       "dlg|quest|qst_qst_side_sdq_frozen_lantern_l6q4_f89z": "dlg_dlg_quest_qst_qst_side_sdq_frozen_lanter_q3h3",
       "dlg|quest|qst_qst_side_sdq_lost_ring_r3q1_vesk": "dlg_dlg_quest_qst_qst_side_sdq_lost_ring_r3q_ri53",
-      "dlg|role|guard|chp_the_far_shore_izf4": "dlg_dlg_role_guard_chp_the_far_shore_izf4_ojf0",
-      "dlg|role|guard|chp_the_frost_reach_f7k1": "dlg_dlg_role_guard_chp_the_frost_reach_f7k1_bc2g",
+      "dlg|role|guard|chp_the_far_shore_izf4|2": "dlg_dlg_role_guard_chp_the_far_shore_izf4_2_9g1c",
+      "dlg|role|guard|chp_the_far_shore_izf4|3": "dlg_dlg_role_guard_chp_the_far_shore_izf4_3_j50m",
+      "dlg|role|guard|chp_the_frost_reach_f7k1|1": "dlg_dlg_role_guard_chp_the_frost_reach_f7k1_mwy7",
+      "dlg|role|guard|chp_the_frost_reach_f7k1|2": "dlg_dlg_role_guard_chp_the_frost_reach_f7k1_gaek",
       "dlg|role|guard|chp_the_last_light_l9t3": "dlg_dlg_role_guard_chp_the_last_light_l9t3_2nsj",
+      "dlg|role|guard|chp_the_last_light_l9t3|3": "dlg_dlg_role_guard_chp_the_last_light_l9t3_3_r53j",
       "dlg|role|guard|chp_the_lowlands_auem": "dlg_dlg_role_guard_chp_the_lowlands_auem_brsk",
+      "dlg|role|guard|chp_the_lowlands_auem|1": "dlg_dlg_role_guard_chp_the_lowlands_auem_1_spd8",
       "dlg|role|guard|chp_the_marches_m4r2": "dlg_dlg_role_guard_chp_the_marches_m4r2_l9tr",
+      "dlg|role|guard|chp_the_marches_m4r2|3": "dlg_dlg_role_guard_chp_the_marches_m4r2_3_ze2t",
       "dlg|role|guard|chp_the_sunken_coast_s2c9": "dlg_dlg_role_guard_chp_the_sunken_coast_s2c9_p42c",
+      "dlg|role|guard|chp_the_sunken_coast_s2c9|1": "dlg_dlg_role_guard_chp_the_sunken_coast_s2c9_9pc3",
       "dlg|role|innkeeper|chp_the_far_shore_izf4": "dlg_dlg_role_innkeeper_chp_the_far_shore_izf_ou5n",
       "dlg|role|innkeeper|chp_the_frost_reach_f7k1": "dlg_dlg_role_innkeeper_chp_the_frost_reach_f_88gx",
       "dlg|role|innkeeper|chp_the_last_light_l9t3": "dlg_dlg_role_innkeeper_chp_the_last_light_l9_ests",
@@ -34752,11 +35647,41 @@
       "dlg|role|priest|chp_the_marches_m4r2": "dlg_dlg_role_priest_chp_the_marches_m4r2_sv0x",
       "dlg|role|priest|chp_the_sunken_coast_s2c9": "dlg_dlg_role_priest_chp_the_sunken_coast_s2c_hk0w",
       "dlg|role|resident|chp_the_far_shore_izf4": "dlg_dlg_role_resident_chp_the_far_shore_izf4_oz6f",
-      "dlg|role|resident|chp_the_frost_reach_f7k1": "dlg_dlg_role_resident_chp_the_frost_reach_f7_lv82",
+      "dlg|role|resident|chp_the_far_shore_izf4|1": "dlg_dlg_role_resident_chp_the_far_shore_izf4_psdb",
+      "dlg|role|resident|chp_the_far_shore_izf4|2": "dlg_dlg_role_resident_chp_the_far_shore_izf4_nxgx",
+      "dlg|role|resident|chp_the_far_shore_izf4|3": "dlg_dlg_role_resident_chp_the_far_shore_izf4_pn5z",
+      "dlg|role|resident|chp_the_far_shore_izf4|6": "dlg_dlg_role_resident_chp_the_far_shore_izf4_39qf",
+      "dlg|role|resident|chp_the_far_shore_izf4|7": "dlg_dlg_role_resident_chp_the_far_shore_izf4_3sxt",
+      "dlg|role|resident|chp_the_frost_reach_f7k1|1": "dlg_dlg_role_resident_chp_the_frost_reach_f7_xa9j",
+      "dlg|role|resident|chp_the_frost_reach_f7k1|2": "dlg_dlg_role_resident_chp_the_frost_reach_f7_qjk6",
+      "dlg|role|resident|chp_the_frost_reach_f7k1|3": "dlg_dlg_role_resident_chp_the_frost_reach_f7_tgbv",
+      "dlg|role|resident|chp_the_frost_reach_f7k1|4": "dlg_dlg_role_resident_chp_the_frost_reach_f7_6apz",
+      "dlg|role|resident|chp_the_frost_reach_f7k1|5": "dlg_dlg_role_resident_chp_the_frost_reach_f7_5y4c",
+      "dlg|role|resident|chp_the_frost_reach_f7k1|6": "dlg_dlg_role_resident_chp_the_frost_reach_f7_i1og",
       "dlg|role|resident|chp_the_last_light_l9t3": "dlg_dlg_role_resident_chp_the_last_light_l9t_nvho",
+      "dlg|role|resident|chp_the_last_light_l9t3|1": "dlg_dlg_role_resident_chp_the_last_light_l9t_yzre",
+      "dlg|role|resident|chp_the_last_light_l9t3|2": "dlg_dlg_role_resident_chp_the_last_light_l9t_9upz",
+      "dlg|role|resident|chp_the_last_light_l9t3|3": "dlg_dlg_role_resident_chp_the_last_light_l9t_57ei",
+      "dlg|role|resident|chp_the_last_light_l9t3|4": "dlg_dlg_role_resident_chp_the_last_light_l9t_0s23",
+      "dlg|role|resident|chp_the_last_light_l9t3|7": "dlg_dlg_role_resident_chp_the_last_light_l9t_2y5r",
       "dlg|role|resident|chp_the_lowlands_auem": "dlg_dlg_role_resident_chp_the_lowlands_auem_pfve",
+      "dlg|role|resident|chp_the_lowlands_auem|1": "dlg_dlg_role_resident_chp_the_lowlands_auem_2u12",
+      "dlg|role|resident|chp_the_lowlands_auem|2": "dlg_dlg_role_resident_chp_the_lowlands_auem_ij1o",
+      "dlg|role|resident|chp_the_lowlands_auem|3": "dlg_dlg_role_resident_chp_the_lowlands_auem_aew9",
+      "dlg|role|resident|chp_the_lowlands_auem|4": "dlg_dlg_role_resident_chp_the_lowlands_auem_0tpi",
+      "dlg|role|resident|chp_the_lowlands_auem|5": "dlg_dlg_role_resident_chp_the_lowlands_auem_9a76",
       "dlg|role|resident|chp_the_marches_m4r2": "dlg_dlg_role_resident_chp_the_marches_m4r2_99da",
+      "dlg|role|resident|chp_the_marches_m4r2|3": "dlg_dlg_role_resident_chp_the_marches_m4r2_3_g98f",
+      "dlg|role|resident|chp_the_marches_m4r2|4": "dlg_dlg_role_resident_chp_the_marches_m4r2_4_xfmd",
+      "dlg|role|resident|chp_the_marches_m4r2|5": "dlg_dlg_role_resident_chp_the_marches_m4r2_5_ruxi",
+      "dlg|role|resident|chp_the_marches_m4r2|6": "dlg_dlg_role_resident_chp_the_marches_m4r2_6_88jx",
+      "dlg|role|resident|chp_the_marches_m4r2|7": "dlg_dlg_role_resident_chp_the_marches_m4r2_7_91k5",
       "dlg|role|resident|chp_the_sunken_coast_s2c9": "dlg_dlg_role_resident_chp_the_sunken_coast_s_4tm7",
+      "dlg|role|resident|chp_the_sunken_coast_s2c9|1": "dlg_dlg_role_resident_chp_the_sunken_coast_s_r9rr",
+      "dlg|role|resident|chp_the_sunken_coast_s2c9|4": "dlg_dlg_role_resident_chp_the_sunken_coast_s_32ie",
+      "dlg|role|resident|chp_the_sunken_coast_s2c9|5": "dlg_dlg_role_resident_chp_the_sunken_coast_s_ine4",
+      "dlg|role|resident|chp_the_sunken_coast_s2c9|6": "dlg_dlg_role_resident_chp_the_sunken_coast_s_6a24",
+      "dlg|role|resident|chp_the_sunken_coast_s2c9|7": "dlg_dlg_role_resident_chp_the_sunken_coast_s_ium9",
       "dlg|role|shop:armor|chp_the_far_shore_izf4": "dlg_dlg_role_shop_armor_chp_the_far_shore_iz_bn9z",
       "dlg|role|shop:armor|chp_the_frost_reach_f7k1": "dlg_dlg_role_shop_armor_chp_the_frost_reach_x73p",
       "dlg|role|shop:armor|chp_the_last_light_l9t3": "dlg_dlg_role_shop_armor_chp_the_last_light_l_vtyn",
@@ -34915,12 +35840,12 @@
         {
           "key": "role|chp_the_far_shore_izf4",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_guard_chp_the_far_shore_izf4_ojf0"
+          "dlg": "dlg_dlg_role_guard_chp_the_far_shore_izf4_2_9g1c"
         },
         {
           "key": "role|chp_the_frost_reach_f7k1",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_guard_chp_the_frost_reach_f7k1_bc2g",
+          "dlg": "dlg_dlg_role_guard_chp_the_frost_reach_f7k1_mwy7",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_frost_reach_f7k1",
@@ -34940,7 +35865,7 @@
         {
           "key": "role|chp_the_last_light_l9t3",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_guard_chp_the_last_light_l9t3_2nsj",
+          "dlg": "dlg_dlg_role_guard_chp_the_last_light_l9t3_3_r53j",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_last_light_l9t3",
@@ -34952,12 +35877,12 @@
         {
           "key": "role|chp_the_far_shore_izf4",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_guard_chp_the_far_shore_izf4_ojf0"
+          "dlg": "dlg_dlg_role_guard_chp_the_far_shore_izf4_3_j50m"
         },
         {
           "key": "role|chp_the_frost_reach_f7k1",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_guard_chp_the_frost_reach_f7k1_bc2g",
+          "dlg": "dlg_dlg_role_guard_chp_the_frost_reach_f7k1_gaek",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_frost_reach_f7k1",
@@ -34967,7 +35892,7 @@
         {
           "key": "role|chp_the_sunken_coast_s2c9",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_guard_chp_the_sunken_coast_s2c9_p42c",
+          "dlg": "dlg_dlg_role_guard_chp_the_sunken_coast_s2c9_9pc3",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_sunken_coast_s2c9",
@@ -35026,12 +35951,12 @@
         {
           "key": "role|chp_the_far_shore_izf4",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_oz6f"
+          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_39qf"
         },
         {
           "key": "role|chp_the_frost_reach_f7k1",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_lv82",
+          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_xa9j",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_frost_reach_f7k1",
@@ -35041,7 +35966,7 @@
         {
           "key": "role|chp_the_sunken_coast_s2c9",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_4tm7",
+          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_32ie",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_sunken_coast_s2c9",
@@ -35051,7 +35976,7 @@
         {
           "key": "role|chp_the_last_light_l9t3",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_nvho",
+          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_2y5r",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_last_light_l9t3",
@@ -35063,12 +35988,12 @@
         {
           "key": "role|chp_the_far_shore_izf4",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_oz6f"
+          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_3sxt"
         },
         {
           "key": "role|chp_the_frost_reach_f7k1",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_lv82",
+          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_qjk6",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_frost_reach_f7k1",
@@ -35078,7 +36003,7 @@
         {
           "key": "role|chp_the_sunken_coast_s2c9",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_4tm7",
+          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_ine4",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_sunken_coast_s2c9",
@@ -35153,7 +36078,7 @@
         {
           "key": "role|chp_the_frost_reach_f7k1",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_lv82",
+          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_tgbv",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_frost_reach_f7k1",
@@ -35163,7 +36088,7 @@
         {
           "key": "role|chp_the_sunken_coast_s2c9",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_4tm7",
+          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_6a24",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_sunken_coast_s2c9",
@@ -35173,7 +36098,7 @@
         {
           "key": "role|chp_the_last_light_l9t3",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_nvho",
+          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_yzre",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_last_light_l9t3",
@@ -35185,12 +36110,12 @@
         {
           "key": "role|chp_the_far_shore_izf4",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_oz6f"
+          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_psdb"
         },
         {
           "key": "role|chp_the_frost_reach_f7k1",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_lv82",
+          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_6apz",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_frost_reach_f7k1",
@@ -35200,7 +36125,7 @@
         {
           "key": "role|chp_the_sunken_coast_s2c9",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_4tm7",
+          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_ium9",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_sunken_coast_s2c9",
@@ -35210,7 +36135,7 @@
         {
           "key": "role|chp_the_last_light_l9t3",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_nvho",
+          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_9upz",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_last_light_l9t3",
@@ -35222,12 +36147,12 @@
         {
           "key": "role|chp_the_far_shore_izf4",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_oz6f"
+          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_nxgx"
         },
         {
           "key": "role|chp_the_frost_reach_f7k1",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_lv82",
+          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_5y4c",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_frost_reach_f7k1",
@@ -35247,7 +36172,7 @@
         {
           "key": "role|chp_the_last_light_l9t3",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_nvho",
+          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_57ei",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_last_light_l9t3",
@@ -35259,12 +36184,12 @@
         {
           "key": "role|chp_the_far_shore_izf4",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_oz6f"
+          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_pn5z"
         },
         {
           "key": "role|chp_the_frost_reach_f7k1",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_lv82",
+          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_i1og",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_frost_reach_f7k1",
@@ -35274,7 +36199,7 @@
         {
           "key": "role|chp_the_sunken_coast_s2c9",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_4tm7",
+          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_r9rr",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_sunken_coast_s2c9",
@@ -35284,7 +36209,7 @@
         {
           "key": "role|chp_the_last_light_l9t3",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_nvho",
+          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_0s23",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_last_light_l9t3",
@@ -35434,7 +36359,7 @@
         {
           "key": "role|chp_the_frost_reach_f7k1",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_guard_chp_the_frost_reach_f7k1_bc2g"
+          "dlg": "dlg_dlg_role_guard_chp_the_frost_reach_f7k1_mwy7"
         },
         {
           "key": "role|chp_the_sunken_coast_s2c9",
@@ -35449,7 +36374,7 @@
         {
           "key": "role|chp_the_last_light_l9t3",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_guard_chp_the_last_light_l9t3_2nsj",
+          "dlg": "dlg_dlg_role_guard_chp_the_last_light_l9t3_3_r53j",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_last_light_l9t3",
@@ -35461,12 +36386,12 @@
         {
           "key": "role|chp_the_frost_reach_f7k1",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_guard_chp_the_frost_reach_f7k1_bc2g"
+          "dlg": "dlg_dlg_role_guard_chp_the_frost_reach_f7k1_gaek"
         },
         {
           "key": "role|chp_the_sunken_coast_s2c9",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_guard_chp_the_sunken_coast_s2c9_p42c",
+          "dlg": "dlg_dlg_role_guard_chp_the_sunken_coast_s2c9_9pc3",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_sunken_coast_s2c9",
@@ -35515,12 +36440,12 @@
         {
           "key": "role|chp_the_frost_reach_f7k1",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_lv82"
+          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_xa9j"
         },
         {
           "key": "role|chp_the_sunken_coast_s2c9",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_4tm7",
+          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_32ie",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_sunken_coast_s2c9",
@@ -35530,7 +36455,7 @@
         {
           "key": "role|chp_the_last_light_l9t3",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_nvho",
+          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_2y5r",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_last_light_l9t3",
@@ -35542,12 +36467,12 @@
         {
           "key": "role|chp_the_frost_reach_f7k1",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_lv82"
+          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_qjk6"
         },
         {
           "key": "role|chp_the_sunken_coast_s2c9",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_4tm7",
+          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_ine4",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_sunken_coast_s2c9",
@@ -35569,12 +36494,12 @@
         {
           "key": "role|chp_the_frost_reach_f7k1",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_lv82"
+          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_tgbv"
         },
         {
           "key": "role|chp_the_sunken_coast_s2c9",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_4tm7",
+          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_6a24",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_sunken_coast_s2c9",
@@ -35584,7 +36509,7 @@
         {
           "key": "role|chp_the_last_light_l9t3",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_nvho",
+          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_yzre",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_last_light_l9t3",
@@ -35633,12 +36558,12 @@
         {
           "key": "role|chp_the_frost_reach_f7k1",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_lv82"
+          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_6apz"
         },
         {
           "key": "role|chp_the_sunken_coast_s2c9",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_4tm7",
+          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_ium9",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_sunken_coast_s2c9",
@@ -35648,7 +36573,7 @@
         {
           "key": "role|chp_the_last_light_l9t3",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_nvho",
+          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_9upz",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_last_light_l9t3",
@@ -35660,7 +36585,7 @@
         {
           "key": "role|chp_the_frost_reach_f7k1",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_lv82"
+          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_5y4c"
         },
         {
           "key": "role|chp_the_sunken_coast_s2c9",
@@ -35675,7 +36600,7 @@
         {
           "key": "role|chp_the_last_light_l9t3",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_nvho",
+          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_57ei",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_last_light_l9t3",
@@ -35735,12 +36660,12 @@
         {
           "key": "role|chp_the_frost_reach_f7k1",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_lv82"
+          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_i1og"
         },
         {
           "key": "role|chp_the_sunken_coast_s2c9",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_4tm7",
+          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_r9rr",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_sunken_coast_s2c9",
@@ -35750,7 +36675,7 @@
         {
           "key": "role|chp_the_last_light_l9t3",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_nvho",
+          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_0s23",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_last_light_l9t3",
@@ -35850,7 +36775,7 @@
         {
           "key": "role|chp_the_last_light_l9t3",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_guard_chp_the_last_light_l9t3_2nsj"
+          "dlg": "dlg_dlg_role_guard_chp_the_last_light_l9t3_3_r53j"
         }
       ],
       "npc_npc_twn_chp_the_last_light_l9t3_start_gu_mxyz": [
@@ -35871,7 +36796,7 @@
         {
           "key": "role|chp_the_last_light_l9t3",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_nvho"
+          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_2y5r"
         }
       ],
       "npc_npc_twn_chp_the_last_light_l9t3_start_re_8hr5": [
@@ -35885,21 +36810,21 @@
         {
           "key": "role|chp_the_last_light_l9t3",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_nvho"
+          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_yzre"
         }
       ],
       "npc_npc_twn_chp_the_last_light_l9t3_start_re_fjt7": [
         {
           "key": "role|chp_the_last_light_l9t3",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_nvho"
+          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_9upz"
         }
       ],
       "npc_npc_twn_chp_the_last_light_l9t3_start_re_kscj": [
         {
           "key": "role|chp_the_last_light_l9t3",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_nvho"
+          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_57ei"
         },
         {
           "key": "quest|qst_qst_main_chp_the_last_light_l9t3_9l36|progress_key",
@@ -35930,7 +36855,7 @@
         {
           "key": "role|chp_the_last_light_l9t3",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_nvho"
+          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_0s23"
         }
       ],
       "npc_npc_twn_chp_the_last_light_l9t3_start_sh_iehs": [
@@ -36020,7 +36945,7 @@
         {
           "key": "role|chp_the_marches_m4r2",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_guard_chp_the_marches_m4r2_l9tr",
+          "dlg": "dlg_dlg_role_guard_chp_the_marches_m4r2_3_ze2t",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_marches_m4r2",
@@ -36030,7 +36955,7 @@
         {
           "key": "role|chp_the_far_shore_izf4",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_guard_chp_the_far_shore_izf4_ojf0",
+          "dlg": "dlg_dlg_role_guard_chp_the_far_shore_izf4_2_9g1c",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_far_shore_izf4",
@@ -36040,7 +36965,7 @@
         {
           "key": "role|chp_the_frost_reach_f7k1",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_guard_chp_the_frost_reach_f7k1_bc2g",
+          "dlg": "dlg_dlg_role_guard_chp_the_frost_reach_f7k1_mwy7",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_frost_reach_f7k1",
@@ -36060,7 +36985,7 @@
         {
           "key": "role|chp_the_last_light_l9t3",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_guard_chp_the_last_light_l9t3_2nsj",
+          "dlg": "dlg_dlg_role_guard_chp_the_last_light_l9t3_3_r53j",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_last_light_l9t3",
@@ -36072,7 +36997,7 @@
         {
           "key": "role|chp_the_lowlands_auem",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_guard_chp_the_lowlands_auem_brsk"
+          "dlg": "dlg_dlg_role_guard_chp_the_lowlands_auem_1_spd8"
         },
         {
           "key": "role|chp_the_marches_m4r2",
@@ -36087,7 +37012,7 @@
         {
           "key": "role|chp_the_far_shore_izf4",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_guard_chp_the_far_shore_izf4_ojf0",
+          "dlg": "dlg_dlg_role_guard_chp_the_far_shore_izf4_3_j50m",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_far_shore_izf4",
@@ -36097,7 +37022,7 @@
         {
           "key": "role|chp_the_frost_reach_f7k1",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_guard_chp_the_frost_reach_f7k1_bc2g",
+          "dlg": "dlg_dlg_role_guard_chp_the_frost_reach_f7k1_gaek",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_frost_reach_f7k1",
@@ -36107,7 +37032,7 @@
         {
           "key": "role|chp_the_sunken_coast_s2c9",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_guard_chp_the_sunken_coast_s2c9_p42c",
+          "dlg": "dlg_dlg_role_guard_chp_the_sunken_coast_s2c9_9pc3",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_sunken_coast_s2c9",
@@ -36191,7 +37116,7 @@
         {
           "key": "role|chp_the_marches_m4r2",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_marches_m4r2_99da",
+          "dlg": "dlg_dlg_role_resident_chp_the_marches_m4r2_3_g98f",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_marches_m4r2",
@@ -36201,7 +37126,7 @@
         {
           "key": "role|chp_the_far_shore_izf4",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_oz6f",
+          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_39qf",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_far_shore_izf4",
@@ -36211,7 +37136,7 @@
         {
           "key": "role|chp_the_frost_reach_f7k1",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_lv82",
+          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_xa9j",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_frost_reach_f7k1",
@@ -36221,7 +37146,7 @@
         {
           "key": "role|chp_the_sunken_coast_s2c9",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_4tm7",
+          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_32ie",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_sunken_coast_s2c9",
@@ -36231,7 +37156,7 @@
         {
           "key": "role|chp_the_last_light_l9t3",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_nvho",
+          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_2y5r",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_last_light_l9t3",
@@ -36243,12 +37168,12 @@
         {
           "key": "role|chp_the_lowlands_auem",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_lowlands_auem_pfve"
+          "dlg": "dlg_dlg_role_resident_chp_the_lowlands_auem_2u12"
         },
         {
           "key": "role|chp_the_marches_m4r2",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_marches_m4r2_99da",
+          "dlg": "dlg_dlg_role_resident_chp_the_marches_m4r2_4_xfmd",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_marches_m4r2",
@@ -36258,7 +37183,7 @@
         {
           "key": "role|chp_the_far_shore_izf4",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_oz6f",
+          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_3sxt",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_far_shore_izf4",
@@ -36268,7 +37193,7 @@
         {
           "key": "role|chp_the_frost_reach_f7k1",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_lv82",
+          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_qjk6",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_frost_reach_f7k1",
@@ -36278,7 +37203,7 @@
         {
           "key": "role|chp_the_sunken_coast_s2c9",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_4tm7",
+          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_ine4",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_sunken_coast_s2c9",
@@ -36300,12 +37225,12 @@
         {
           "key": "role|chp_the_lowlands_auem",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_lowlands_auem_pfve"
+          "dlg": "dlg_dlg_role_resident_chp_the_lowlands_auem_ij1o"
         },
         {
           "key": "role|chp_the_marches_m4r2",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_marches_m4r2_99da",
+          "dlg": "dlg_dlg_role_resident_chp_the_marches_m4r2_5_ruxi",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_marches_m4r2",
@@ -36325,7 +37250,7 @@
         {
           "key": "role|chp_the_frost_reach_f7k1",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_lv82",
+          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_tgbv",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_frost_reach_f7k1",
@@ -36335,7 +37260,7 @@
         {
           "key": "role|chp_the_sunken_coast_s2c9",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_4tm7",
+          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_6a24",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_sunken_coast_s2c9",
@@ -36345,7 +37270,7 @@
         {
           "key": "role|chp_the_last_light_l9t3",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_nvho",
+          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_yzre",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_last_light_l9t3",
@@ -36357,12 +37282,12 @@
         {
           "key": "role|chp_the_lowlands_auem",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_lowlands_auem_pfve"
+          "dlg": "dlg_dlg_role_resident_chp_the_lowlands_auem_aew9"
         },
         {
           "key": "role|chp_the_marches_m4r2",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_marches_m4r2_99da",
+          "dlg": "dlg_dlg_role_resident_chp_the_marches_m4r2_6_88jx",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_marches_m4r2",
@@ -36372,7 +37297,7 @@
         {
           "key": "role|chp_the_far_shore_izf4",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_oz6f",
+          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_psdb",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_far_shore_izf4",
@@ -36382,7 +37307,7 @@
         {
           "key": "role|chp_the_frost_reach_f7k1",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_lv82",
+          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_6apz",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_frost_reach_f7k1",
@@ -36392,7 +37317,7 @@
         {
           "key": "role|chp_the_sunken_coast_s2c9",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_4tm7",
+          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_ium9",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_sunken_coast_s2c9",
@@ -36402,7 +37327,7 @@
         {
           "key": "role|chp_the_last_light_l9t3",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_nvho",
+          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_9upz",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_last_light_l9t3",
@@ -36499,12 +37424,12 @@
         {
           "key": "role|chp_the_lowlands_auem",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_lowlands_auem_pfve"
+          "dlg": "dlg_dlg_role_resident_chp_the_lowlands_auem_0tpi"
         },
         {
           "key": "role|chp_the_marches_m4r2",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_marches_m4r2_99da",
+          "dlg": "dlg_dlg_role_resident_chp_the_marches_m4r2_7_91k5",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_marches_m4r2",
@@ -36514,7 +37439,7 @@
         {
           "key": "role|chp_the_far_shore_izf4",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_oz6f",
+          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_nxgx",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_far_shore_izf4",
@@ -36524,7 +37449,7 @@
         {
           "key": "role|chp_the_frost_reach_f7k1",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_lv82",
+          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_5y4c",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_frost_reach_f7k1",
@@ -36544,7 +37469,7 @@
         {
           "key": "role|chp_the_last_light_l9t3",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_nvho",
+          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_57ei",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_last_light_l9t3",
@@ -36556,7 +37481,7 @@
         {
           "key": "role|chp_the_lowlands_auem",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_lowlands_auem_pfve"
+          "dlg": "dlg_dlg_role_resident_chp_the_lowlands_auem_9a76"
         },
         {
           "key": "role|chp_the_marches_m4r2",
@@ -36571,7 +37496,7 @@
         {
           "key": "role|chp_the_far_shore_izf4",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_oz6f",
+          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_pn5z",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_far_shore_izf4",
@@ -36581,7 +37506,7 @@
         {
           "key": "role|chp_the_frost_reach_f7k1",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_lv82",
+          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_i1og",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_frost_reach_f7k1",
@@ -36591,7 +37516,7 @@
         {
           "key": "role|chp_the_sunken_coast_s2c9",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_4tm7",
+          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_r9rr",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_sunken_coast_s2c9",
@@ -36601,7 +37526,7 @@
         {
           "key": "role|chp_the_last_light_l9t3",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_nvho",
+          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_0s23",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_last_light_l9t3",
@@ -36846,7 +37771,7 @@
         {
           "key": "role|chp_the_marches_m4r2",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_guard_chp_the_marches_m4r2_l9tr",
+          "dlg": "dlg_dlg_role_guard_chp_the_marches_m4r2_3_ze2t",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_marches_m4r2",
@@ -36856,7 +37781,7 @@
         {
           "key": "role|chp_the_far_shore_izf4",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_guard_chp_the_far_shore_izf4_ojf0",
+          "dlg": "dlg_dlg_role_guard_chp_the_far_shore_izf4_2_9g1c",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_far_shore_izf4",
@@ -36866,7 +37791,7 @@
         {
           "key": "role|chp_the_frost_reach_f7k1",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_guard_chp_the_frost_reach_f7k1_bc2g",
+          "dlg": "dlg_dlg_role_guard_chp_the_frost_reach_f7k1_mwy7",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_frost_reach_f7k1",
@@ -36886,7 +37811,7 @@
         {
           "key": "role|chp_the_last_light_l9t3",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_guard_chp_the_last_light_l9t3_2nsj",
+          "dlg": "dlg_dlg_role_guard_chp_the_last_light_l9t3_3_r53j",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_last_light_l9t3",
@@ -36898,7 +37823,7 @@
         {
           "key": "role|chp_the_lowlands_auem",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_guard_chp_the_lowlands_auem_brsk"
+          "dlg": "dlg_dlg_role_guard_chp_the_lowlands_auem_1_spd8"
         },
         {
           "key": "role|chp_the_marches_m4r2",
@@ -36913,7 +37838,7 @@
         {
           "key": "role|chp_the_far_shore_izf4",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_guard_chp_the_far_shore_izf4_ojf0",
+          "dlg": "dlg_dlg_role_guard_chp_the_far_shore_izf4_3_j50m",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_far_shore_izf4",
@@ -36923,7 +37848,7 @@
         {
           "key": "role|chp_the_frost_reach_f7k1",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_guard_chp_the_frost_reach_f7k1_bc2g",
+          "dlg": "dlg_dlg_role_guard_chp_the_frost_reach_f7k1_gaek",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_frost_reach_f7k1",
@@ -36933,7 +37858,7 @@
         {
           "key": "role|chp_the_sunken_coast_s2c9",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_guard_chp_the_sunken_coast_s2c9_p42c",
+          "dlg": "dlg_dlg_role_guard_chp_the_sunken_coast_s2c9_9pc3",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_sunken_coast_s2c9",
@@ -37017,7 +37942,7 @@
         {
           "key": "role|chp_the_marches_m4r2",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_marches_m4r2_99da",
+          "dlg": "dlg_dlg_role_resident_chp_the_marches_m4r2_3_g98f",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_marches_m4r2",
@@ -37027,7 +37952,7 @@
         {
           "key": "role|chp_the_far_shore_izf4",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_oz6f",
+          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_39qf",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_far_shore_izf4",
@@ -37037,7 +37962,7 @@
         {
           "key": "role|chp_the_frost_reach_f7k1",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_lv82",
+          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_xa9j",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_frost_reach_f7k1",
@@ -37047,7 +37972,7 @@
         {
           "key": "role|chp_the_sunken_coast_s2c9",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_4tm7",
+          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_32ie",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_sunken_coast_s2c9",
@@ -37057,7 +37982,7 @@
         {
           "key": "role|chp_the_last_light_l9t3",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_nvho",
+          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_2y5r",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_last_light_l9t3",
@@ -37069,12 +37994,12 @@
         {
           "key": "role|chp_the_lowlands_auem",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_lowlands_auem_pfve"
+          "dlg": "dlg_dlg_role_resident_chp_the_lowlands_auem_2u12"
         },
         {
           "key": "role|chp_the_marches_m4r2",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_marches_m4r2_99da",
+          "dlg": "dlg_dlg_role_resident_chp_the_marches_m4r2_4_xfmd",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_marches_m4r2",
@@ -37084,7 +38009,7 @@
         {
           "key": "role|chp_the_far_shore_izf4",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_oz6f",
+          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_3sxt",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_far_shore_izf4",
@@ -37094,7 +38019,7 @@
         {
           "key": "role|chp_the_frost_reach_f7k1",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_lv82",
+          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_qjk6",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_frost_reach_f7k1",
@@ -37104,7 +38029,7 @@
         {
           "key": "role|chp_the_sunken_coast_s2c9",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_4tm7",
+          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_ine4",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_sunken_coast_s2c9",
@@ -37126,12 +38051,12 @@
         {
           "key": "role|chp_the_lowlands_auem",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_lowlands_auem_pfve"
+          "dlg": "dlg_dlg_role_resident_chp_the_lowlands_auem_ij1o"
         },
         {
           "key": "role|chp_the_marches_m4r2",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_marches_m4r2_99da",
+          "dlg": "dlg_dlg_role_resident_chp_the_marches_m4r2_5_ruxi",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_marches_m4r2",
@@ -37151,7 +38076,7 @@
         {
           "key": "role|chp_the_frost_reach_f7k1",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_lv82",
+          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_tgbv",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_frost_reach_f7k1",
@@ -37161,7 +38086,7 @@
         {
           "key": "role|chp_the_sunken_coast_s2c9",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_4tm7",
+          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_6a24",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_sunken_coast_s2c9",
@@ -37171,7 +38096,7 @@
         {
           "key": "role|chp_the_last_light_l9t3",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_nvho",
+          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_yzre",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_last_light_l9t3",
@@ -37183,12 +38108,12 @@
         {
           "key": "role|chp_the_lowlands_auem",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_lowlands_auem_pfve"
+          "dlg": "dlg_dlg_role_resident_chp_the_lowlands_auem_aew9"
         },
         {
           "key": "role|chp_the_marches_m4r2",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_marches_m4r2_99da",
+          "dlg": "dlg_dlg_role_resident_chp_the_marches_m4r2_6_88jx",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_marches_m4r2",
@@ -37198,7 +38123,7 @@
         {
           "key": "role|chp_the_far_shore_izf4",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_oz6f",
+          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_psdb",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_far_shore_izf4",
@@ -37208,7 +38133,7 @@
         {
           "key": "role|chp_the_frost_reach_f7k1",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_lv82",
+          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_6apz",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_frost_reach_f7k1",
@@ -37218,7 +38143,7 @@
         {
           "key": "role|chp_the_sunken_coast_s2c9",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_4tm7",
+          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_ium9",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_sunken_coast_s2c9",
@@ -37228,7 +38153,7 @@
         {
           "key": "role|chp_the_last_light_l9t3",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_nvho",
+          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_9upz",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_last_light_l9t3",
@@ -37344,12 +38269,12 @@
         {
           "key": "role|chp_the_marches_m4r2",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_guard_chp_the_marches_m4r2_l9tr"
+          "dlg": "dlg_dlg_role_guard_chp_the_marches_m4r2_3_ze2t"
         },
         {
           "key": "role|chp_the_far_shore_izf4",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_guard_chp_the_far_shore_izf4_ojf0",
+          "dlg": "dlg_dlg_role_guard_chp_the_far_shore_izf4_2_9g1c",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_far_shore_izf4",
@@ -37359,7 +38284,7 @@
         {
           "key": "role|chp_the_frost_reach_f7k1",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_guard_chp_the_frost_reach_f7k1_bc2g",
+          "dlg": "dlg_dlg_role_guard_chp_the_frost_reach_f7k1_mwy7",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_frost_reach_f7k1",
@@ -37379,7 +38304,7 @@
         {
           "key": "role|chp_the_last_light_l9t3",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_guard_chp_the_last_light_l9t3_2nsj",
+          "dlg": "dlg_dlg_role_guard_chp_the_last_light_l9t3_3_r53j",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_last_light_l9t3",
@@ -37396,7 +38321,7 @@
         {
           "key": "role|chp_the_far_shore_izf4",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_guard_chp_the_far_shore_izf4_ojf0",
+          "dlg": "dlg_dlg_role_guard_chp_the_far_shore_izf4_3_j50m",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_far_shore_izf4",
@@ -37406,7 +38331,7 @@
         {
           "key": "role|chp_the_frost_reach_f7k1",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_guard_chp_the_frost_reach_f7k1_bc2g",
+          "dlg": "dlg_dlg_role_guard_chp_the_frost_reach_f7k1_gaek",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_frost_reach_f7k1",
@@ -37416,7 +38341,7 @@
         {
           "key": "role|chp_the_sunken_coast_s2c9",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_guard_chp_the_sunken_coast_s2c9_p42c",
+          "dlg": "dlg_dlg_role_guard_chp_the_sunken_coast_s2c9_9pc3",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_sunken_coast_s2c9",
@@ -37485,12 +38410,12 @@
         {
           "key": "role|chp_the_marches_m4r2",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_marches_m4r2_99da"
+          "dlg": "dlg_dlg_role_resident_chp_the_marches_m4r2_3_g98f"
         },
         {
           "key": "role|chp_the_far_shore_izf4",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_oz6f",
+          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_39qf",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_far_shore_izf4",
@@ -37500,7 +38425,7 @@
         {
           "key": "role|chp_the_frost_reach_f7k1",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_lv82",
+          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_xa9j",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_frost_reach_f7k1",
@@ -37510,7 +38435,7 @@
         {
           "key": "role|chp_the_sunken_coast_s2c9",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_4tm7",
+          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_32ie",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_sunken_coast_s2c9",
@@ -37520,7 +38445,7 @@
         {
           "key": "role|chp_the_last_light_l9t3",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_nvho",
+          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_2y5r",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_last_light_l9t3",
@@ -37532,12 +38457,12 @@
         {
           "key": "role|chp_the_marches_m4r2",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_marches_m4r2_99da"
+          "dlg": "dlg_dlg_role_resident_chp_the_marches_m4r2_4_xfmd"
         },
         {
           "key": "role|chp_the_far_shore_izf4",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_oz6f",
+          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_3sxt",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_far_shore_izf4",
@@ -37547,7 +38472,7 @@
         {
           "key": "role|chp_the_frost_reach_f7k1",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_lv82",
+          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_qjk6",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_frost_reach_f7k1",
@@ -37557,7 +38482,7 @@
         {
           "key": "role|chp_the_sunken_coast_s2c9",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_4tm7",
+          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_ine4",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_sunken_coast_s2c9",
@@ -37579,7 +38504,7 @@
         {
           "key": "role|chp_the_marches_m4r2",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_marches_m4r2_99da"
+          "dlg": "dlg_dlg_role_resident_chp_the_marches_m4r2_5_ruxi"
         },
         {
           "key": "role|chp_the_far_shore_izf4",
@@ -37594,7 +38519,7 @@
         {
           "key": "role|chp_the_frost_reach_f7k1",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_lv82",
+          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_tgbv",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_frost_reach_f7k1",
@@ -37604,7 +38529,7 @@
         {
           "key": "role|chp_the_sunken_coast_s2c9",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_4tm7",
+          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_6a24",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_sunken_coast_s2c9",
@@ -37614,7 +38539,7 @@
         {
           "key": "role|chp_the_last_light_l9t3",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_nvho",
+          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_yzre",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_last_light_l9t3",
@@ -37626,12 +38551,12 @@
         {
           "key": "role|chp_the_marches_m4r2",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_marches_m4r2_99da"
+          "dlg": "dlg_dlg_role_resident_chp_the_marches_m4r2_6_88jx"
         },
         {
           "key": "role|chp_the_far_shore_izf4",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_oz6f",
+          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_psdb",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_far_shore_izf4",
@@ -37641,7 +38566,7 @@
         {
           "key": "role|chp_the_frost_reach_f7k1",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_lv82",
+          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_6apz",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_frost_reach_f7k1",
@@ -37651,7 +38576,7 @@
         {
           "key": "role|chp_the_sunken_coast_s2c9",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_4tm7",
+          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_ium9",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_sunken_coast_s2c9",
@@ -37661,7 +38586,7 @@
         {
           "key": "role|chp_the_last_light_l9t3",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_nvho",
+          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_9upz",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_last_light_l9t3",
@@ -37721,12 +38646,12 @@
         {
           "key": "role|chp_the_marches_m4r2",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_marches_m4r2_99da"
+          "dlg": "dlg_dlg_role_resident_chp_the_marches_m4r2_7_91k5"
         },
         {
           "key": "role|chp_the_far_shore_izf4",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_oz6f",
+          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_nxgx",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_far_shore_izf4",
@@ -37736,7 +38661,7 @@
         {
           "key": "role|chp_the_frost_reach_f7k1",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_lv82",
+          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_5y4c",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_frost_reach_f7k1",
@@ -37756,7 +38681,7 @@
         {
           "key": "role|chp_the_last_light_l9t3",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_nvho",
+          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_57ei",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_last_light_l9t3",
@@ -37773,7 +38698,7 @@
         {
           "key": "role|chp_the_far_shore_izf4",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_oz6f",
+          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_pn5z",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_far_shore_izf4",
@@ -37783,7 +38708,7 @@
         {
           "key": "role|chp_the_frost_reach_f7k1",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_lv82",
+          "dlg": "dlg_dlg_role_resident_chp_the_frost_reach_f7_i1og",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_frost_reach_f7k1",
@@ -37793,7 +38718,7 @@
         {
           "key": "role|chp_the_sunken_coast_s2c9",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_4tm7",
+          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_r9rr",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_sunken_coast_s2c9",
@@ -37803,7 +38728,7 @@
         {
           "key": "role|chp_the_last_light_l9t3",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_nvho",
+          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_0s23",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_last_light_l9t3",
@@ -37973,12 +38898,12 @@
         {
           "key": "role|chp_the_sunken_coast_s2c9",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_4tm7"
+          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_32ie"
         },
         {
           "key": "role|chp_the_last_light_l9t3",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_nvho",
+          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_2y5r",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_last_light_l9t3",
@@ -37990,7 +38915,7 @@
         {
           "key": "role|chp_the_sunken_coast_s2c9",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_4tm7"
+          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_ine4"
         },
         {
           "key": "role|chp_the_last_light_l9t3",
@@ -38029,7 +38954,7 @@
         {
           "key": "role|chp_the_last_light_l9t3",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_guard_chp_the_last_light_l9t3_2nsj",
+          "dlg": "dlg_dlg_role_guard_chp_the_last_light_l9t3_3_r53j",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_last_light_l9t3",
@@ -38058,12 +38983,12 @@
         {
           "key": "role|chp_the_sunken_coast_s2c9",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_4tm7"
+          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_6a24"
         },
         {
           "key": "role|chp_the_last_light_l9t3",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_nvho",
+          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_yzre",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_last_light_l9t3",
@@ -38075,12 +39000,12 @@
         {
           "key": "role|chp_the_sunken_coast_s2c9",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_4tm7"
+          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_ium9"
         },
         {
           "key": "role|chp_the_last_light_l9t3",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_nvho",
+          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_9upz",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_last_light_l9t3",
@@ -38097,7 +39022,7 @@
         {
           "key": "role|chp_the_last_light_l9t3",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_nvho",
+          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_57ei",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_last_light_l9t3",
@@ -38126,12 +39051,12 @@
         {
           "key": "role|chp_the_sunken_coast_s2c9",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_4tm7"
+          "dlg": "dlg_dlg_role_resident_chp_the_sunken_coast_s_r9rr"
         },
         {
           "key": "role|chp_the_last_light_l9t3",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_nvho",
+          "dlg": "dlg_dlg_role_resident_chp_the_last_light_l9t_0s23",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_last_light_l9t3",
@@ -38191,7 +39116,7 @@
         {
           "key": "role|chp_the_sunken_coast_s2c9",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_guard_chp_the_sunken_coast_s2c9_p42c"
+          "dlg": "dlg_dlg_role_guard_chp_the_sunken_coast_s2c9_9pc3"
         },
         {
           "key": "role|chp_the_last_light_l9t3",
@@ -38230,7 +39155,7 @@
         "sideQuests": true,
         "bStories": true
       },
-      "worldHash": "8e483ed8b4e80c10"
+      "worldHash": "b21456ac940721c5"
     },
     "overrides": {}
   }

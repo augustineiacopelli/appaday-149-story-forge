@@ -5,8 +5,8 @@
     "bundleId": "bnd_ambj39rvralg",
     "title": "Demo Saga",
     "createdAt": "2026-10-01T18:12:57.020Z",
-    "updatedAt": "2026-12-09T16:20:13.511Z",
-    "contentHash": "67c30a9d894a947d51f99c853ad059d667c50fefdad7a2d87ea72e7f2a38d9d9",
+    "updatedAt": "2026-12-13T01:45:15.882Z",
+    "contentHash": "2b9e06e9a57730296c08e4acef1a90fb5f0d2a1ee79b370ff4bdd1a76989f360",
     "opened": [
       "charter",
       "rules",
@@ -28,14 +28,14 @@
       },
       "148": {
         "status": "final",
-        "exportedAt": "2026-10-03T12:24:22.344Z",
+        "exportedAt": "2026-12-10T23:41:09.725Z",
         "worldVersion": "1.0.0",
         "generatorVersion": "1.0.0",
         "charterVersion": 1
       },
       "149": {
         "status": "final",
-        "exportedAt": "2026-12-09T16:20:13.511Z",
+        "exportedAt": "2026-12-13T01:45:15.882Z",
         "storyVersion": "1.0.0",
         "engineVersion": "1.0.0",
         "charterVersion": 1,
@@ -17208,7 +17208,7 @@
           "h": 30,
           "seed": 2885778978,
           "generatorVersion": "1.0.0",
-          "paramHash": "58eb7819:13",
+          "paramHash": "c351d0ee:14",
           "digest": "b857d00c:1084",
           "attempts": 2,
           "tileset": "til_town_interior_jfuu",
@@ -17406,7 +17406,7 @@
           "h": 30,
           "seed": 1198037412,
           "generatorVersion": "1.0.0",
-          "paramHash": "96b32ab8:13",
+          "paramHash": "3f174c6c:14",
           "digest": "dfd00740:1207",
           "attempts": 1,
           "tileset": "til_dungeon_3a0l",
@@ -17558,7 +17558,7 @@
           "h": 30,
           "seed": 2244283960,
           "generatorVersion": "1.0.0",
-          "paramHash": "f8540301:13",
+          "paramHash": "4b20693d:14",
           "digest": "6b689a30:1206",
           "attempts": 1,
           "tileset": "til_dungeon_3a0l",
@@ -17704,7 +17704,7 @@
           "h": 30,
           "seed": 2244283960,
           "generatorVersion": "1.0.0",
-          "paramHash": "f8540301:13",
+          "paramHash": "4b20693d:14",
           "digest": "62f82bff:1208",
           "attempts": 1,
           "tileset": "til_dungeon_3a0l",
@@ -17852,7 +17852,7 @@
           "h": 32,
           "seed": 3062484639,
           "generatorVersion": "1.0.0",
-          "paramHash": "a3cc2ddd:13",
+          "paramHash": "88d9105f:14",
           "digest": "ad785ca0:1413",
           "attempts": 1,
           "tileset": "til_dungeon_3a0l",
@@ -17921,7 +17921,7 @@
           "h": 24,
           "seed": 3967501046,
           "generatorVersion": "1.0.0",
-          "paramHash": "a40b64e5:13",
+          "paramHash": "34d07348:14",
           "digest": "4fea9b9f:724",
           "attempts": 1,
           "tileset": "til_town_interior_jfuu",
@@ -18073,7 +18073,7 @@
           "h": 28,
           "seed": 1497801634,
           "generatorVersion": "1.0.0",
-          "paramHash": "8566f5e1:13",
+          "paramHash": "5e3dda30:14",
           "digest": "2e5ff313:956",
           "attempts": 1,
           "tileset": "til_town_interior_jfuu",
@@ -18271,7 +18271,7 @@
           "h": 30,
           "seed": 373766258,
           "generatorVersion": "1.0.0",
-          "paramHash": "57ddd9a0:13",
+          "paramHash": "48a76e9e:14",
           "digest": "836db9b9:1207",
           "attempts": 1,
           "tileset": "til_dungeon_3a0l",
@@ -18419,7 +18419,7 @@
           "h": 36,
           "seed": 1264133158,
           "generatorVersion": "1.0.0",
-          "paramHash": "b51d0d7f:13",
+          "paramHash": "c3c6122c:14",
           "digest": "45158e12:1662",
           "attempts": 1,
           "tileset": "til_dungeon_3a0l",
@@ -18565,7 +18565,7 @@
           "h": 36,
           "seed": 1264133158,
           "generatorVersion": "1.0.0",
-          "paramHash": "b51d0d7f:13",
+          "paramHash": "c3c6122c:14",
           "digest": "7df13bb9:1664",
           "attempts": 1,
           "tileset": "til_dungeon_3a0l",
@@ -18726,7 +18726,7 @@
           "h": 32,
           "seed": 1329178257,
           "generatorVersion": "1.0.0",
-          "paramHash": "ff31e810:13",
+          "paramHash": "4d1ad080:14",
           "digest": "2fd034ff:1413",
           "attempts": 1,
           "tileset": "til_dungeon_3a0l",
@@ -19732,7 +19732,7 @@
               124
             ]
           },
-          "interiorHash": "58eb7819:13"
+          "interiorHash": "c351d0ee:14"
         },
         "twn_twn_chp_the_far_shore_izf4_start_ekxj": {
           "id": "twn_twn_chp_the_far_shore_izf4_start_ekxj",
@@ -19785,7 +19785,7 @@
               46
             ]
           },
-          "interiorHash": "8566f5e1:13"
+          "interiorHash": "5e3dda30:14"
         },
         "twn_twn_chp_the_lowlands_auem_town_smo6": {
           "id": "twn_twn_chp_the_lowlands_auem_town_smo6",
@@ -19834,7 +19834,7 @@
               94
             ]
           },
-          "interiorHash": "a40b64e5:13"
+          "interiorHash": "34d07348:14"
         }
       },
       "dgn_": {
@@ -19877,7 +19877,7 @@
               87
             ]
           },
-          "interiorHash": "96b32ab8:13"
+          "interiorHash": "3f174c6c:14"
         },
         "dgn_dgn_chp_the_lowlands_auem_boss_po39": {
           "id": "dgn_dgn_chp_the_lowlands_auem_boss_po39",
@@ -19924,7 +19924,7 @@
               72
             ]
           },
-          "interiorHash": "f8540301:13"
+          "interiorHash": "4b20693d:14"
         },
         "dgn_dgn_chp_the_far_shore_izf4_key_77e7": {
           "id": "dgn_dgn_chp_the_far_shore_izf4_key_77e7",
@@ -19965,7 +19965,7 @@
               53
             ]
           },
-          "interiorHash": "57ddd9a0:13"
+          "interiorHash": "48a76e9e:14"
         },
         "dgn_dgn_chp_the_far_shore_izf4_boss_plrq": {
           "id": "dgn_dgn_chp_the_far_shore_izf4_boss_plrq",
@@ -20009,7 +20009,7 @@
               73
             ]
           },
-          "interiorHash": "b51d0d7f:13"
+          "interiorHash": "c3c6122c:14"
         },
         "dgn_dgn_chp_the_lowlands_auem_cave_gdjm": {
           "id": "dgn_dgn_chp_the_lowlands_auem_cave_gdjm",
@@ -20048,7 +20048,7 @@
               76
             ]
           },
-          "interiorHash": "a3cc2ddd:13"
+          "interiorHash": "88d9105f:14"
         },
         "dgn_dgn_chp_the_far_shore_izf4_cave_wcwn": {
           "id": "dgn_dgn_chp_the_far_shore_izf4_cave_wcwn",
@@ -20087,7 +20087,7 @@
               26
             ]
           },
-          "interiorHash": "ff31e810:13"
+          "interiorHash": "4d1ad080:14"
         }
       }
     },
@@ -20392,12 +20392,13 @@
           "message": "Chapter The Lowlands has no boss troop, so its boss dungeon has an empty troop slot for Day 149 to fill."
         }
       ],
-      "digest": "53a022de:13"
+      "digest": "53a022de:13",
+      "names": "{\"chp_the_far_shore_izf4\":{\"boss\":\"\",\"cave\":\"\",\"key\":\"\",\"start\":\"\",\"town\":\"\"},\"chp_the_lowlands_auem\":{\"boss\":\"\",\"cave\":\"\",\"key\":\"\",\"start\":\"\",\"town\":\"\"}}"
     },
     "zones": {
       "version": 1,
       "generatorVersion": "1.0.0",
-      "paramHash": "8ce7aeda:8",
+      "paramHash": "c39f6157:8",
       "digest": "e3f68002:150",
       "field": [
         {
@@ -21843,12 +21844,12 @@
           },
           "chapter": "chp_the_lowlands_auem"
         },
-        "dlg_dlg_role_guard_chp_the_far_shore_izf4_ojf0": {
-          "id": "dlg_dlg_role_guard_chp_the_far_shore_izf4_ojf0",
-          "name": "Guard in The Far Shore",
-          "key": "dlg|role|guard|chp_the_far_shore_izf4",
+        "dlg_dlg_role_guard_chp_the_far_shore_izf4_3_j50m": {
+          "id": "dlg_dlg_role_guard_chp_the_far_shore_izf4_3_j50m",
+          "name": "Guard in The Far Shore (4)",
+          "key": "dlg|role|guard|chp_the_far_shore_izf4|3",
           "origin": "generated",
-          "notes": "What every guard says in The Far Shore unless a page of their own says otherwise.",
+          "notes": "What a guard says in The Far Shore (conversation 4 of 4). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "guard",
@@ -21857,7 +21858,48 @@
           "nodes": {
             "hello": {
               "lines": [
-                "Keep to the road and you will come to no harm in The Far Shore."
+                "I have stood this post since before the first ashfall.",
+                "I will stand it after the last one, if I am permitted."
+              ]
+            }
+          }
+        },
+        "dlg_dlg_role_guard_chp_the_far_shore_izf4_ojf0": {
+          "id": "dlg_dlg_role_guard_chp_the_far_shore_izf4_ojf0",
+          "name": "Guard in The Far Shore",
+          "key": "dlg|role|guard|chp_the_far_shore_izf4",
+          "origin": "generated",
+          "notes": "What a guard says in The Far Shore (conversation 1 of 4). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
+          "tags": [],
+          "kind": "role",
+          "role": "guard",
+          "chapter": "chp_the_far_shore_izf4",
+          "start": "hello",
+          "nodes": {
+            "hello": {
+              "lines": [
+                "Halt. State your business. Ah, carry on, traveler.",
+                "We keep our eyes open here. Trouble has not caught us sleeping yet."
+              ]
+            }
+          }
+        },
+        "dlg_dlg_role_guard_chp_the_lowlands_auem_1_spd8": {
+          "id": "dlg_dlg_role_guard_chp_the_lowlands_auem_1_spd8",
+          "name": "Guard in The Lowlands (2)",
+          "key": "dlg|role|guard|chp_the_lowlands_auem|1",
+          "origin": "generated",
+          "notes": "What a guard says in The Lowlands (conversation 2 of 4). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
+          "tags": [],
+          "kind": "role",
+          "role": "guard",
+          "chapter": "chp_the_lowlands_auem",
+          "start": "hello",
+          "nodes": {
+            "hello": {
+              "lines": [
+                "Keep to the road and you will come to no harm.",
+                "Strange things walk the ash after dark. We do not chase them."
               ]
             }
           }
@@ -21867,7 +21909,7 @@
           "name": "Guard in The Lowlands",
           "key": "dlg|role|guard|chp_the_lowlands_auem",
           "origin": "generated",
-          "notes": "What every guard says in The Lowlands unless a page of their own says otherwise.",
+          "notes": "What a guard says in The Lowlands (conversation 1 of 4). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "guard",
@@ -21876,7 +21918,8 @@
           "nodes": {
             "hello": {
               "lines": [
-                "Halt. State your business in The Lowlands. Ah, carry on, traveler."
+                "Halt. State your business. Ah, carry on, traveler.",
+                "We keep our eyes open here. Trouble has not caught us sleeping yet."
               ]
             }
           }
@@ -21886,7 +21929,7 @@
           "name": "Innkeeper in The Far Shore",
           "key": "dlg|role|innkeeper|chp_the_far_shore_izf4",
           "origin": "generated",
-          "notes": "What every innkeeper says in The Far Shore unless a page of their own says otherwise.",
+          "notes": "What a innkeeper says in The Far Shore (conversation 1 of 3). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "innkeeper",
@@ -21895,7 +21938,8 @@
           "nodes": {
             "hello": {
               "lines": [
-                "You look worn from the road. Stay a while and be warm."
+                "Rest your feet, traveler. No one is ever turned away from a warm bed.",
+                "The stew is on the fire, and the roof has held through every storm so far."
               ]
             }
           }
@@ -21905,7 +21949,7 @@
           "name": "Innkeeper in The Lowlands",
           "key": "dlg|role|innkeeper|chp_the_lowlands_auem",
           "origin": "generated",
-          "notes": "What every innkeeper says in The Lowlands unless a page of their own says otherwise.",
+          "notes": "What a innkeeper says in The Lowlands (conversation 1 of 3). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "innkeeper",
@@ -21914,7 +21958,8 @@
           "nodes": {
             "hello": {
               "lines": [
-                "Rest your feet, traveler. A bed in The Lowlands is never turned away."
+                "Rest your feet, traveler. No one is ever turned away from a warm bed.",
+                "The stew is on the fire, and the roof has held through every storm so far."
               ]
             }
           }
@@ -21924,7 +21969,7 @@
           "name": "Priest in The Far Shore",
           "key": "dlg|role|priest|chp_the_far_shore_izf4",
           "origin": "generated",
-          "notes": "What every priest says in The Far Shore unless a page of their own says otherwise.",
+          "notes": "What a priest says in The Far Shore (conversation 1 of 3). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "priest",
@@ -21933,7 +21978,8 @@
           "nodes": {
             "hello": {
               "lines": [
-                "The faithful of The Far Shore will pray for your journey."
+                "May the light keep you on the road.",
+                "We pray for every traveler who passes, whether they ask or not."
               ]
             }
           }
@@ -21943,7 +21989,7 @@
           "name": "Priest in The Lowlands",
           "key": "dlg|role|priest|chp_the_lowlands_auem",
           "origin": "generated",
-          "notes": "What every priest says in The Lowlands unless a page of their own says otherwise.",
+          "notes": "What a priest says in The Lowlands (conversation 1 of 3). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "priest",
@@ -21952,7 +21998,88 @@
           "nodes": {
             "hello": {
               "lines": [
-                "May the light keep you on the road through The Lowlands."
+                "May the light keep you on the road.",
+                "We pray for every traveler who passes, whether they ask or not."
+              ]
+            }
+          }
+        },
+        "dlg_dlg_role_resident_chp_the_far_shore_izf4_39qf": {
+          "id": "dlg_dlg_role_resident_chp_the_far_shore_izf4_39qf",
+          "name": "Resident in The Far Shore (7)",
+          "key": "dlg|role|resident|chp_the_far_shore_izf4|6",
+          "origin": "generated",
+          "notes": "What a resident says in The Far Shore (conversation 7 of 8). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
+          "tags": [],
+          "kind": "role",
+          "role": "resident",
+          "chapter": "chp_the_far_shore_izf4",
+          "start": "hello",
+          "nodes": {
+            "hello": {
+              "lines": [
+                "That smoke on the horizon is not a cookfire. We all pretend it is.",
+                "Pretending gets us through supper, at least."
+              ]
+            }
+          }
+        },
+        "dlg_dlg_role_resident_chp_the_far_shore_izf4_3sxt": {
+          "id": "dlg_dlg_role_resident_chp_the_far_shore_izf4_3sxt",
+          "name": "Resident in The Far Shore (8)",
+          "key": "dlg|role|resident|chp_the_far_shore_izf4|7",
+          "origin": "generated",
+          "notes": "What a resident says in The Far Shore (conversation 8 of 8). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
+          "tags": [],
+          "kind": "role",
+          "role": "resident",
+          "chapter": "chp_the_far_shore_izf4",
+          "start": "hello",
+          "nodes": {
+            "hello": {
+              "lines": [
+                "I buried seed corn under the floorboards in case the worst comes.",
+                "Tell no one. Well, you are a stranger, so I suppose it is safe to tell you."
+              ]
+            }
+          }
+        },
+        "dlg_dlg_role_resident_chp_the_far_shore_izf4_dl58": {
+          "id": "dlg_dlg_role_resident_chp_the_far_shore_izf4_dl58",
+          "name": "Resident in The Far Shore (6)",
+          "key": "dlg|role|resident|chp_the_far_shore_izf4|5",
+          "origin": "generated",
+          "notes": "What a resident says in The Far Shore (conversation 6 of 8). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
+          "tags": [],
+          "kind": "role",
+          "role": "resident",
+          "chapter": "chp_the_far_shore_izf4",
+          "start": "hello",
+          "nodes": {
+            "hello": {
+              "lines": [
+                "Trade is slow. Fewer wagons come through each week, and the ones that do leave quickly.",
+                "If you are heading out, take a warm coat. The cold comes earlier every year."
+              ]
+            }
+          }
+        },
+        "dlg_dlg_role_resident_chp_the_far_shore_izf4_obww": {
+          "id": "dlg_dlg_role_resident_chp_the_far_shore_izf4_obww",
+          "name": "Resident in The Far Shore (5)",
+          "key": "dlg|role|resident|chp_the_far_shore_izf4|4",
+          "origin": "generated",
+          "notes": "What a resident says in The Far Shore (conversation 5 of 8). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
+          "tags": [],
+          "kind": "role",
+          "role": "resident",
+          "chapter": "chp_the_far_shore_izf4",
+          "start": "hello",
+          "nodes": {
+            "hello": {
+              "lines": [
+                "I keep hearing bells at night, though no one has rung them in years.",
+                "Probably the wind. Probably."
               ]
             }
           }
@@ -21962,7 +22089,7 @@
           "name": "Resident in The Far Shore",
           "key": "dlg|role|resident|chp_the_far_shore_izf4",
           "origin": "generated",
-          "notes": "What every resident says in The Far Shore unless a page of their own says otherwise.",
+          "notes": "What a resident says in The Far Shore (conversation 1 of 8). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "resident",
@@ -21971,7 +22098,128 @@
           "nodes": {
             "hello": {
               "lines": [
-                "The roads around The Far Shore have been strange lately. Keep your wits about you."
+                "Ashfall again this morning. I swept the step twice before breakfast.",
+                "My grandmother said the Stormwrights could turn a drought to rain with a single song. I would settle for the sweeping staying done."
+              ]
+            }
+          }
+        },
+        "dlg_dlg_role_resident_chp_the_far_shore_izf4_pn5z": {
+          "id": "dlg_dlg_role_resident_chp_the_far_shore_izf4_pn5z",
+          "name": "Resident in The Far Shore (4)",
+          "key": "dlg|role|resident|chp_the_far_shore_izf4|3",
+          "origin": "generated",
+          "notes": "What a resident says in The Far Shore (conversation 4 of 8). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
+          "tags": [],
+          "kind": "role",
+          "role": "resident",
+          "chapter": "chp_the_far_shore_izf4",
+          "start": "hello",
+          "nodes": {
+            "hello": {
+              "lines": [
+                "The well still runs clear, thank the saints, though it tastes of cinders lately.",
+                "Boil it first, traveler, and you will be fine."
+              ]
+            }
+          }
+        },
+        "dlg_dlg_role_resident_chp_the_lowlands_auem_0tpi": {
+          "id": "dlg_dlg_role_resident_chp_the_lowlands_auem_0tpi",
+          "name": "Resident in The Lowlands (5)",
+          "key": "dlg|role|resident|chp_the_lowlands_auem|4",
+          "origin": "generated",
+          "notes": "What a resident says in The Lowlands (conversation 5 of 8). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
+          "tags": [],
+          "kind": "role",
+          "role": "resident",
+          "chapter": "chp_the_lowlands_auem",
+          "start": "hello",
+          "nodes": {
+            "hello": {
+              "lines": [
+                "I keep hearing bells at night, though no one has rung them in years.",
+                "Probably the wind. Probably."
+              ]
+            }
+          }
+        },
+        "dlg_dlg_role_resident_chp_the_lowlands_auem_2u12": {
+          "id": "dlg_dlg_role_resident_chp_the_lowlands_auem_2u12",
+          "name": "Resident in The Lowlands (2)",
+          "key": "dlg|role|resident|chp_the_lowlands_auem|1",
+          "origin": "generated",
+          "notes": "What a resident says in The Lowlands (conversation 2 of 8). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
+          "tags": [],
+          "kind": "role",
+          "role": "resident",
+          "chapter": "chp_the_lowlands_auem",
+          "start": "hello",
+          "nodes": {
+            "hello": {
+              "lines": [
+                "You look like you have walked a long way. Mind the road after dark.",
+                "Folk say the Beacons kept the winter out once. I never saw one lit myself."
+              ]
+            }
+          }
+        },
+        "dlg_dlg_role_resident_chp_the_lowlands_auem_9a76": {
+          "id": "dlg_dlg_role_resident_chp_the_lowlands_auem_9a76",
+          "name": "Resident in The Lowlands (6)",
+          "key": "dlg|role|resident|chp_the_lowlands_auem|5",
+          "origin": "generated",
+          "notes": "What a resident says in The Lowlands (conversation 6 of 8). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
+          "tags": [],
+          "kind": "role",
+          "role": "resident",
+          "chapter": "chp_the_lowlands_auem",
+          "start": "hello",
+          "nodes": {
+            "hello": {
+              "lines": [
+                "Trade is slow. Fewer wagons come through each week, and the ones that do leave quickly.",
+                "If you are heading out, take a warm coat. The cold comes earlier every year."
+              ]
+            }
+          }
+        },
+        "dlg_dlg_role_resident_chp_the_lowlands_auem_aew9": {
+          "id": "dlg_dlg_role_resident_chp_the_lowlands_auem_aew9",
+          "name": "Resident in The Lowlands (4)",
+          "key": "dlg|role|resident|chp_the_lowlands_auem|3",
+          "origin": "generated",
+          "notes": "What a resident says in The Lowlands (conversation 4 of 8). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
+          "tags": [],
+          "kind": "role",
+          "role": "resident",
+          "chapter": "chp_the_lowlands_auem",
+          "start": "hello",
+          "nodes": {
+            "hello": {
+              "lines": [
+                "The well still runs clear, thank the saints, though it tastes of cinders lately.",
+                "Boil it first, traveler, and you will be fine."
+              ]
+            }
+          }
+        },
+        "dlg_dlg_role_resident_chp_the_lowlands_auem_ij1o": {
+          "id": "dlg_dlg_role_resident_chp_the_lowlands_auem_ij1o",
+          "name": "Resident in The Lowlands (3)",
+          "key": "dlg|role|resident|chp_the_lowlands_auem|2",
+          "origin": "generated",
+          "notes": "What a resident says in The Lowlands (conversation 3 of 8). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
+          "tags": [],
+          "kind": "role",
+          "role": "resident",
+          "chapter": "chp_the_lowlands_auem",
+          "start": "hello",
+          "nodes": {
+            "hello": {
+              "lines": [
+                "My boy wants to be a Beacon warden when he grows up.",
+                "I tell him to learn a trade that keeps him home. He does not listen. Children never do."
               ]
             }
           }
@@ -21981,7 +22229,7 @@
           "name": "Resident in The Lowlands",
           "key": "dlg|role|resident|chp_the_lowlands_auem",
           "origin": "generated",
-          "notes": "What every resident says in The Lowlands unless a page of their own says otherwise.",
+          "notes": "What a resident says in The Lowlands (conversation 1 of 8). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "resident",
@@ -21990,7 +22238,8 @@
           "nodes": {
             "hello": {
               "lines": [
-                "Welcome, traveler. Folk in The Lowlands keep to themselves, but we look after our own."
+                "Ashfall again this morning. I swept the step twice before breakfast.",
+                "My grandmother said the Stormwrights could turn a drought to rain with a single song. I would settle for the sweeping staying done."
               ]
             }
           }
@@ -22000,7 +22249,7 @@
           "name": "Armor shop in The Far Shore",
           "key": "dlg|role|shop:armor|chp_the_far_shore_izf4",
           "origin": "generated",
-          "notes": "What every armor shop says in The Far Shore unless a page of their own says otherwise.",
+          "notes": "What a armor shop says in The Far Shore (conversation 1 of 3). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "shop:armor",
@@ -22009,7 +22258,8 @@
           "nodes": {
             "hello": {
               "lines": [
-                "Armor fitted for the roads of The Far Shore. Try something on."
+                "A good coat of mail has saved more lives than any sword.",
+                "Try one on. It is lighter than it looks."
               ]
             }
           }
@@ -22019,7 +22269,7 @@
           "name": "Armor shop in The Lowlands",
           "key": "dlg|role|shop:armor|chp_the_lowlands_auem",
           "origin": "generated",
-          "notes": "What every armor shop says in The Lowlands unless a page of their own says otherwise.",
+          "notes": "What a armor shop says in The Lowlands (conversation 1 of 3). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "shop:armor",
@@ -22028,7 +22278,8 @@
           "nodes": {
             "hello": {
               "lines": [
-                "A good coat of mail has saved more lives than any sword."
+                "A good coat of mail has saved more lives than any sword.",
+                "Try one on. It is lighter than it looks."
               ]
             }
           }
@@ -22038,7 +22289,7 @@
           "name": "Item shop in The Far Shore",
           "key": "dlg|role|shop:item|chp_the_far_shore_izf4",
           "origin": "generated",
-          "notes": "What every item shop says in The Far Shore unless a page of their own says otherwise.",
+          "notes": "What a item shop says in The Far Shore (conversation 1 of 3). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "shop:item",
@@ -22047,7 +22298,8 @@
           "nodes": {
             "hello": {
               "lines": [
-                "Stock up before you go. The Far Shore is no place to run short."
+                "Potions and remedies, fresh for the road.",
+                "Holy Water too, if you have a companion you cannot bear to lose."
               ]
             }
           }
@@ -22057,7 +22309,7 @@
           "name": "Item shop in The Lowlands",
           "key": "dlg|role|shop:item|chp_the_lowlands_auem",
           "origin": "generated",
-          "notes": "What every item shop says in The Lowlands unless a page of their own says otherwise.",
+          "notes": "What a item shop says in The Lowlands (conversation 1 of 3). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "shop:item",
@@ -22066,7 +22318,8 @@
           "nodes": {
             "hello": {
               "lines": [
-                "Potions and remedies, fresh for the road through The Lowlands."
+                "Potions and remedies, fresh for the road.",
+                "Holy Water too, if you have a companion you cannot bear to lose."
               ]
             }
           }
@@ -22076,7 +22329,7 @@
           "name": "Weapon shop in The Far Shore",
           "key": "dlg|role|shop:weapon|chp_the_far_shore_izf4",
           "origin": "generated",
-          "notes": "What every weapon shop says in The Far Shore unless a page of their own says otherwise.",
+          "notes": "What a weapon shop says in The Far Shore (conversation 1 of 3). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "shop:weapon",
@@ -22085,7 +22338,8 @@
           "nodes": {
             "hello": {
               "lines": [
-                "Blades and bows from the best smiths in The Far Shore."
+                "Good steel for the hard roads. Take a look.",
+                "Mind the edge. I sharpen everything myself."
               ]
             }
           }
@@ -22095,7 +22349,7 @@
           "name": "Weapon shop in The Lowlands",
           "key": "dlg|role|shop:weapon|chp_the_lowlands_auem",
           "origin": "generated",
-          "notes": "What every weapon shop says in The Lowlands unless a page of their own says otherwise.",
+          "notes": "What a weapon shop says in The Lowlands (conversation 1 of 3). People of the same role on the same map are given different conversations, and a page of their own overrides this one.",
           "tags": [],
           "kind": "role",
           "role": "shop:weapon",
@@ -22104,7 +22358,8 @@
           "nodes": {
             "hello": {
               "lines": [
-                "Good steel for hard roads. Take a look."
+                "Good steel for the hard roads. Take a look.",
+                "Mind the edge. I sharpen everything myself."
               ]
             }
           }
@@ -22154,6 +22409,14 @@
                   "evt": "evt_evt_scene_boss_chp_the_far_shore_izf4_8gr3"
                 },
                 {
+                  "op": "text",
+                  "speaker": "The Warden",
+                  "lines": [
+                    "So you are the ones who have come this far.",
+                    "Turn back now, or fall here."
+                  ]
+                },
+                {
                   "op": "startBattle",
                   "win": [
                     {
@@ -22163,6 +22426,14 @@
                     {
                       "op": "callEvent",
                       "evt": "evt_evt_scene_victory_chp_the_far_shore_izf4_oegd"
+                    },
+                    {
+                      "op": "text",
+                      "speaker": "The Warden",
+                      "lines": [
+                        "No... this cannot be.",
+                        "The dark does not end with me."
+                      ]
                     },
                     {
                       "op": "setFlag",
@@ -22176,6 +22447,11 @@
                         "The last shadow is gone."
                       ]
                     }
+                  ],
+                  "moments": [
+                    null,
+                    null,
+                    null
                   ],
                   "trp": "trp_the_warden_n1yb"
                 }
@@ -22191,7 +22467,7 @@
           "kind": "boss",
           "chapter": "chp_the_far_shore_izf4",
           "priority": 10,
-          "gen": "f63a862e:1"
+          "gen": "a88df893:1"
         },
         "evt_evt_boss_chp_the_lowlands_auem_kkvs": {
           "id": "evt_evt_boss_chp_the_lowlands_auem_kkvs",
@@ -22247,6 +22523,14 @@
                   "evt": "evt_evt_scene_boss_chp_the_lowlands_auem_x3vr"
                 },
                 {
+                  "op": "text",
+                  "speaker": "Lowland Pack",
+                  "lines": [
+                    "So you are the ones who have come this far.",
+                    "Turn back now, or fall here."
+                  ]
+                },
+                {
                   "op": "startBattle",
                   "win": [
                     {
@@ -22256,6 +22540,14 @@
                     {
                       "op": "callEvent",
                       "evt": "evt_evt_scene_victory_chp_the_lowlands_auem_5s9n"
+                    },
+                    {
+                      "op": "text",
+                      "speaker": "Lowland Pack",
+                      "lines": [
+                        "No... this cannot be.",
+                        "The dark does not end with me."
+                      ]
                     },
                     {
                       "op": "setFlag",
@@ -22275,6 +22567,11 @@
                       ]
                     }
                   ],
+                  "moments": [
+                    null,
+                    null,
+                    null
+                  ],
                   "trp": "trp_lowland_pack_r3w4"
                 }
               ]
@@ -22290,7 +22587,7 @@
           "kind": "boss",
           "chapter": "chp_the_lowlands_auem",
           "priority": 10,
-          "gen": "5a17f1d5:1"
+          "gen": "afe0c1b4:1"
         },
         "evt_evt_exit_chp_the_lowlands_auem_2248": {
           "id": "evt_evt_exit_chp_the_lowlands_auem_2248",
@@ -23126,13 +23423,25 @@
       "dlg|quest|qst_qst_main_chp_the_far_shore_izf4_wfd6": "dlg_dlg_quest_qst_qst_main_chp_the_far_shore_xulv",
       "dlg|quest|qst_qst_main_chp_the_lowlands_auem_382x": "dlg_dlg_quest_qst_qst_main_chp_the_lowlands_vw4h",
       "dlg|role|guard|chp_the_far_shore_izf4": "dlg_dlg_role_guard_chp_the_far_shore_izf4_ojf0",
+      "dlg|role|guard|chp_the_far_shore_izf4|3": "dlg_dlg_role_guard_chp_the_far_shore_izf4_3_j50m",
       "dlg|role|guard|chp_the_lowlands_auem": "dlg_dlg_role_guard_chp_the_lowlands_auem_brsk",
+      "dlg|role|guard|chp_the_lowlands_auem|1": "dlg_dlg_role_guard_chp_the_lowlands_auem_1_spd8",
       "dlg|role|innkeeper|chp_the_far_shore_izf4": "dlg_dlg_role_innkeeper_chp_the_far_shore_izf_ou5n",
       "dlg|role|innkeeper|chp_the_lowlands_auem": "dlg_dlg_role_innkeeper_chp_the_lowlands_auem_kcbs",
       "dlg|role|priest|chp_the_far_shore_izf4": "dlg_dlg_role_priest_chp_the_far_shore_izf4_repz",
       "dlg|role|priest|chp_the_lowlands_auem": "dlg_dlg_role_priest_chp_the_lowlands_auem_qafy",
       "dlg|role|resident|chp_the_far_shore_izf4": "dlg_dlg_role_resident_chp_the_far_shore_izf4_oz6f",
+      "dlg|role|resident|chp_the_far_shore_izf4|3": "dlg_dlg_role_resident_chp_the_far_shore_izf4_pn5z",
+      "dlg|role|resident|chp_the_far_shore_izf4|4": "dlg_dlg_role_resident_chp_the_far_shore_izf4_obww",
+      "dlg|role|resident|chp_the_far_shore_izf4|5": "dlg_dlg_role_resident_chp_the_far_shore_izf4_dl58",
+      "dlg|role|resident|chp_the_far_shore_izf4|6": "dlg_dlg_role_resident_chp_the_far_shore_izf4_39qf",
+      "dlg|role|resident|chp_the_far_shore_izf4|7": "dlg_dlg_role_resident_chp_the_far_shore_izf4_3sxt",
       "dlg|role|resident|chp_the_lowlands_auem": "dlg_dlg_role_resident_chp_the_lowlands_auem_pfve",
+      "dlg|role|resident|chp_the_lowlands_auem|1": "dlg_dlg_role_resident_chp_the_lowlands_auem_2u12",
+      "dlg|role|resident|chp_the_lowlands_auem|2": "dlg_dlg_role_resident_chp_the_lowlands_auem_ij1o",
+      "dlg|role|resident|chp_the_lowlands_auem|3": "dlg_dlg_role_resident_chp_the_lowlands_auem_aew9",
+      "dlg|role|resident|chp_the_lowlands_auem|4": "dlg_dlg_role_resident_chp_the_lowlands_auem_0tpi",
+      "dlg|role|resident|chp_the_lowlands_auem|5": "dlg_dlg_role_resident_chp_the_lowlands_auem_9a76",
       "dlg|role|shop:armor|chp_the_far_shore_izf4": "dlg_dlg_role_shop_armor_chp_the_far_shore_iz_bn9z",
       "dlg|role|shop:armor|chp_the_lowlands_auem": "dlg_dlg_role_shop_armor_chp_the_lowlands_aue_3vxc",
       "dlg|role|shop:item|chp_the_far_shore_izf4": "dlg_dlg_role_shop_item_chp_the_far_shore_izf_pcxq",
@@ -23189,7 +23498,7 @@
         {
           "key": "role|chp_the_far_shore_izf4",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_guard_chp_the_far_shore_izf4_ojf0"
+          "dlg": "dlg_dlg_role_guard_chp_the_far_shore_izf4_3_j50m"
         }
       ],
       "npc_npc_twn_chp_the_far_shore_izf4_start_gua_pcap": [
@@ -23210,14 +23519,14 @@
         {
           "key": "role|chp_the_far_shore_izf4",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_oz6f"
+          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_pn5z"
         }
       ],
       "npc_npc_twn_chp_the_far_shore_izf4_start_res_hbfb": [
         {
           "key": "role|chp_the_far_shore_izf4",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_oz6f"
+          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_obww"
         },
         {
           "key": "quest|qst_qst_main_chp_the_far_shore_izf4_wfd6|progress_key",
@@ -23248,21 +23557,21 @@
         {
           "key": "role|chp_the_far_shore_izf4",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_oz6f"
+          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_dl58"
         }
       ],
       "npc_npc_twn_chp_the_far_shore_izf4_start_res_r1qp": [
         {
           "key": "role|chp_the_far_shore_izf4",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_oz6f"
+          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_39qf"
         }
       ],
       "npc_npc_twn_chp_the_far_shore_izf4_start_res_tx9z": [
         {
           "key": "role|chp_the_far_shore_izf4",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_oz6f"
+          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_3sxt"
         }
       ],
       "npc_npc_twn_chp_the_far_shore_izf4_start_res_u37u": [
@@ -23319,7 +23628,7 @@
         {
           "key": "role|chp_the_far_shore_izf4",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_guard_chp_the_far_shore_izf4_ojf0",
+          "dlg": "dlg_dlg_role_guard_chp_the_far_shore_izf4_3_j50m",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_far_shore_izf4",
@@ -23331,7 +23640,7 @@
         {
           "key": "role|chp_the_lowlands_auem",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_guard_chp_the_lowlands_auem_brsk"
+          "dlg": "dlg_dlg_role_guard_chp_the_lowlands_auem_1_spd8"
         },
         {
           "key": "role|chp_the_far_shore_izf4",
@@ -23370,7 +23679,7 @@
         {
           "key": "role|chp_the_far_shore_izf4",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_oz6f",
+          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_pn5z",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_far_shore_izf4",
@@ -23382,12 +23691,12 @@
         {
           "key": "role|chp_the_lowlands_auem",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_lowlands_auem_pfve"
+          "dlg": "dlg_dlg_role_resident_chp_the_lowlands_auem_2u12"
         },
         {
           "key": "role|chp_the_far_shore_izf4",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_oz6f",
+          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_obww",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_far_shore_izf4",
@@ -23399,12 +23708,12 @@
         {
           "key": "role|chp_the_lowlands_auem",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_lowlands_auem_pfve"
+          "dlg": "dlg_dlg_role_resident_chp_the_lowlands_auem_ij1o"
         },
         {
           "key": "role|chp_the_far_shore_izf4",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_oz6f",
+          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_dl58",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_far_shore_izf4",
@@ -23416,12 +23725,12 @@
         {
           "key": "role|chp_the_lowlands_auem",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_lowlands_auem_pfve"
+          "dlg": "dlg_dlg_role_resident_chp_the_lowlands_auem_aew9"
         },
         {
           "key": "role|chp_the_far_shore_izf4",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_oz6f",
+          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_39qf",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_far_shore_izf4",
@@ -23481,12 +23790,12 @@
         {
           "key": "role|chp_the_lowlands_auem",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_lowlands_auem_pfve"
+          "dlg": "dlg_dlg_role_resident_chp_the_lowlands_auem_0tpi"
         },
         {
           "key": "role|chp_the_far_shore_izf4",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_oz6f",
+          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_3sxt",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_far_shore_izf4",
@@ -23498,7 +23807,7 @@
         {
           "key": "role|chp_the_lowlands_auem",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_lowlands_auem_pfve"
+          "dlg": "dlg_dlg_role_resident_chp_the_lowlands_auem_9a76"
         },
         {
           "key": "role|chp_the_far_shore_izf4",
@@ -23588,7 +23897,7 @@
         {
           "key": "role|chp_the_far_shore_izf4",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_guard_chp_the_far_shore_izf4_ojf0",
+          "dlg": "dlg_dlg_role_guard_chp_the_far_shore_izf4_3_j50m",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_far_shore_izf4",
@@ -23600,7 +23909,7 @@
         {
           "key": "role|chp_the_lowlands_auem",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_guard_chp_the_lowlands_auem_brsk"
+          "dlg": "dlg_dlg_role_guard_chp_the_lowlands_auem_1_spd8"
         },
         {
           "key": "role|chp_the_far_shore_izf4",
@@ -23639,7 +23948,7 @@
         {
           "key": "role|chp_the_far_shore_izf4",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_oz6f",
+          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_pn5z",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_far_shore_izf4",
@@ -23651,12 +23960,12 @@
         {
           "key": "role|chp_the_lowlands_auem",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_lowlands_auem_pfve"
+          "dlg": "dlg_dlg_role_resident_chp_the_lowlands_auem_2u12"
         },
         {
           "key": "role|chp_the_far_shore_izf4",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_oz6f",
+          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_obww",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_far_shore_izf4",
@@ -23668,12 +23977,12 @@
         {
           "key": "role|chp_the_lowlands_auem",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_lowlands_auem_pfve"
+          "dlg": "dlg_dlg_role_resident_chp_the_lowlands_auem_ij1o"
         },
         {
           "key": "role|chp_the_far_shore_izf4",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_oz6f",
+          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_dl58",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_far_shore_izf4",
@@ -23685,12 +23994,12 @@
         {
           "key": "role|chp_the_lowlands_auem",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_lowlands_auem_pfve"
+          "dlg": "dlg_dlg_role_resident_chp_the_lowlands_auem_aew9"
         },
         {
           "key": "role|chp_the_far_shore_izf4",
           "origin": "generated",
-          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_oz6f",
+          "dlg": "dlg_dlg_role_resident_chp_the_far_shore_izf4_39qf",
           "cond": {
             "op": "chapter",
             "chp": "chp_the_far_shore_izf4",
@@ -23724,7 +24033,7 @@
         "sideQuests": true,
         "bStories": true
       },
-      "worldHash": "50a3539b63a6addf"
+      "worldHash": "3fa62bde939c9c80"
     },
     "overrides": {}
   }

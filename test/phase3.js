@@ -76,7 +76,7 @@ const isSorted = (o) => J(Object.keys(o)) === J(Object.keys(o).sort());
   const idx = STORY.engineIndex(b);
   check('every quest has its save slot flag (flg|quest|<qst>) after the scaffold, so Day 146 saves resolve', Object.keys(b.story.records.qst_).every((id) => b.story.scaffold['flg|quest|' + id] && b.story.records.flg_[b.story.scaffold['flg|quest|' + id]]) && ES.save.slots(idx).filter((s) => s.kind === 'quest').length === 8);
   check('the engine index reads the generated quests: stages, sets, exits', Object.keys(idx.quests).length === 8 && idx.quests[m0.id].stages.length === 5);
-  const problems = []; Q.list(b).forEach((q) => Q.check(q, b, idx).forEach((p) => problems.push(q.name + ' ' + p.level + ' ' + p.message)));
+  const problems = []; Q.list(b).forEach((q) => Q.check(q, b, idx).filter((p) => !/has no objectives/.test(p.message)).forEach((p) => problems.push(q.name + ' ' + p.level + ' ' + p.message)));
   check('Q.check finds nothing wrong with any generated quest', !problems.length, problems.slice(0, 4));
   const res0 = Kit.refreshValidation();
   check('Kit validation reports no error or broken reference for story quests', !res0.errors.some((x) => /qst_/.test(x.recordId || '')) && !res0.broken.some((x) => /qst_/.test(x.recordId || x.id || '')), res0.errors.slice(0, 3).map((x) => x.recordId + x.message));

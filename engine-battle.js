@@ -366,7 +366,8 @@ var ENGINE_BATTLE = (function () {
       cost: { mp: num(r.cost && r.cost.mp) }, chargeTicks: Math.max(0, Math.floor(num(r.chargeTicks))),
       targeting: { side: (r.targeting && r.targeting.side) || 'foe', scope: (r.targeting && r.targeting.scope) || 'single' },
       statusEffects: arr(r.statusEffects).filter(function (s) { return isObj(s) && s.sta; }).map(function (s) { return { sta: s.sta, chance: num(s.chance, 1) }; }),
-      fx: fxFrom(db, r.formula, R), revive: !!r.revive
+      fx: fxFrom(db, r.formula, R), revive: !!r.revive,
+      restores: r.restores === 'mp' || r.restores === 'both' ? r.restores : 'hp', restoreFull: !!r.restoreFull, fieldOnly: !!r.fieldOnly
     };
     a.statusEffects.forEach(function (s) { addSta(db, R, s.sta); });
     db.abl[id] = a;
@@ -720,9 +721,17 @@ var ENGINE_BATTLE = (function () {
   }
   function healUnit(S, actor, u, v, abl) {
     v = Math.max(0, Math.min(S.db.damageCap, Math.round(v)));
-    var before = u.hp;
-    u.hp = Math.min(u.maxHp, u.hp + v);
-    emit(S, 'heal', { actor: actor ? actor.uid : null, target: u.uid, value: u.hp - before, abl: abl ? abl.id : null });
+    var mode = abl && abl.restores ? abl.restores : 'hp', full = !!(abl && abl.restoreFull);
+    if (mode !== 'mp') {
+      var before = u.hp;
+      u.hp = full ? u.maxHp : Math.min(u.maxHp, u.hp + v);
+      emit(S, 'heal', { actor: actor ? actor.uid : null, target: u.uid, value: u.hp - before, abl: abl ? abl.id : null });
+    }
+    if (mode === 'mp' || mode === 'both') {
+      var mb = u.mp;
+      u.mp = full ? u.maxMp : Math.min(u.maxMp, u.mp + v);
+      emit(S, 'mpRestore', { actor: actor ? actor.uid : null, target: u.uid, value: u.mp - mb, abl: abl ? abl.id : null });
+    }
   }
   // A counter fires at most once per hit and never answers another counter.
   function counters(S, u, attacker, trigger, abl) {
@@ -924,7 +933,7 @@ var ENGINE_BATTLE = (function () {
     else out.push({ key: 'attack', label: 'Attack', abls: [row('_attack')] });
     u.commands.forEach(function (c) { out.push({ key: c.key, label: c.label, abls: c.abls.filter(function (id) { return ablOf(S, id); }).map(row) }); });
     if (u.side === 'party') {
-      var itemRows = Object.keys(S.inv || {}).filter(function (id) { return S.inv[id] > 0 && ablOf(S, S.itemFx[id].abl); }).sort().map(function (id) {
+      var itemRows = Object.keys(S.inv || {}).filter(function (id) { var ia = S.inv[id] > 0 && ablOf(S, S.itemFx[id].abl); return ia && !ia.fieldOnly; }).sort().map(function (id) {
         var a = ablOf(S, S.itemFx[id].abl);
         return { id: a.id, item: id, name: S.itemFx[id].name, qty: S.inv[id], mp: 0, ok: true, side: a.targeting.side, scope: a.targeting.scope, element: a.element, kind: a.kind, revive: !!a.revive };
       });
@@ -1099,10 +1108,10 @@ var ENGINE_BATTLE = (function () {
     S.units.forEach(function (u) {
       if (u.side !== 'party') return;
       var rows = [];
-      u.commands.forEach(function (c) { c.abls.forEach(function (id) { var a = ablOf(S, id); if (a && a.kind === 'heal' && a.targeting.side !== 'foe') rows.push({ id: id, name: a.name, mp: num(a.cost && a.cost.mp), kind: a.kind, revive: !!a.revive }); }); });
+      u.commands.forEach(function (c) { c.abls.forEach(function (id) { var a = ablOf(S, id); if (a && a.kind === 'heal' && a.targeting.side !== 'foe') rows.push({ id: id, name: a.name, mp: num(a.cost && a.cost.mp), kind: a.kind, revive: !!a.revive, restores: a.restores, full: !!a.restoreFull, scope: a.targeting.scope }); }); });
       out.push({ actor: u.uid, name: u.name, abls: rows });
     });
-    Object.keys(S.inv).sort().forEach(function (id) { var a = ablOf(S, S.itemFx[id].abl); if (a && a.kind === 'heal' && a.targeting.side !== 'foe') out.push({ item: id, name: S.itemFx[id].name, qty: S.inv[id], abl: a.id, revive: !!a.revive }); });
+    Object.keys(S.inv).sort().forEach(function (id) { var a = ablOf(S, S.itemFx[id].abl); if (a && a.kind === 'heal' && a.targeting.side !== 'foe') out.push({ item: id, name: S.itemFx[id].name, qty: S.inv[id], abl: a.id, revive: !!a.revive, restores: a.restores, full: !!a.restoreFull, scope: a.targeting.scope }); });
     return out;
   }
   // Fires one ability from the menu. req: { actor: party index, abl, target: party index, item?: id }. Returns the party as
@@ -1118,12 +1127,14 @@ var ENGINE_BATTLE = (function () {
     if (tg.ko && !a.revive) return { error: 'That one has fallen.' };
     if (!tg.ko && a.revive) return { error: 'That one has not fallen.' };
     S.result = null; S.units.forEach(function (u) { if (u.side === 'foe') u.ko = true; });
-    var before = tg.hp;
+    var before = tg.hp, mpBefore = tg.mp, ids = [tg.uid];
+    // An all allies heal (a tent) reaches every party member still standing, whoever was picked.
+    if (a.targeting && a.targeting.scope === 'all' && !a.revive) ids = S.units.filter(function (u) { return u.side === 'party' && !u.ko; }).map(function (u) { return u.uid; });
     EV = [];
-    perform(S, actor, a.id, [tg.uid]);
+    perform(S, actor, a.id, ids);
     var evs = EV; EV = null;
     if (req.item) S.inv[req.item]--;
-    return { party: S.units.filter(function (u) { return u.side === 'party'; }).map(function (u) { return { chr: u.ref, hp: u.hp, mp: u.mp, ko: u.ko }; }), inventory: clone(S.inv), gained: tg.hp - before, events: evs };
+    return { party: S.units.filter(function (u) { return u.side === 'party'; }).map(function (u) { return { chr: u.ref, hp: u.hp, mp: u.mp, ko: u.ko }; }), inventory: clone(S.inv), gained: tg.hp - before, gainedMp: tg.mp - mpBefore, events: evs };
   }
 
   function skipAwaiting(S) {

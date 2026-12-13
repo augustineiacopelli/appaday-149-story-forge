@@ -17,7 +17,7 @@
     if (Array.isArray(list)) for (var i = 0; i < list.length; i++) if (isObj(list[i]) && typeof list[i].flg === 'string') out.push({ flg: list[i].flg, value: intOr(list[i].value, 1) });
     return out;
   }
-  function questShape(q) {
+  function questShape(q, qid) {
     var stages = Array.isArray(q.stages) ? q.stages.filter(isObj) : [], st = [], at = {};
     for (var i = 0; i < stages.length; i++) {
       var k = typeof stages[i].key === 'string' ? stages[i].key : 's' + i;
@@ -40,7 +40,7 @@
       order.push(gk);
     }
     var fail = isObj(q.fail) ? { cond: q.fail.cond === undefined ? null : copy(q.fail.cond), sets: setsList(q.fail.sets) } : null;
-    return { stages: st, stageAt: at, branches: br, branchOrder: order, fail: fail, completeFlag: typeof q.completeFlag === 'string' ? q.completeFlag : null };
+    return { stages: st, stageAt: at, branches: br, branchOrder: order, fail: fail, completeFlag: typeof q.completeFlag === 'string' ? q.completeFlag : null, objectives: objectivesOf(q, qid) };
   }
   function buildIndex(story, ext) {
     story = isObj(story) ? story : {};
@@ -61,7 +61,7 @@
       I.flags[id] = { kind: typeof r.kind === 'string' ? r.kind : 'story', 'default': d, range: range };
       I.known.flg_[id] = 1;
     });
-    each(recs.qst_, function (r, id) { if (isObj(r)) { I.quests[id] = questShape(r); I.known.qst_[id] = 1; } });
+    each(recs.qst_, function (r, id) { if (isObj(r)) { I.quests[id] = questShape(r, id); I.known.qst_[id] = 1; } });
     each(recs.dlg_, function (r, id) { if (isObj(r)) { I.dialogues[id] = copy(r); I.known.dlg_[id] = 1; } });
     // Phase 4: story.npcDialogue maps a person to pages [{cond, dlg}]; the highest passing page decides what they say.
     each(story.npcDialogue, function (list, npc) { if (Array.isArray(list)) I.npcDialogue[npc] = copy(list); });

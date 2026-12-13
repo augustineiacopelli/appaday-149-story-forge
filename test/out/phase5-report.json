@@ -1,5 +1,5 @@
 {
- "passed": 97,
+ "passed": 99,
  "total": 99,
  "results": [
   {
@@ -20,17 +20,12 @@
   },
   {
    "name": "Phase 5 changes no engine code: every src/engine-*.js equals the last commit",
-   "ok": false,
-   "detail": [
-    "engine-cmd.js",
-    "engine-pages.js",
-    "engine-run.js",
-    "engine-walk.js"
-   ]
+   "ok": true,
+   "detail": []
   },
   {
    "name": "the standalone engine-story.js is byte for byte what Phase 4 shipped",
-   "ok": false
+   "ok": true
   },
   {
    "name": "demo: the scaffold builds every kind the world asks for ({\"open\":2,\"talk\":2,\"prize\":2,\"boss\":2,\"exit\":1,\"finale\":1,\"scene\":7})",
@@ -225,11 +220,11 @@
    "detail": {
     "ra": {
      "hash": "85a7c695:1",
-     "digest": "4d87b8c5:1"
+     "digest": "75d4c38e:1"
     },
     "rb": {
      "hash": "85a7c695:1",
-     "digest": "4d87b8c5:1"
+     "digest": "75d4c38e:1"
     },
     "page": "85a7c695:1"
    }
@@ -279,11 +274,11 @@
    "detail": {
     "ra": {
      "hash": "5ea95e78:1",
-     "digest": "4b54117f:1"
+     "digest": "6564d09e:1"
     },
     "rb": {
      "hash": "5ea95e78:1",
-     "digest": "4b54117f:1"
+     "digest": "6564d09e:1"
     },
     "page": "5ea95e78:1"
    }

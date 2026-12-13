@@ -68,6 +68,16 @@
       { key: 'item', label: 'Item', type: 'ref', refPrefix: ['itm_', 'eqp_'], required: true },
       { key: 'qty', label: 'Quantity', type: 'int', min: 1, max: 99 }
     ] },
+    { key: 'objectives', label: 'Objectives', type: 'list', itemLabel: 'Objective', help: 'What the player must do before the giver takes the quest in. Defeat a troop a number of times, hold an item, or speak with a person. Empty means the giver takes it in at once.', of: [
+      { key: 'type', label: 'Type', type: 'enum', values: ['defeat', 'collect', 'talk'], required: true },
+      { key: 'trp', label: 'Troop', type: 'ref', refPrefix: 'trp_' },
+      { key: 'count', label: 'Times', type: 'int', min: 1, max: 99 },
+      { key: 'itm', label: 'Item', type: 'ref', refPrefix: ['itm_', 'eqp_'] },
+      { key: 'qty', label: 'Quantity', type: 'int', min: 1, max: 99 },
+      { key: 'from', label: 'Dropped by', type: 'ref', refPrefix: 'trp_' },
+      { key: 'chance', label: 'Drop chance', type: 'num', min: 0, max: 1 },
+      { key: 'npc', label: 'Person', type: 'ref', refPrefix: 'npc_' }
+    ] },
     { key: 'notes', label: 'Note', type: 'longtext', max: 1200 }
   ];
   Kit.codex.register({ name: STORY.TYPES['qst_'].name, prefix: 'qst_', label: STORY.TYPES['qst_'].label, ns: 'story', forge: STORY.FORGE, group: 'story', dependsOn: [], fields: U.clone(STORY.ENVELOPE_FIELDS).concat(QUEST_FIELDS) });
@@ -128,6 +138,49 @@
     if (typeof q.giver === 'string' && q.giver) body.giver = q.giver;
     return body;
   }
+  // ---------------------------------------------------------------- objectives
+  // A side quest the world builds has nothing to do between accepting and turning in until it has objectives. The default is
+  // built from the seed's own text: a fight quest names the creatures ("Ashling Rats"), so the objective is to defeat the
+  // ordinary troop that holds them, a couple of times. Nothing is guessed beyond that; a seed that names no troop gets no
+  // objectives and the check says so. An author's objectives, including an emptied list, are never touched.
+  function plainName(n) { return String(n || '').toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim(); }
+  Q.defaultObjectives = function (q, b) {
+    b = b || cur();
+    var text = plainName((q.notes || '') + ' ' + (q.name || '')), chs = STORY.chapters(b).map(function (c) { return c.id; }), own = chs.indexOf(q.chapter);
+    var enemies = {};
+    STORY.rules('enm_', b).forEach(function (e) { if (!e.isBoss && e.name) enemies[e.id] = plainName(e.name); });
+    var best = null;
+    STORY.rules('trp_', b).forEach(function (t) {
+      if (!Array.isArray(t.members) || !t.members.length || (t.flags && t.flags.noEscape)) return;
+      var ci = chs.indexOf(t.chapter);
+      if (own >= 0 && ci > own) return;
+      var named = 0, total = 0;
+      t.members.forEach(function (m) {
+        total++;
+        var nm = enemies[m.enm];
+        if (nm && (text.indexOf(nm) >= 0 || text.indexOf(nm + 's') >= 0 || (nm.slice(-1) === 'y' && text.indexOf(nm.slice(0, -1) + 'ies') >= 0))) named++;
+      });
+      if (!named) return;
+      var score = named / total + (ci === own ? 0.5 : 0);
+      if (!best || score > best.score) best = { score: score, trp: t.id };
+    });
+    return best ? [{ type: 'defeat', trp: best.trp, count: 2 }] : [];
+  };
+  // Gives every generated side quest that has no objectives field the default ones. Returns the quests changed.
+  Q.syncObjectives = function (b) {
+    b = b || cur();
+    var R = b && b.story && b.story.records && b.story.records.qst_, done = [];
+    if (!R) return done;
+    Object.keys(R).sort().forEach(function (id) {
+      var q = R[id];
+      if (!q || q.origin !== 'generated' || q.kind !== 'side' || q.objectives !== undefined) return;
+      var o = Q.defaultObjectives(q, b);
+      if (!o.length) return;
+      q.objectives = o; done.push(id);
+    });
+    if (done.length && b === cur()) { Kit.index.invalidate(); Kit.bundle.touch('story-quests'); }
+    return done;
+  };
   // The beats of a free text storyline: one per line, or one per sentence when it is a single paragraph.
   Q.beats = function (text) {
     var t = trim(String(text || '').replace(/\r/g, '')), parts;
@@ -220,6 +273,8 @@
       rep.changed = true;
       if (b === cur()) { Kit.index.invalidate(); Kit.bundle.touch('story-quests'); }
     }
+    rep.objectives = Q.syncObjectives(b);
+    if (rep.objectives.length) rep.changed = true;
     rep.sync = F.sync(b);
     if (rep.sync.changed) rep.changed = true;
     return rep;
@@ -231,6 +286,7 @@
     if (rep.created.length) bits.push(plural(rep.created.length, 'quest') + ' built');
     if (rep.removed.length) bits.push(plural(rep.removed.length, 'quest') + ' dropped');
     if (rep.flagsMade.length) bits.push(plural(rep.flagsMade.length, 'completion flag') + ' made');
+    if (rep.objectives && rep.objectives.length) bits.push(plural(rep.objectives.length, 'quest') + ' given objectives');
     if (rep.sync && rep.sync.created.length) bits.push(plural(rep.sync.created.length, 'flag') + ' made for saves and side quests');
     return (bits.join(', ') || 'Quests brought up to date') + '.';
   };
@@ -328,6 +384,11 @@
     if (rec.giver !== undefined && rec.giver !== null && rec.giver !== '' && (Kit.ids.prefixOf(rec.giver) !== 'npc_' || !STORY.world.get(rec.giver, b))) add('error', 'ref', 'giver', 'The giver ' + rec.giver + ' is not a person in the world.');
     if (rec.chr !== undefined && rec.chr !== null && rec.chr !== '' && (Kit.ids.prefixOf(rec.chr) !== 'chr_' || !STORY.rules('chr_', b).some(function (c) { return c.id === rec.chr; }))) add('error', 'ref', 'chr', 'The character ' + rec.chr + ' is not in the party rules.');
     if (rec.chapter !== undefined && rec.chapter !== null && rec.chapter !== '' && !hasChapter(rec.chapter, b)) add('error', 'ref', 'chapter', 'The chapter ' + rec.chapter + ' is not in the Charter.');
+    if (rec.kind === 'side' && rec.giver && (!Array.isArray(rec.objectives) || !rec.objectives.length)) add('warning', 'no-objectives', 'objectives', 'This side quest has no objectives, so its giver takes it in as soon as it is accepted. Add one in Quest settings.');
+    if (rec.objectives !== undefined) {
+      if (!Array.isArray(rec.objectives)) add('error', 'objectives', 'objectives', 'Objectives must be a list.');
+      else ES.objectives.lint(rec, idx, '').forEach(function (x) { add(x.level, x.code, x.path.replace(/^\./, ''), x.message); });
+    }
     if (rec.rewards !== undefined) {
       if (!Array.isArray(rec.rewards)) add('error', 'rewards', 'rewards', 'Rewards must be a list.');
       else rec.rewards.forEach(function (r, i) {
@@ -400,6 +461,7 @@
       if (patch.name !== undefined) q.name = trim(patch.name);
       if (patch.notes !== undefined) q.notes = String(patch.notes);
       ['chapter', 'giver', 'chr', 'completeFlag'].forEach(function (k) { if (patch[k] !== undefined) { if (patch[k] === null || patch[k] === '') delete q[k]; else q[k] = patch[k]; } });
+      if (patch.objectives !== undefined) q.objectives = (Array.isArray(patch.objectives) ? patch.objectives : []).filter(U.isObj).map(function (o) { return U.clone(o); });
       if (patch.rewards !== undefined) q.rewards = (Array.isArray(patch.rewards) ? patch.rewards : []).map(function (r) { return U.isObj(r) ? (isInt(r.qty) ? { item: r.item, qty: r.qty } : { item: r.item }) : r; });
     }, b);
   };

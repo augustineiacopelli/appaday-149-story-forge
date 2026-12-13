@@ -7,12 +7,12 @@
    "ok": true,
    "detail": [
     6692,
-    16119,
-    26094,
-    42810,
-    59195,
-    83870,
-    145341
+    16162,
+    26137,
+    44163,
+    61440,
+    86115,
+    154729
    ]
   },
   {
@@ -538,7 +538,7 @@
   {
    "name": "a whole playthrough replays byte for byte in two vm contexts (effects, state hashes, final state, saved flags)",
    "ok": true,
-   "detail": 4850
+   "detail": 4863
   },
   {
    "name": "the four continent fixture: 14 gate keys bound, 6 chapters, same index and playthrough in two contexts",

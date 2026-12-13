@@ -1,6 +1,6 @@
 {
   "forge": 149,
-  "bundleHash": "336a39efe4a3cac383a76817edb820ed25da49cc8acbd2d8b0e0df607af0d041",
+  "bundleHash": "0a0c485559bc69a87b1cc11d72f0936d6891d2c577ce5897f81e2973ec7f23eb",
   "storyVersion": "1.0.0",
   "generator": {
     "name": "appaday-149-story",
@@ -13,7 +13,7 @@
     "generatorVersion": "1.0.0",
     "seed": 42
   },
-  "exportedAt": "2026-12-09T16:20:19.465Z",
+  "exportedAt": "2026-12-13T01:45:23.202Z",
   "created": [
     "flg_flg_done_sdq_frozen_lantern_l6q4_cso1",
     "flg_flg_done_sdq_lost_ring_r3q1_1ma5",
@@ -69,11 +69,17 @@
     "dlg_dlg_quest_qst_qst_main_chp_the_sunken_co_7swq",
     "dlg_dlg_quest_qst_qst_side_sdq_frozen_lanter_q3h3",
     "dlg_dlg_quest_qst_qst_side_sdq_lost_ring_r3q_ri53",
-    "dlg_dlg_role_guard_chp_the_far_shore_izf4_ojf0",
-    "dlg_dlg_role_guard_chp_the_frost_reach_f7k1_bc2g",
+    "dlg_dlg_role_guard_chp_the_far_shore_izf4_2_9g1c",
+    "dlg_dlg_role_guard_chp_the_far_shore_izf4_3_j50m",
+    "dlg_dlg_role_guard_chp_the_frost_reach_f7k1_gaek",
+    "dlg_dlg_role_guard_chp_the_frost_reach_f7k1_mwy7",
     "dlg_dlg_role_guard_chp_the_last_light_l9t3_2nsj",
+    "dlg_dlg_role_guard_chp_the_last_light_l9t3_3_r53j",
+    "dlg_dlg_role_guard_chp_the_lowlands_auem_1_spd8",
     "dlg_dlg_role_guard_chp_the_lowlands_auem_brsk",
+    "dlg_dlg_role_guard_chp_the_marches_m4r2_3_ze2t",
     "dlg_dlg_role_guard_chp_the_marches_m4r2_l9tr",
+    "dlg_dlg_role_guard_chp_the_sunken_coast_s2c9_9pc3",
     "dlg_dlg_role_guard_chp_the_sunken_coast_s2c9_p42c",
     "dlg_dlg_role_innkeeper_chp_the_far_shore_izf_ou5n",
     "dlg_dlg_role_innkeeper_chp_the_frost_reach_f_88gx",
@@ -87,12 +93,42 @@
     "dlg_dlg_role_priest_chp_the_lowlands_auem_qafy",
     "dlg_dlg_role_priest_chp_the_marches_m4r2_sv0x",
     "dlg_dlg_role_priest_chp_the_sunken_coast_s2c_hk0w",
+    "dlg_dlg_role_resident_chp_the_far_shore_izf4_39qf",
+    "dlg_dlg_role_resident_chp_the_far_shore_izf4_3sxt",
+    "dlg_dlg_role_resident_chp_the_far_shore_izf4_nxgx",
     "dlg_dlg_role_resident_chp_the_far_shore_izf4_oz6f",
-    "dlg_dlg_role_resident_chp_the_frost_reach_f7_lv82",
+    "dlg_dlg_role_resident_chp_the_far_shore_izf4_pn5z",
+    "dlg_dlg_role_resident_chp_the_far_shore_izf4_psdb",
+    "dlg_dlg_role_resident_chp_the_frost_reach_f7_5y4c",
+    "dlg_dlg_role_resident_chp_the_frost_reach_f7_6apz",
+    "dlg_dlg_role_resident_chp_the_frost_reach_f7_i1og",
+    "dlg_dlg_role_resident_chp_the_frost_reach_f7_qjk6",
+    "dlg_dlg_role_resident_chp_the_frost_reach_f7_tgbv",
+    "dlg_dlg_role_resident_chp_the_frost_reach_f7_xa9j",
+    "dlg_dlg_role_resident_chp_the_last_light_l9t_0s23",
+    "dlg_dlg_role_resident_chp_the_last_light_l9t_2y5r",
+    "dlg_dlg_role_resident_chp_the_last_light_l9t_57ei",
+    "dlg_dlg_role_resident_chp_the_last_light_l9t_9upz",
     "dlg_dlg_role_resident_chp_the_last_light_l9t_nvho",
+    "dlg_dlg_role_resident_chp_the_last_light_l9t_yzre",
+    "dlg_dlg_role_resident_chp_the_lowlands_auem_0tpi",
+    "dlg_dlg_role_resident_chp_the_lowlands_auem_2u12",
+    "dlg_dlg_role_resident_chp_the_lowlands_auem_9a76",
+    "dlg_dlg_role_resident_chp_the_lowlands_auem_aew9",
+    "dlg_dlg_role_resident_chp_the_lowlands_auem_ij1o",
     "dlg_dlg_role_resident_chp_the_lowlands_auem_pfve",
+    "dlg_dlg_role_resident_chp_the_marches_m4r2_3_g98f",
+    "dlg_dlg_role_resident_chp_the_marches_m4r2_4_xfmd",
+    "dlg_dlg_role_resident_chp_the_marches_m4r2_5_ruxi",
+    "dlg_dlg_role_resident_chp_the_marches_m4r2_6_88jx",
+    "dlg_dlg_role_resident_chp_the_marches_m4r2_7_91k5",
     "dlg_dlg_role_resident_chp_the_marches_m4r2_99da",
+    "dlg_dlg_role_resident_chp_the_sunken_coast_s_32ie",
     "dlg_dlg_role_resident_chp_the_sunken_coast_s_4tm7",
+    "dlg_dlg_role_resident_chp_the_sunken_coast_s_6a24",
+    "dlg_dlg_role_resident_chp_the_sunken_coast_s_ine4",
+    "dlg_dlg_role_resident_chp_the_sunken_coast_s_ium9",
+    "dlg_dlg_role_resident_chp_the_sunken_coast_s_r9rr",
     "dlg_dlg_role_shop_armor_chp_the_far_shore_iz_bn9z",
     "dlg_dlg_role_shop_armor_chp_the_frost_reach_x73p",
     "dlg_dlg_role_shop_armor_chp_the_last_light_l_vtyn",
@@ -222,7 +258,7 @@
   "counts": {
     "flg_": 38,
     "qst_": 8,
-    "dlg_": 50,
+    "dlg_": 86,
     "evt_": 50,
     "end_": 1
   },
@@ -230,7 +266,7 @@
     "errors": 0,
     "broken": 0,
     "forward": 0,
-    "warnings": 0
+    "warnings": 2
   },
   "worldCheck": {
     "clean": true,
@@ -241,9 +277,9 @@
     "proven": true,
     "errors": 0,
     "warnings": 22,
-    "worldHash": "8e483ed8b4e80c10",
-    "worldStamp": "8e483ed8b4e80c10",
-    "storyDigest": "02bc60cb:1",
+    "worldHash": "b21456ac940721c5",
+    "worldStamp": "b21456ac940721c5",
+    "storyDigest": "ce9bb9c2:1",
     "cards": [
       {
         "key": "references",
@@ -317,7 +353,7 @@
       "ending": "end_end_1_delivered_vlh4"
     },
     "softlocks": 0,
-    "digest": "02bc60cb:1"
+    "digest": "ce9bb9c2:1"
   },
   "day150": {
     "contract": 1,
@@ -329,8 +365,8 @@
         "global": "ENGINE_RENDER",
         "owner": 147,
         "version": "1.0.0",
-        "bytes": 222224,
-        "sha256": "a0bd495cd498092b02034619f6ea390e94e9ab013c0c31ee61234f50bd2a50b8"
+        "bytes": 221898,
+        "sha256": "543e734d0f65cfcda506deb8b98b0a292e8a6ce2c49f66069d28e9860439f771"
       },
       {
         "key": "audio",
@@ -347,8 +383,8 @@
         "global": "ENGINE_WORLD",
         "owner": 148,
         "version": "1.0.0",
-        "bytes": 171086,
-        "sha256": "31e79fc9424c2c6aab2bc4a5a3e5db6aec38e69aa6aada73eaaabed686ccebaa"
+        "bytes": 173669,
+        "sha256": "3d49eed422dd890bef8e67f72800a4c4f84b5f9a9e234d743635cffa7202ac59"
       },
       {
         "key": "battle",
@@ -356,8 +392,8 @@
         "global": "ENGINE_BATTLE",
         "owner": 146,
         "version": "1.0.0",
-        "bytes": 64358,
-        "sha256": "2f522032c65afb8b9497a4d79b388766a42e0691fd612a2e3ce835caf46b67fa"
+        "bytes": 69674,
+        "sha256": "1e17a93bd3abfde3c41bfb61d460e22ff9b1a20a38d3395bba3db3abd87ce683"
       },
       {
         "key": "story",
@@ -365,8 +401,8 @@
         "global": "ENGINE_STORY",
         "owner": 149,
         "version": "1.0.0",
-        "bytes": 145705,
-        "sha256": "0428b9144ee4b81d2c5bbc18ac110170247552b178486a88627a2908099f674e"
+        "bytes": 155093,
+        "sha256": "5e328c4b6b38c0e712a588db757d288180b32dc5405c0d2c60adf7b8b63c293a"
       }
     ],
     "loadOrder": [
@@ -1007,7 +1043,7 @@
       "file": "engine-render.js",
       "version": "1.0.0",
       "owner": 147,
-      "sha256": "a0bd495cd498092b02034619f6ea390e94e9ab013c0c31ee61234f50bd2a50b8"
+      "sha256": "543e734d0f65cfcda506deb8b98b0a292e8a6ce2c49f66069d28e9860439f771"
     },
     {
       "key": "audio",
@@ -1023,7 +1059,7 @@
       "file": "engine-world.js",
       "version": "1.0.0",
       "owner": 148,
-      "sha256": "31e79fc9424c2c6aab2bc4a5a3e5db6aec38e69aa6aada73eaaabed686ccebaa"
+      "sha256": "3d49eed422dd890bef8e67f72800a4c4f84b5f9a9e234d743635cffa7202ac59"
     },
     {
       "key": "battle",
@@ -1031,7 +1067,7 @@
       "file": "engine-battle.js",
       "version": "1.0.0",
       "owner": 146,
-      "sha256": "2f522032c65afb8b9497a4d79b388766a42e0691fd612a2e3ce835caf46b67fa"
+      "sha256": "1e17a93bd3abfde3c41bfb61d460e22ff9b1a20a38d3395bba3db3abd87ce683"
     },
     {
       "key": "story",
@@ -1039,7 +1075,7 @@
       "file": "engine-story.js",
       "version": "1.0.0",
       "owner": 149,
-      "sha256": "0428b9144ee4b81d2c5bbc18ac110170247552b178486a88627a2908099f674e"
+      "sha256": "5e328c4b6b38c0e712a588db757d288180b32dc5405c0d2c60adf7b8b63c293a"
     }
   ],
   "loadOrder": [

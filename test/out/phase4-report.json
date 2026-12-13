@@ -1,6 +1,6 @@
 {
- "passed": 70,
- "total": 70,
+ "passed": 71,
+ "total": 71,
  "results": [
   {
    "name": "the four new sources exist and are pure ASCII",
@@ -133,12 +133,12 @@
    "ok": true
   },
   {
-   "name": "expected: 42 role greetings and 8 quest dialogues, none built yet",
+   "name": "expected: 78 role conversations and 8 quest dialogues, none built yet",
    "ok": true,
    "detail": {
     "by": {
      "role": {
-      "want": 42,
+      "want": 78,
       "have": 0
      },
      "quest": {
@@ -146,18 +146,23 @@
       "have": 0
      }
     },
-    "total": 50,
-    "missing": 50,
+    "total": 86,
+    "missing": 86,
     "pagesTodo": 87
    }
   },
   {
-   "name": "the scaffold builds 50 dialogues and gives all 87 people pages",
+   "name": "the scaffold builds 86 dialogues and gives all 87 people pages",
    "ok": true,
    "detail": {
-    "c": 50,
+    "c": 86,
     "n": 87
    }
+  },
+  {
+   "name": "people of the same role on the same map are dealt different conversations",
+   "ok": true,
+   "detail": 0
   },
   {
    "name": "every Day 148 role has a greeting in its own chapter, shared by everyone of that role",
@@ -166,7 +171,7 @@
   {
    "name": "a person gets pages from their own chapter onward: the first always open, later ones on a chapter gate",
    "ok": true,
-   "detail": "[{\"key\":\"role|chp_the_lowlands_auem\",\"origin\":\"generated\",\"dlg\":\"dlg_dlg_role_guard_chp_the_lowlands_auem_brsk\"},{\"key\":\"role|chp_the_marches_m4r2\",\"origin\":\"generated\",\"dlg\":\"dlg_dlg_role_guard_chp_the_marches_m4r2_l9tr\",\"cond\":{\"op\":\"chapter\",\"chp\":\"chp_the_marches_m4r2\",\"cmp\":\"gte\"}},{\"key\":\"role"
+   "detail": "[{\"key\":\"role|chp_the_lowlands_auem\",\"origin\":\"generated\",\"dlg\":\"dlg_dlg_role_guard_chp_the_lowlands_auem_brsk\"},{\"key\":\"role|chp_the_marches_m4r2\",\"origin\":\"generated\",\"dlg\":\"dlg_dlg_role_guard_chp_the_marches_m4r2_3_ze2t\",\"cond\":{\"op\":\"chapter\",\"chp\":\"chp_the_marches_m4r2\",\"cmp\":\"gte\"}},{\"key\":\"ro"
   },
   {
    "name": "every quest with a giver has a quest dialogue, pages on the giver tied to its stages",
@@ -215,7 +220,7 @@
    }
   },
   {
-   "name": "the Demo story builds 16 dialogues for 35 people with no problems, and a second run is a no op",
+   "name": "the Demo story builds 28 dialogues for 35 people with no problems, and a second run is a no op",
    "ok": true,
    "detail": []
   },
@@ -300,7 +305,7 @@
    "ok": true
   },
   {
-   "name": "the build button builds 50 dialogues and 87 people, with the stats chips showing it",
+   "name": "the build button builds 86 dialogues and 87 people, with the stats chips showing it",
    "ok": true
   },
   {
@@ -362,7 +367,7 @@
    "detail": []
   },
   {
-   "name": "the Draft carries 50 dialogues and every person's pages",
+   "name": "the Draft carries 86 dialogues and every person's pages",
    "ok": true
   },
   {

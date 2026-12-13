@@ -271,7 +271,7 @@
   function chapterOptions(blank) { return [['', blank]].concat(STORY.chapters().map(function (c) { return [c.id, c.name || c.id]; })); }
   function settingsDialog(rec) {
     var isNew = !rec, v = { giver: rec && rec.giver || '', flag: rec && rec.completeFlag || '' }, rewards = clone(rec && rec.rewards || []);
-    var name, kind, chapter, notes, msg, rwHost;
+    var name, kind, chapter, notes, msg, rwHost, obHost, objs = clone(rec && rec.objectives || []);
     Kit.ui.dialog({
       title: isNew ? 'Add a quest' : 'Quest settings',
       body: function (body) {
@@ -307,6 +307,42 @@
             });
           };
           paint();
+          // Objectives: what the player must do before the giver takes the quest in. The giver's turn in choice stays hidden until
+          // every one is met. A defeat counts wins against a troop while the quest is open, a collect holds an item (optionally
+          // dropped by a troop while the quest is open, so it appears only for this quest), and a talk needs one person spoken with.
+          obHost = el('div', 'qs-rewards');
+          var paintObj = function () {
+            U.clear(obHost);
+            objs.forEach(function (o, i) {
+              var row = el('div', 'cu-leaf'), tp = selectOf([['defeat', 'Defeat a troop'], ['collect', 'Collect an item'], ['talk', 'Speak with a person']], o.type || 'defeat', 'Objective type');
+              tp.addEventListener('change', function () { objs[i] = { type: tp.value }; paintObj(); });
+              row.appendChild(tp);
+              if (o.type === 'collect') {
+                row.appendChild(pickBtn('Item', o.itm || '', 'Choose an item', 'itm_', 'Item to collect', function (x) { o.itm = x; }));
+                var q3 = el('input', 'inp cu-num'); q3.type = 'number'; q3.step = '1'; q3.min = '1'; q3.max = '99'; q3.value = o.qty === undefined ? 1 : o.qty; q3.setAttribute('aria-label', 'How many');
+                q3.addEventListener('change', function () { o.qty = Number(q3.value); });
+                row.appendChild(q3);
+                row.appendChild(pickBtn('Dropped by', o.from || '', 'Dropped by (optional)', 'trp_', 'Troop that may drop it', function (x) { o.from = x; }));
+                var ch3 = el('input', 'inp cu-num'); ch3.type = 'number'; ch3.step = '0.05'; ch3.min = '0'; ch3.max = '1'; ch3.value = o.chance === undefined ? 1 : o.chance; ch3.setAttribute('aria-label', 'Drop chance, 0 to 1');
+                ch3.addEventListener('change', function () { o.chance = Number(ch3.value); });
+                row.appendChild(ch3);
+              } else if (o.type === 'talk') {
+                row.appendChild(pickBtn('Person', o.npc || '', 'Choose a person', 'npc_', 'Person to speak with', function (x) { o.npc = x; }));
+              } else {
+                o.type = 'defeat';
+                row.appendChild(pickBtn('Troop', o.trp || '', 'Choose a troop', 'trp_', 'Troop to defeat', function (x) { o.trp = x; }));
+                var q4 = el('input', 'inp cu-num'); q4.type = 'number'; q4.step = '1'; q4.min = '1'; q4.max = '99'; q4.value = o.count === undefined ? 1 : o.count; q4.setAttribute('aria-label', 'How many times');
+                q4.addEventListener('change', function () { o.count = Number(q4.value); });
+                row.appendChild(q4);
+              }
+              row.appendChild(UI().button('Remove', 'trash', 'btn-ghost', function () { objs.splice(i, 1); paintObj(); }));
+              obHost.appendChild(row);
+            });
+            if (!objs.length) obHost.appendChild(el('p', 'muted', 'No objectives. The giver takes the quest in as soon as it is accepted.'));
+            obHost.appendChild(UI().button('Add objective', 'plus', 'btn-ghost', function () { objs.push({ type: 'defeat', count: 1 }); paintObj(); }));
+          };
+          paintObj();
+          body.appendChild(field('Objectives', obHost, 'Hold items on a quest with Collect, and the giver takes them in. Make a key item in the Codex for each one that should exist only for this quest.'));
           body.appendChild(field('Rewards', rwHost));
           notes = el('textarea', 'inp'); notes.value = rec.notes || ''; notes.maxLength = 1200; notes.setAttribute('aria-label', 'Note');
           body.appendChild(field('Note', notes));
@@ -318,10 +354,11 @@
         { label: isNew ? 'Add quest' : 'Save', kind: 'primary', onClick: function () {
           var res;
           if (isNew) res = Q.add({ name: name.value, kind: kind.value, chapter: chapter.value || undefined, giver: v.giver || undefined });
-          else res = Q.update(rec.id, { name: name.value, chapter: chapter.value || null, giver: v.giver || null, completeFlag: v.flag || null, rewards: rewards, notes: notes.value });
+          else res = Q.update(rec.id, { name: name.value, chapter: chapter.value || null, giver: v.giver || null, completeFlag: v.flag || null, objectives: objs, rewards: rewards, notes: notes.value });
           if (!res.ok) { showMsg(msg, res); return false; }
           if (isNew) { st.open[res.record.id] = true; st.filter = 'all'; }
-          Kit.ui.toast(isNew ? 'Quest added.' : 'Quest saved.', 'ok');
+          if (!isNew && STORY.flags && STORY.flags.sync) STORY.flags.sync();
+          Kit.ui.toast(isNew ? 'Quest added.' : 'Quest saved. Press Update dialogue on the Dialogue tab so the giver asks for the objectives.', 'ok', isNew ? undefined : 6000);
           redraw();
         } }
       ]
@@ -362,6 +399,7 @@
     if (q.chr) kvp.push(['Character', esc(nameOf(q.chr, q.chr))]);
     if (q.chapter) kvp.push(['Chapter', esc(chName(q.chapter))]);
     kvp.push(['Completion flag', q.completeFlag ? esc(nameOf(q.completeFlag, q.completeFlag)) : '<span class="muted">none</span>']);
+    if (Array.isArray(q.objectives) && q.objectives.length) kvp.push(['Objectives', esc(q.objectives.map(function (o) { return o.type === 'defeat' ? 'Defeat ' + nameOf(o.trp, 'a troop') + (o.count > 1 ? ' x' + o.count : '') : o.type === 'collect' ? 'Collect ' + (o.qty > 1 ? o.qty + ' ' : '') + nameOf(o.itm, 'an item') : 'Speak with ' + nameOf(o.npc, 'someone'); }).join(', '))]);
     if (Array.isArray(q.rewards) && q.rewards.length) kvp.push(['Rewards', esc(q.rewards.map(function (r) { return (r.qty > 1 ? r.qty + ' x ' : '') + nameOf(r.item, r.item); }).join(', '))]);
     var reads = Array.isArray(q.reads) ? q.reads : [];
     kvp.push(['Reads', reads.length ? esc(reads.map(function (f) { return nameOf(f, f); }).join(', ')) : '<span class="muted">no flags</span>']);
