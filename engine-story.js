@@ -2243,7 +2243,7 @@ var ENGINE_STORY = (function () {
     st = hostChain(game, st, { chapter: null, map: null, battles: [], queue: [] }, hooks, out);
     return hostResult(st, out);
   }
-  function hostPlay(game, st, mv, hooks) {
+  function hostPlay(game, st, mv, hooks, assume) {
     var out = { steps: [], faults: [] };
     if (!isObj(mv) || (mv.by !== 'dialogue' && !(mv.evt && game.idx.events[mv.evt]))) { out.error = { code: 'move', message: 'That is not a move.' }; return hostResult(st, out); }
     if (st.run || st.ending) { out.error = { code: 'busy', message: st.ending ? 'The game has ended.' : 'An event is running.' }; return hostResult(st, out); }
@@ -2251,7 +2251,7 @@ var ENGINE_STORY = (function () {
     if (mv.evt) ctx.evt = mv.evt;
     if (mv.npc) ctx.npc = mv.npc;
     if (hostCall(hooks, 'begin', copy(ctx)) === false) { out.error = { code: 'stopped', message: 'The host stopped before the move.' }; return hostResult(st, out); }
-    var o = mv.by === 'dialogue' ? hostDrive(game, dlTalk(st = S.objectives.satisfied(st, game.pidx), mv.npc, game.pidx), true, hooks, ctx, rec, out.faults) : hostDrive(game, start(st, mv.evt, game.pidx), false, hooks, ctx, rec, out.faults);
+    var o = mv.by === 'dialogue' ? hostDrive(game, dlTalk(assume ? (st = S.objectives.satisfied(st, game.pidx)) : st, mv.npc, game.pidx), true, hooks, ctx, rec, out.faults) : hostDrive(game, start(st, mv.evt, game.pidx), false, hooks, ctx, rec, out.faults);
     if (o.error) { out.error = o.error; return hostResult(o.state || st, out); }
     out.steps.push(hostStep(ctx, rec));
     if (o.gameover) { out.gameover = true; return hostResult(o.state, out); }
@@ -2298,7 +2298,7 @@ var ENGINE_STORY = (function () {
       if (FORCED[s.by]) { fail = { code: 'diverged', at: cur, message: 'Step ' + (cur + 1) + ' is a forced ' + s.by + ' event, but no move led to it.' }; break; }
       for (i = 0; i < avail.length && !mv; i++) if (avail[i].by === s.by && (avail[i].evt || null) === (s.evt || null) && (avail[i].npc || null) === (s.npc || null)) mv = avail[i];
       if (!mv) { fail = { code: 'unavailable', at: cur, message: 'Step ' + (cur + 1) + ' (' + s.by + ' ' + (s.evt || s.npc) + ') is not a move the player can make here.' }; break; }
-      var r = hostPlay(game, st, mv, hooks);
+      var r = hostPlay(game, st, mv, hooks, true);
       take(r); st = r.state;
     }
     // Comparing what ran with the path itself checks the recorded choices and battles too, not just the starts.
