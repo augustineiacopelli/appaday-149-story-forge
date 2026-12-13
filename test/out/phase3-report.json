@@ -1,5 +1,5 @@
 {
- "passed": 94,
+ "passed": 95,
  "total": 95,
  "results": [
   {
@@ -137,11 +137,8 @@
   },
   {
    "name": "Q.check finds nothing wrong with any generated quest",
-   "ok": false,
-   "detail": [
-    "The lost ring warning This side quest has no objectives, so its giver takes it in as soon as it is accepted. Add one in Quest settings.",
-    "The frozen lantern warning This side quest has no objectives, so its giver takes it in as soon as it is accepted. Add one in Quest settings."
-   ]
+   "ok": true,
+   "detail": []
   },
   {
    "name": "Kit validation reports no error or broken reference for story quests",

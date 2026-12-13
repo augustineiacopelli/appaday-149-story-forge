@@ -54,6 +54,8 @@ Events can run scenes. The command vocabulary gained card (a full screen text ca
 
 ## Recent additions
 
+Quest objectives. A side quest can require defeating a troop a number of times, collecting an item, or speaking with a person, and its giver will not take the quest in until every objective is met. Quest settings has an Objectives editor, Update quests gives generated side quests a default objective when the quest text names an enemy, and Update dialogue adds a recap line and the gated turn in. Counters live in generated flags, so saves carry them. A collect objective can name a troop that may drop the item while the quest is open, which makes the item appear only once. Story checks warn about a side quest with a giver and no objectives.
+
 Town names. Role greetings name the chapter's start town, and Update dialogue rewords generated greetings that still carry the chapter name. People of one role on one map get different conversations.
 
 Recruits. A character with Joins in chapter set in Day 146 meets the party in that chapter's start town through a generated recruit event.

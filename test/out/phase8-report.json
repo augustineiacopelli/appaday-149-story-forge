@@ -21,7 +21,7 @@
   },
   {
     "name": "the whole engine fence keeps the rules with the host in it: no randomness, clocks, eval, for in, timers, network, host globals, or other engines",
-    "ok": false,
+    "ok": true,
     "detail": []
   },
   {
@@ -40,7 +40,7 @@
       "engine-audio.js 4b77f7e5",
       "engine-world.js 3d49eed4",
       "engine-battle.js 1e17a93b",
-      "engine-story.js 5acaa611"
+      "engine-story.js 5e328c4b"
     ]
   },
   {

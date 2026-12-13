@@ -5,8 +5,8 @@
     "bundleId": "bnd_fourcontinents",
     "title": "Four Continents",
     "createdAt": "2026-10-01T18:12:57.020Z",
-    "updatedAt": "2026-12-13T01:42:44.555Z",
-    "contentHash": "52d4cca5b584c6f41978a3a131d9db3c9fd8139da09fcebe1ec86018d9e21465",
+    "updatedAt": "2026-12-13T01:45:23.128Z",
+    "contentHash": "0a0c485559bc69a87b1cc11d72f0936d6891d2c577ce5897f81e2973ec7f23eb",
     "opened": [
       "charter",
       "rules",
@@ -35,7 +35,7 @@
       },
       "149": {
         "status": "final",
-        "exportedAt": "2026-12-13T01:42:44.555Z",
+        "exportedAt": "2026-12-13T01:45:23.128Z",
         "storyVersion": "1.0.0",
         "engineVersion": "1.0.0",
         "charterVersion": 1,

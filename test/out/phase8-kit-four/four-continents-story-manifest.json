@@ -1,6 +1,6 @@
 {
   "forge": 149,
-  "bundleHash": "52d4cca5b584c6f41978a3a131d9db3c9fd8139da09fcebe1ec86018d9e21465",
+  "bundleHash": "0a0c485559bc69a87b1cc11d72f0936d6891d2c577ce5897f81e2973ec7f23eb",
   "storyVersion": "1.0.0",
   "generator": {
     "name": "appaday-149-story",
@@ -13,7 +13,7 @@
     "generatorVersion": "1.0.0",
     "seed": 42
   },
-  "exportedAt": "2026-12-13T01:42:44.622Z",
+  "exportedAt": "2026-12-13T01:45:23.202Z",
   "created": [
     "flg_flg_done_sdq_frozen_lantern_l6q4_cso1",
     "flg_flg_done_sdq_lost_ring_r3q1_1ma5",
@@ -401,8 +401,8 @@
         "global": "ENGINE_STORY",
         "owner": 149,
         "version": "1.0.0",
-        "bytes": 155086,
-        "sha256": "5acaa611fdda7d6b9816555695f74a174e603465759ab4e1b8dc8734fcc81e4b"
+        "bytes": 155093,
+        "sha256": "5e328c4b6b38c0e712a588db757d288180b32dc5405c0d2c60adf7b8b63c293a"
       }
     ],
     "loadOrder": [
@@ -1075,7 +1075,7 @@
       "file": "engine-story.js",
       "version": "1.0.0",
       "owner": 149,
-      "sha256": "5acaa611fdda7d6b9816555695f74a174e603465759ab4e1b8dc8734fcc81e4b"
+      "sha256": "5e328c4b6b38c0e712a588db757d288180b32dc5405c0d2c60adf7b8b63c293a"
     }
   ],
   "loadOrder": [

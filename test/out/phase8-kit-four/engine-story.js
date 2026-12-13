@@ -1,6 +1,6 @@
 /* Story Forge ENGINE:STORY, engine version 1.0.0
  * Forge 149 (AppADay 149). Declares one global, ENGINE_STORY. No dependencies; reads no host global. */
-/* Bundle hash 52d4cca5b584c6f41978a3a131d9db3c9fd8139da09fcebe1ec86018d9e21465 */
+/* Bundle hash 0a0c485559bc69a87b1cc11d72f0936d6891d2c577ce5897f81e2973ec7f23eb */
 // === ENGINE:STORY BEGIN ===
 // Story Forge interpreter (AppADay 149). Declares one global, ENGINE_STORY, and reads no host global: no window, no
 // document, no Kit, and no other engine. Day 150 loads engine-story.js after engine-render.js, engine-audio.js, and
@@ -1471,7 +1471,7 @@ var ENGINE_STORY = (function () {
     }
     return out;
   }
-  S.objectives = { TYPES: Object.keys(OBJ_TYPES), flagId: objFlagId, cond: objCond, record: objRecord, drops: objDrops, progress: objProgress, lint: objLint, open: objOpen };
+  S.objectives = { TYPES: ['defeat', 'collect', 'talk'], flagId: objFlagId, cond: objCond, record: objRecord, drops: objDrops, progress: objProgress, lint: objLint, open: objOpen };
 
   // ---------------------------------------------------------------- the walk (Phase 7)
   // A deterministic search over abstract story states that proves what a story can and cannot reach. It plays the real

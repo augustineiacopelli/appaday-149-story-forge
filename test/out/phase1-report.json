@@ -1,5 +1,5 @@
 {
- "passed": 84,
+ "passed": 85,
  "total": 85,
  "results": [
   {
@@ -12,7 +12,7 @@
     44163,
     61440,
     86115,
-    154722
+    154729
    ]
   },
   {
@@ -21,7 +21,7 @@
   },
   {
    "name": "the whole fence keeps the rules: no randomness, clocks, eval, for in, timers, host globals, and Object.keys only in util.keys",
-   "ok": false,
+   "ok": true,
    "detail": []
   },
   {
