@@ -909,7 +909,18 @@ var ENGINE_BATTLE = (function () {
         if (v > bestV) { bestV = v; best = { type: 'command', actor: u.uid, cmd: c.key, abl: a.id, target: target.uid }; }
       });
     });
-    return best || { type: 'command', actor: u.uid, cmd: 'attack', abl: '_attack', target: target.uid };
+    if (best) return best;
+    // A ready Limit replaces the Attack row. When that Limit is a heal or support move nothing above chose it, and an attack
+    // the menu does not offer would be rejected every turn, so use the first move the menu does offer.
+    if (!aw.commands.some(function (c) { return c.abls.some(function (x) { return x.id === '_attack' && x.ok; }); })) {
+      var fb = null;
+      aw.commands.forEach(function (c) { if (fb || c.key === 'flee' || c.key === 'item') return; c.abls.forEach(function (x) { if (!fb && x.ok && ablOf(S, x.id)) fb = { key: c.key, abl: ablOf(S, x.id) }; }); });
+      if (fb) {
+        var side = fb.abl.targeting && fb.abl.targeting.side, pick = side === 'foe' ? target : side === 'self' ? u : allies.slice().sort(function (a, b) { return frac(a) - frac(b); })[0];
+        return { type: 'command', actor: u.uid, cmd: fb.key, abl: fb.abl.id, target: (pick || u).uid };
+      }
+    }
+    return { type: 'command', actor: u.uid, cmd: 'attack', abl: '_attack', target: target.uid };
   }
   function policyInput(S, policy) {
     var u = unit(S, S.awaiting.actor), ch;
