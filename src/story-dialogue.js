@@ -121,7 +121,8 @@
     var n = rec && rec.nodes, pr = n && n.progress, tu = n && n.turnin, ch = pr && pr.choices;
     if (!pr || !tu || !Array.isArray(ch) || !Array.isArray(tu.lines) || tu.lines[0] !== 'You have my thanks, traveler. I will not forget this.') return false;
     var wants = !!(w.body.nodes.ready), isDone = function (c) { return c && c.text === 'It is done.'; };
-    if (wants) return !n.ready;
+    if (wants && n.ready) { var nb = w.body.nodes, J = JSON.stringify; return J(pr.lines) !== J(nb.progress.lines) || J(n.offer && n.offer.choices) !== J(nb.offer.choices) || J(tu.cmds) !== J(nb.turnin.cmds); }
+    if (wants) return true;
     return ch.length === 3 && isDone(ch[0]) && !!ch[0].cond;
   }
   function roleBody(role, chp, v, b) {
@@ -157,12 +158,18 @@
       nodes.later = { lines: ['I understand. Come back if you change your mind.'] };
       // With objectives the giver only takes the quest in once they are met (a choice's condition hides it until then), and
       // a "what was I to do" choice recaps them. Items the quest asked for are handed over at the turn in.
-      var oc = ES.objectives.cond(STORY.engineIndex(b), q.id), ol = (STORY.engineIndex(b).quests[q.id] || { objectives: [] }).objectives, recap = [], handIn = [];
+      var oc = ES.objectives.cond(STORY.engineIndex(b), q.id), ol = (STORY.engineIndex(b).quests[q.id] || { objectives: [] }).objectives, recap = [], handIn = [], giveOnAccept = [];
       ol.forEach(function (o) {
         if (o.type === 'defeat') recap.push('Defeat ' + nameOf(o.trp, 'them') + (o.count > 1 ? ', ' + o.count + ' times' : '') + '.');
         else if (o.type === 'talk') recap.push('Speak with ' + nameOf(o.npc, 'the person I named') + '.');
-        else { recap.push('Bring me ' + (o.qty > 1 ? o.qty + ' ' : '') + nameOf(o.itm, 'what I asked for') + '.'); handIn.push({ op: 'takeItem', itm: o.itm, qty: o.qty }); }
+        else if (o.type === 'visit') recap.push('Go to ' + nameOf(o.map, 'the place I named') + '.');
+        else if (o.type === 'deliver') { recap.push('Take ' + nameOf(o.itm, 'what I gave you') + ' to ' + nameOf(o.npc, 'the person I named') + '.'); giveOnAccept.push({ op: 'giveItem', itm: o.itm, qty: 1 }); }
+        else {
+          recap.push(o.chest ? 'Find ' + (o.qty > 1 ? o.qty + ' ' : '') + nameOf(o.itm, 'what I asked for') + '. It lies in a chest near here.' : o.buy ? 'Buy ' + nameOf(o.itm, 'what I asked for') + ' from ' + nameOf(o.buy.npc, 'the merchant') + ', then bring it to me.' : 'Bring me ' + (o.qty > 1 ? o.qty + ' ' : '') + nameOf(o.itm, 'what I asked for') + '.');
+          handIn.push({ op: 'takeItem', itm: o.itm, qty: o.qty });
+        }
       });
+      if (giveOnAccept.length) nodes.offer.choices[0].cmds = giveOnAccept.concat(nodes.offer.choices[0].cmds);
       if (oc) {
         // The giver knows from the party's own record, not from their word: while an objective is open the giver names what
         // is left and offers no way to claim the quest; once every objective is met the giver says so and pays on their own.

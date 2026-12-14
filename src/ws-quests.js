@@ -314,7 +314,7 @@
           var paintObj = function () {
             U.clear(obHost);
             objs.forEach(function (o, i) {
-              var row = el('div', 'cu-leaf'), tp = selectOf([['defeat', 'Defeat a troop'], ['collect', 'Collect an item'], ['talk', 'Speak with a person']], o.type || 'defeat', 'Objective type');
+              var row = el('div', 'cu-leaf'), tp = selectOf([['defeat', 'Defeat a troop'], ['collect', 'Collect an item'], ['talk', 'Speak with a person'], ['visit', 'Go to a map'], ['deliver', 'Deliver an item']], o.type || 'defeat', 'Objective type');
               tp.addEventListener('change', function () { objs[i] = { type: tp.value }; paintObj(); });
               row.appendChild(tp);
               if (o.type === 'collect') {
@@ -322,12 +322,33 @@
                 var q3 = el('input', 'inp cu-num'); q3.type = 'number'; q3.step = '1'; q3.min = '1'; q3.max = '99'; q3.value = o.qty === undefined ? 1 : o.qty; q3.setAttribute('aria-label', 'How many');
                 q3.addEventListener('change', function () { o.qty = Number(q3.value); });
                 row.appendChild(q3);
-                row.appendChild(pickBtn('Dropped by', o.from || '', 'Dropped by (optional)', 'trp_', 'Troop that may drop it', function (x) { o.from = x; }));
-                var ch3 = el('input', 'inp cu-num'); ch3.type = 'number'; ch3.step = '0.05'; ch3.min = '0'; ch3.max = '1'; ch3.value = o.chance === undefined ? 1 : o.chance; ch3.setAttribute('aria-label', 'Drop chance, 0 to 1');
-                ch3.addEventListener('change', function () { o.chance = Number(ch3.value); });
-                row.appendChild(ch3);
+                var how = o.chest ? 'chest' : o.buy ? 'buy' : o.from ? 'drop' : 'any';
+                var src = selectOf([['any', 'From anywhere'], ['drop', 'Dropped by a troop'], ['chest', 'Found in a chest'], ['buy', 'Bought from a shopkeeper']], how, 'Where the item comes from');
+                src.addEventListener('change', function () { delete o.from; delete o.chance; delete o.chest; delete o.buy; if (src.value === 'drop') o.chance = 1; if (src.value === 'buy') o.buy = { npc: '', price: 0 }; if (src.value === 'chest') o.chest = { map: '', x: 0, y: 0 }; paintObj(); });
+                row.appendChild(src);
+                if (how === 'drop') {
+                  row.appendChild(pickBtn('Dropped by', o.from || '', 'Dropped by', 'trp_', 'Troop that may drop it', function (x) { o.from = x; }));
+                  var ch3 = el('input', 'inp cu-num'); ch3.type = 'number'; ch3.step = '0.05'; ch3.min = '0'; ch3.max = '1'; ch3.value = o.chance === undefined ? 1 : o.chance; ch3.setAttribute('aria-label', 'Drop chance, 0 to 1');
+                  ch3.addEventListener('change', function () { o.chance = Number(ch3.value); });
+                  row.appendChild(ch3);
+                } else if (how === 'chest') {
+                  var opts = chestChoices(), cur = o.chest && o.chest.map ? o.chest.map + '|' + o.chest.x + '|' + o.chest.y : '';
+                  var cs = selectOf([['', 'Choose a chest']].concat(opts), cur, 'Treasure chest');
+                  cs.addEventListener('change', function () { var p4 = cs.value.split('|'); o.chest = p4.length === 3 ? { map: p4[0], x: Number(p4[1]), y: Number(p4[2]) } : { map: '', x: 0, y: 0 }; });
+                  row.appendChild(cs);
+                } else if (how === 'buy') {
+                  row.appendChild(pickBtn('Shopkeeper', o.buy && o.buy.npc || '', 'Choose a shopkeeper', 'npc_', 'Shopkeeper who sells it', function (x) { o.buy = o.buy || { npc: '', price: 0 }; o.buy.npc = x; }));
+                  var pr = el('input', 'inp cu-num'); pr.type = 'number'; pr.step = '1'; pr.min = '0'; pr.max = '99999'; pr.value = o.buy && o.buy.price !== undefined ? o.buy.price : 0; pr.setAttribute('aria-label', 'Price in gil');
+                  pr.addEventListener('change', function () { o.buy = o.buy || { npc: '', price: 0 }; o.buy.price = Number(pr.value); });
+                  row.appendChild(pr);
+                }
               } else if (o.type === 'talk') {
                 row.appendChild(pickBtn('Person', o.npc || '', 'Choose a person', 'npc_', 'Person to speak with', function (x) { o.npc = x; }));
+              } else if (o.type === 'visit') {
+                row.appendChild(pickBtn('Map', o.map || '', 'Choose a map', 'map_', 'Map to enter', function (x) { o.map = x; }));
+              } else if (o.type === 'deliver') {
+                row.appendChild(pickBtn('Item', o.itm || '', 'Choose an item', 'itm_', 'Item the giver hands over', function (x) { o.itm = x; }));
+                row.appendChild(pickBtn('Person', o.npc || '', 'Choose a person', 'npc_', 'Person who receives it', function (x) { o.npc = x; }));
               } else {
                 o.type = 'defeat';
                 row.appendChild(pickBtn('Troop', o.trp || '', 'Choose a troop', 'trp_', 'Troop to defeat', function (x) { o.trp = x; }));
@@ -363,6 +384,17 @@
         } }
       ]
     });
+  }
+  // Every treasure chest in the world's maps that holds ordinary loot: [[value, label]] as 'map|x|y'.
+  function chestChoices() {
+    var b = Kit.bundle.current(), out = [], maps = b && b.world && b.world.records && b.world.records.map_ ? b.world.records.map_ : {};
+    Object.keys(maps).sort().forEach(function (id) {
+      var m = maps[id];
+      (Array.isArray(m.features) ? m.features : []).forEach(function (f) {
+        if (f && f.kind === 'chest' && Array.isArray(f.at) && !f.item && !f.prize) out.push([id + '|' + f.at[0] + '|' + f.at[1], (m.name || id) + ', cell ' + f.at[0] + ' ' + f.at[1]]);
+      });
+    });
+    return out;
   }
   function deleteQuest(rec) {
     var users = Q.usedBy(rec.id), extra = rec.origin === 'generated' ? ' Build quests from the world makes it again.' : '';
