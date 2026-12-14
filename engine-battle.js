@@ -895,9 +895,21 @@ var ENGINE_BATTLE = (function () {
     if (!foes.length) return null;
     aw.commands.forEach(function (c) { if (c.key === 'item') return; c.abls.forEach(function (x) { var a = ablOf(S, x.id); if (x.ok && a && a.kind === 'heal' && a.targeting.side !== 'foe') heals.push(a); }); });
     hurt = allies.filter(function (y) { return frac(y) < 0.35; }).sort(function (a, b) { return frac(a) - frac(b); });
+    // A fallen ally comes back first: a revive move the actor can cast, else a revive item from the pack.
+    var fallen = S.units.filter(function (y) { return y.side === u.side && y.ko; }), rv = null;
+    if (fallen.length) {
+      aw.commands.forEach(function (c) { if (rv || c.key === 'flee') return; c.abls.forEach(function (x) { var a = ablOf(S, x.id); if (!rv && x.ok && a && a.revive && (c.key !== 'item' || x.qty > 0)) rv = { c: c, x: x }; }); });
+      if (rv) return { type: 'command', actor: u.uid, cmd: rv.c.key, abl: rv.x.id, item: rv.x.item, target: fallen[0].uid };
+    }
     if (hurt.length && heals.length) {
       heals.sort(function (a, b) { return b.power - a.power; });
       return { type: 'command', actor: u.uid, cmd: 'heal', abl: heals[0].id, target: hurt[0].uid };
+    }
+    // With no healing move to cast, a healing item from the pack does the same work.
+    if (hurt.length) {
+      var ih = null;
+      aw.commands.forEach(function (c) { if (c.key !== 'item') return; c.abls.forEach(function (x) { var a = ablOf(S, x.id); if (x.ok && x.qty > 0 && a && a.kind === 'heal' && a.power > 0 && !a.revive && a.targeting.side !== 'foe' && a.targeting.side !== 'self' && (!ih || a.power > ih.a.power)) ih = { x: x, a: a }; }); });
+      if (ih) return { type: 'command', actor: u.uid, cmd: 'item', abl: ih.x.id, item: ih.x.item, target: hurt[0].uid };
     }
     target = foes.slice().sort(function (a, b) { return a.hp - b.hp || (a.uid < b.uid ? -1 : 1); })[0];
     aw.commands.forEach(function (c) {
