@@ -1016,7 +1016,7 @@ var ENGINE_BATTLE = (function () {
     S.awaiting = null; S.readyQueue = [];
     var r = {
       outcome: outcome, ticks: S.t, turns: S.turns, preemptive: S.preemptive, rngCalls: S.rng.calls, rewards: rewards, inventory: clone(S.inv || {}),
-      partyEnd: party.map(function (u) { return { uid: u.uid, chr: u.ref, name: u.name, hp: u.hp, maxHp: u.maxHp, mp: u.mp, maxMp: u.maxMp, ko: u.ko, limitLevel: u.limit ? u.limit.level : 1, limitUses: u.limit ? u.limit.uses : 0, kills: u.kills }; }),
+      partyEnd: party.map(function (u) { return { uid: u.uid, chr: u.ref, name: u.name, hp: u.hp, maxHp: u.maxHp, mp: u.mp, maxMp: u.maxMp, ko: u.ko, limitLevel: u.limit ? u.limit.level : 1, limitUses: u.limit ? u.limit.uses : 0, limitGauge: u.limit ? u.limit.gauge : 0, kills: u.kills }; }),
       resourcesUsed: {
         hpLost: Math.max(0, S.res.hpStart - hpEnd), mpSpent: S.res.mpSpent, items: S.res.itemsUsed,
         hpPct: S.res.hpMax ? Math.round(Math.max(0, S.res.hpStart - hpEnd) / S.res.hpMax * 1000) / 10 : 0,
