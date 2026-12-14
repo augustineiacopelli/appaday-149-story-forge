@@ -5148,12 +5148,22 @@ var ENGINE_STORY = (function () {
   //   {type: 'collect', itm, qty, from, chance}  hold qty (default 1) of itm; from (a troop) optionally drops it, with chance
   //                                             (default 1) per win, only while the quest is open and fewer than qty are held
   //   {type: 'talk', npc}                     speak with the person npc while the quest is open
+  //   {type: 'visit', map}                    walk into the map while the quest is open
+  //   {type: 'deliver', itm, npc}             hand the item itm to the person npc (the giver hands it over when the quest is accepted)
+  // A collect objective names at most one place the item comes from: from (a troop's drop), chest {map, at} (the treasure chest
+  // at that cell holds it in place of its usual loot), or buy {npc, price} (that shopkeeper sells one while the quest is open).
   // Defeat and talk are counted in a flag the engine derives from the quest and the objective's position, flg|obj|<qst>|<n>,
   // so a save keeps them like any other flag. Counting happens through record(), which a shell calls after a won battle
   // (type 'defeat') and when the player talks to someone (type 'talk'); drops() rolls the item drops of a won battle.
   // cond(idx, qst) is the condition tree "every objective is met", for a giver's turn in choice. Nothing here is a command:
   // the quest's own stages and the dialogue decide what the story does about it.
-  var OBJ_TYPES = { defeat: 1, collect: 1, talk: 1 };
+  var OBJ_TYPES = { defeat: 1, collect: 1, talk: 1, visit: 1, deliver: 1 };
+  // A chest is {map, x, y} (or {map, at: [x, y]}); null when it is neither.
+  function chestOf(c) {
+    if (!isObj(c) || typeof c.map !== 'string' || !c.map) return null;
+    var at = Array.isArray(c.at) && c.at.length === 2 ? c.at : [c.x, c.y];
+    return typeof at[0] === 'number' && typeof at[1] === 'number' ? { map: c.map, at: [intOr(at[0], 0), intOr(at[1], 0)] } : null;
+  }
   function objFlagId(qst, n) { return structuralId('flg_', 'flg|obj|' + qst + '|' + n); }
   function objectivesOf(q, qid) {
     var list = Array.isArray(q.objectives) ? q.objectives : [], out = [];
@@ -5163,10 +5173,14 @@ var ENGINE_STORY = (function () {
       var n = out.length, x = { type: o.type, flg: o.type === 'collect' ? null : objFlagId(qid, n), at: i };
       if (o.type === 'defeat') { x.trp = typeof o.trp === 'string' ? o.trp : ''; x.count = Math.max(1, intOr(o.count, 1)); }
       else if (o.type === 'talk') x.npc = typeof o.npc === 'string' ? o.npc : '';
+      else if (o.type === 'visit') x.map = typeof o.map === 'string' ? o.map : '';
+      else if (o.type === 'deliver') { x.itm = typeof o.itm === 'string' ? o.itm : ''; x.npc = typeof o.npc === 'string' ? o.npc : ''; }
       else {
         x.itm = typeof o.itm === 'string' ? o.itm : ''; x.qty = Math.max(1, intOr(o.qty, 1));
         x.from = typeof o.from === 'string' && o.from ? o.from : null;
         x.chance = typeof o.chance === 'number' && o.chance >= 0 && o.chance <= 1 ? o.chance : 1;
+        x.chest = chestOf(o.chest);
+        x.buy = isObj(o.buy) && typeof o.buy.npc === 'string' && o.buy.npc ? { npc: o.buy.npc, price: Math.max(0, intOr(o.buy.price, 0)) } : null;
       }
       out.push(x);
     }
@@ -5181,7 +5195,7 @@ var ENGINE_STORY = (function () {
     if (!q || !q.objectives.length) return null;
     var of = q.objectives.map(function (o) {
       if (o.type === 'defeat') return { op: 'flag', flg: o.flg, cmp: 'gte', value: o.count };
-      if (o.type === 'talk') return { op: 'flag', flg: o.flg, cmp: 'gte', value: 1 };
+      if (o.type === 'talk' || o.type === 'visit' || o.type === 'deliver') return { op: 'flag', flg: o.flg, cmp: 'gte', value: 1 };
       return { op: 'item', itm: o.itm, cmp: 'gte', value: o.qty };
     });
     return of.length === 1 ? of[0] : { op: 'all', of: of };
@@ -5195,9 +5209,14 @@ var ENGINE_STORY = (function () {
       var touched = false;
       for (var i = 0; i < q.objectives.length; i++) {
         var o = q.objectives[i];
-        if (o.type !== ev.type || (o.type === 'defeat' && o.trp !== ev.trp) || (o.type === 'talk' && o.npc !== ev.npc)) continue;
+        if (o.type !== ev.type || (o.type === 'defeat' && o.trp !== ev.trp) || ((o.type === 'talk' || o.type === 'deliver') && o.npc !== ev.npc) || (o.type === 'visit' && o.map !== ev.map)) continue;
         if (!objOpen(state, idx, qst)) continue;
         var have = readFlag(state, idx, o.flg), cap = o.type === 'defeat' ? o.count : 1;
+        if (o.type === 'deliver') {
+          var held = intOr(state.items && state.items[o.itm], 0);
+          if (have >= cap || held < 1) continue;
+          state.items[o.itm] = held - 1; if (!state.items[o.itm]) delete state.items[o.itm];
+        }
         if (have < cap) { writeFlag(state, idx, o.flg, have + 1); touched = true; }
       }
       if (touched) hit.push(qst);
@@ -5225,13 +5244,49 @@ var ENGINE_STORY = (function () {
     });
     return got;
   }
+  // The player opens the treasure chest at cell at of map: every collect objective that names that chest and is not yet met
+  // puts its item into the story state's items in place of the chest's usual loot. Open or not, so a chest looked into before
+  // the quest was taken still holds it. Returns [{itm, qty, qst}] for the shell to announce.
+  function objChest(state, idx, map, at) {
+    var got = [];
+    if (!idx || !idx.quests || !Array.isArray(at)) return got;
+    each(idx.quests, function (q, qst) {
+      if (evalCond({ op: 'quest', qst: qst, is: 'failed' }, state, idx)) return;
+      for (var i = 0; i < q.objectives.length; i++) {
+        var o = q.objectives[i];
+        if (o.type !== 'collect' || !o.chest || o.chest.map !== map || o.chest.at[0] !== at[0] || o.chest.at[1] !== at[1]) continue;
+        var held = intOr(state.items && state.items[o.itm], 0);
+        if (held >= o.qty) continue;
+        state.items = isObj(state.items) ? state.items : {};
+        state.items[o.itm] = Math.min(999, held + 1);
+        got.push({ itm: o.itm, qty: 1, qst: qst });
+      }
+    });
+    return got;
+  }
+  // What a shopkeeper adds to the counter while quests are open: [{itm, price, qst}] for each open collect objective that
+  // names this person as the seller and is not yet met.
+  function objShop(state, idx, npc) {
+    var out = [];
+    if (!idx || !idx.quests) return out;
+    each(idx.quests, function (q, qst) {
+      if (!objOpen(state, idx, qst)) return;
+      for (var i = 0; i < q.objectives.length; i++) {
+        var o = q.objectives[i];
+        if (o.type !== 'collect' || !o.buy || o.buy.npc !== npc) continue;
+        if (intOr(state.items && state.items[o.itm], 0) >= o.qty) continue;
+        out.push({ itm: o.itm, price: o.buy.price, qst: qst });
+      }
+    });
+    return out;
+  }
   // Where each objective stands: [{type, ref, have, need, done}] with ref the troop, item, or person.
   function objProgress(state, idx, qst) {
     var q = idx && idx.quests ? idx.quests[qst] : null, out = [];
     if (!q) return out;
     q.objectives.forEach(function (o) {
-      if (o.type === 'collect') { var h = intOr(state.items && state.items[o.itm], 0); out.push({ type: 'collect', ref: o.itm, have: Math.min(h, o.qty), need: o.qty, done: h >= o.qty }); }
-      else { var need = o.type === 'defeat' ? o.count : 1, have = Math.min(readFlag(state, idx, o.flg), need); out.push({ type: o.type, ref: o.type === 'defeat' ? o.trp : o.npc, have: have, need: need, done: have >= need }); }
+      if (o.type === 'collect') { var h = intOr(state.items && state.items[o.itm], 0); out.push({ type: 'collect', ref: o.itm, how: o.chest ? 'chest' : o.buy ? 'buy' : o.from ? 'drop' : 'any', have: Math.min(h, o.qty), need: o.qty, done: h >= o.qty }); }
+      else { var need = o.type === 'defeat' ? o.count : 1, have = Math.min(readFlag(state, idx, o.flg), need); out.push({ type: o.type, ref: o.type === 'defeat' ? o.trp : o.type === 'visit' ? o.map : o.npc, item: o.type === 'deliver' ? o.itm : undefined, have: have, need: need, done: have >= need }); }
     });
     return out;
   }
@@ -5241,13 +5296,25 @@ var ENGINE_STORY = (function () {
     for (var i = 0; i < list.length; i++) {
       var o = list[i], pt = path + '.objectives[' + i + ']';
       if (isObj(o)) { o = copy(o); o.op = String(o.type) + ' objective'; o.type = o.type === undefined ? '' : o.type; }
-      if (!isObj(o) || !OBJ_TYPES[String(o.type)]) { problem(out, pt, 'error', 'objective-type', 'An objective is defeat, collect, or talk.'); continue; }
+      if (!isObj(o) || !OBJ_TYPES[String(o.type)]) { problem(out, pt, 'error', 'objective-type', 'An objective is defeat, collect, talk, visit, or deliver.'); continue; }
       if (o.type === 'defeat') { needRef(o, 'trp', ['trp_'], idx, pt, out); if (o.count !== undefined && intOr(o.count, 0) < 1) problem(out, pt + '.count', 'error', 'range', 'count is 1 or more.'); }
       else if (o.type === 'talk') needRef(o, 'npc', ['npc_'], idx, pt, out);
+      else if (o.type === 'visit') needRef(o, 'map', ['map_'], idx, pt, out);
+      else if (o.type === 'deliver') { needRef(o, 'itm', ['itm_'], idx, pt, out); needRef(o, 'npc', ['npc_'], idx, pt, out); }
       else {
         needRef(o, 'itm', ['itm_', 'eqp_'], idx, pt, out);
         if (o.qty !== undefined && intOr(o.qty, 0) < 1) problem(out, pt + '.qty', 'error', 'range', 'qty is 1 or more.');
         if (o.from) needRef(o, 'from', ['trp_'], idx, pt, out);
+        var src = (o.from ? 1 : 0) + (o.chest ? 1 : 0) + (o.buy ? 1 : 0);
+        if (src > 1) problem(out, pt, 'error', 'one-source', 'An item comes from one place: a drop, a chest, or a shop.');
+        if (o.chest !== undefined && o.chest !== null) {
+          var ch = chestOf(o.chest);
+          if (!ch || !refOk(idx, 'map_', ch.map)) problem(out, pt + '.chest', 'error', 'chest', 'A chest is a map and a cell (x and y).');
+        }
+        if (o.buy !== undefined && o.buy !== null) {
+          if (!isObj(o.buy) || !refOk(idx, 'npc_', o.buy.npc)) problem(out, pt + '.buy', 'error', 'buy', 'A shop is a person who keeps it.');
+          else if (intOr(o.buy.price, -1) < 0) problem(out, pt + '.buy.price', 'error', 'range', 'The price is 0 or more.');
+        }
       }
     }
     return out;
@@ -5277,7 +5344,7 @@ var ENGINE_STORY = (function () {
     });
     return out || state;
   }
-  S.objectives = { TYPES: ['defeat', 'collect', 'talk'], flagId: objFlagId, cond: objCond, record: objRecord, drops: objDrops, progress: objProgress, lint: objLint, open: objOpen, satisfied: objSatisfied };
+  S.objectives = { TYPES: ['defeat', 'collect', 'talk', 'visit', 'deliver'], chest: objChest, shop: objShop, flagId: objFlagId, cond: objCond, record: objRecord, drops: objDrops, progress: objProgress, lint: objLint, open: objOpen, satisfied: objSatisfied };
 
   // ---------------------------------------------------------------- the walk (Phase 7)
   // A deterministic search over abstract story states that proves what a story can and cannot reach. It plays the real
@@ -7065,15 +7132,18 @@ var ENGINE_STORY = (function () {
       { key: 'item', label: 'Item', type: 'ref', refPrefix: ['itm_', 'eqp_', 'mat_'], required: true },
       { key: 'qty', label: 'Quantity', type: 'int', min: 1, max: 99 }
     ] },
-    { key: 'objectives', label: 'Objectives', type: 'list', itemLabel: 'Objective', help: 'What the player must do before the giver takes the quest in. Defeat a troop a number of times, hold an item, or speak with a person. Empty means the giver takes it in at once.', of: [
-      { key: 'type', label: 'Type', type: 'enum', values: ['defeat', 'collect', 'talk'], required: true },
+    { key: 'objectives', label: 'Objectives', type: 'list', itemLabel: 'Objective', help: 'What the player must do before the giver takes the quest in. Defeat a troop a number of times, hold an item (dropped by a troop, found in a chest, or bought from a shopkeeper), speak with a person, walk into a map, or hand an item to a person. Empty means the giver takes it in at once.', of: [
+      { key: 'type', label: 'Type', type: 'enum', values: ['defeat', 'collect', 'talk', 'visit', 'deliver'], required: true },
       { key: 'trp', label: 'Troop', type: 'ref', refPrefix: 'trp_' },
       { key: 'count', label: 'Times', type: 'int', min: 1, max: 99 },
       { key: 'itm', label: 'Item', type: 'ref', refPrefix: ['itm_', 'eqp_'] },
       { key: 'qty', label: 'Quantity', type: 'int', min: 1, max: 99 },
       { key: 'from', label: 'Dropped by', type: 'ref', refPrefix: 'trp_' },
       { key: 'chance', label: 'Drop chance', type: 'num', min: 0, max: 1 },
-      { key: 'npc', label: 'Person', type: 'ref', refPrefix: 'npc_' }
+      { key: 'npc', label: 'Person', type: 'ref', refPrefix: 'npc_' },
+      { key: 'map', label: 'Map to enter', type: 'ref', refPrefix: 'map_' },
+      { key: 'chest', label: 'Found in the chest at', type: 'object', of: [{ key: 'map', label: 'Map', type: 'ref', refPrefix: 'map_' }, { key: 'x', label: 'X', type: 'int', min: 0, max: 999 }, { key: 'y', label: 'Y', type: 'int', min: 0, max: 999 }] },
+      { key: 'buy', label: 'Bought from', type: 'object', of: [{ key: 'npc', label: 'Shopkeeper', type: 'ref', refPrefix: 'npc_' }, { key: 'price', label: 'Price', type: 'int', min: 0, max: 99999 }] }
     ] },
     { key: 'notes', label: 'Note', type: 'longtext', max: 1200 }
   ];
@@ -7856,7 +7926,8 @@ var ENGINE_STORY = (function () {
     var n = rec && rec.nodes, pr = n && n.progress, tu = n && n.turnin, ch = pr && pr.choices;
     if (!pr || !tu || !Array.isArray(ch) || !Array.isArray(tu.lines) || tu.lines[0] !== 'You have my thanks, traveler. I will not forget this.') return false;
     var wants = !!(w.body.nodes.ready), isDone = function (c) { return c && c.text === 'It is done.'; };
-    if (wants) return !n.ready;
+    if (wants && n.ready) { var nb = w.body.nodes, J = JSON.stringify; return J(pr.lines) !== J(nb.progress.lines) || J(n.offer && n.offer.choices) !== J(nb.offer.choices) || J(tu.cmds) !== J(nb.turnin.cmds); }
+    if (wants) return true;
     return ch.length === 3 && isDone(ch[0]) && !!ch[0].cond;
   }
   function roleBody(role, chp, v, b) {
@@ -7892,12 +7963,18 @@ var ENGINE_STORY = (function () {
       nodes.later = { lines: ['I understand. Come back if you change your mind.'] };
       // With objectives the giver only takes the quest in once they are met (a choice's condition hides it until then), and
       // a "what was I to do" choice recaps them. Items the quest asked for are handed over at the turn in.
-      var oc = ES.objectives.cond(STORY.engineIndex(b), q.id), ol = (STORY.engineIndex(b).quests[q.id] || { objectives: [] }).objectives, recap = [], handIn = [];
+      var oc = ES.objectives.cond(STORY.engineIndex(b), q.id), ol = (STORY.engineIndex(b).quests[q.id] || { objectives: [] }).objectives, recap = [], handIn = [], giveOnAccept = [];
       ol.forEach(function (o) {
         if (o.type === 'defeat') recap.push('Defeat ' + nameOf(o.trp, 'them') + (o.count > 1 ? ', ' + o.count + ' times' : '') + '.');
         else if (o.type === 'talk') recap.push('Speak with ' + nameOf(o.npc, 'the person I named') + '.');
-        else { recap.push('Bring me ' + (o.qty > 1 ? o.qty + ' ' : '') + nameOf(o.itm, 'what I asked for') + '.'); handIn.push({ op: 'takeItem', itm: o.itm, qty: o.qty }); }
+        else if (o.type === 'visit') recap.push('Go to ' + nameOf(o.map, 'the place I named') + '.');
+        else if (o.type === 'deliver') { recap.push('Take ' + nameOf(o.itm, 'what I gave you') + ' to ' + nameOf(o.npc, 'the person I named') + '.'); giveOnAccept.push({ op: 'giveItem', itm: o.itm, qty: 1 }); }
+        else {
+          recap.push(o.chest ? 'Find ' + (o.qty > 1 ? o.qty + ' ' : '') + nameOf(o.itm, 'what I asked for') + '. It lies in a chest near here.' : o.buy ? 'Buy ' + nameOf(o.itm, 'what I asked for') + ' from ' + nameOf(o.buy.npc, 'the merchant') + ', then bring it to me.' : 'Bring me ' + (o.qty > 1 ? o.qty + ' ' : '') + nameOf(o.itm, 'what I asked for') + '.');
+          handIn.push({ op: 'takeItem', itm: o.itm, qty: o.qty });
+        }
       });
+      if (giveOnAccept.length) nodes.offer.choices[0].cmds = giveOnAccept.concat(nodes.offer.choices[0].cmds);
       if (oc) {
         // The giver knows from the party's own record, not from their word: while an objective is open the giver names what
         // is left and offers no way to claim the quest; once every objective is met the giver says so and pays on their own.
@@ -11558,7 +11635,7 @@ var ENGINE_STORY = (function () {
           var paintObj = function () {
             U.clear(obHost);
             objs.forEach(function (o, i) {
-              var row = el('div', 'cu-leaf'), tp = selectOf([['defeat', 'Defeat a troop'], ['collect', 'Collect an item'], ['talk', 'Speak with a person']], o.type || 'defeat', 'Objective type');
+              var row = el('div', 'cu-leaf'), tp = selectOf([['defeat', 'Defeat a troop'], ['collect', 'Collect an item'], ['talk', 'Speak with a person'], ['visit', 'Go to a map'], ['deliver', 'Deliver an item']], o.type || 'defeat', 'Objective type');
               tp.addEventListener('change', function () { objs[i] = { type: tp.value }; paintObj(); });
               row.appendChild(tp);
               if (o.type === 'collect') {
@@ -11566,12 +11643,33 @@ var ENGINE_STORY = (function () {
                 var q3 = el('input', 'inp cu-num'); q3.type = 'number'; q3.step = '1'; q3.min = '1'; q3.max = '99'; q3.value = o.qty === undefined ? 1 : o.qty; q3.setAttribute('aria-label', 'How many');
                 q3.addEventListener('change', function () { o.qty = Number(q3.value); });
                 row.appendChild(q3);
-                row.appendChild(pickBtn('Dropped by', o.from || '', 'Dropped by (optional)', 'trp_', 'Troop that may drop it', function (x) { o.from = x; }));
-                var ch3 = el('input', 'inp cu-num'); ch3.type = 'number'; ch3.step = '0.05'; ch3.min = '0'; ch3.max = '1'; ch3.value = o.chance === undefined ? 1 : o.chance; ch3.setAttribute('aria-label', 'Drop chance, 0 to 1');
-                ch3.addEventListener('change', function () { o.chance = Number(ch3.value); });
-                row.appendChild(ch3);
+                var how = o.chest ? 'chest' : o.buy ? 'buy' : o.from ? 'drop' : 'any';
+                var src = selectOf([['any', 'From anywhere'], ['drop', 'Dropped by a troop'], ['chest', 'Found in a chest'], ['buy', 'Bought from a shopkeeper']], how, 'Where the item comes from');
+                src.addEventListener('change', function () { delete o.from; delete o.chance; delete o.chest; delete o.buy; if (src.value === 'drop') o.chance = 1; if (src.value === 'buy') o.buy = { npc: '', price: 0 }; if (src.value === 'chest') o.chest = { map: '', x: 0, y: 0 }; paintObj(); });
+                row.appendChild(src);
+                if (how === 'drop') {
+                  row.appendChild(pickBtn('Dropped by', o.from || '', 'Dropped by', 'trp_', 'Troop that may drop it', function (x) { o.from = x; }));
+                  var ch3 = el('input', 'inp cu-num'); ch3.type = 'number'; ch3.step = '0.05'; ch3.min = '0'; ch3.max = '1'; ch3.value = o.chance === undefined ? 1 : o.chance; ch3.setAttribute('aria-label', 'Drop chance, 0 to 1');
+                  ch3.addEventListener('change', function () { o.chance = Number(ch3.value); });
+                  row.appendChild(ch3);
+                } else if (how === 'chest') {
+                  var opts = chestChoices(), cur = o.chest && o.chest.map ? o.chest.map + '|' + o.chest.x + '|' + o.chest.y : '';
+                  var cs = selectOf([['', 'Choose a chest']].concat(opts), cur, 'Treasure chest');
+                  cs.addEventListener('change', function () { var p4 = cs.value.split('|'); o.chest = p4.length === 3 ? { map: p4[0], x: Number(p4[1]), y: Number(p4[2]) } : { map: '', x: 0, y: 0 }; });
+                  row.appendChild(cs);
+                } else if (how === 'buy') {
+                  row.appendChild(pickBtn('Shopkeeper', o.buy && o.buy.npc || '', 'Choose a shopkeeper', 'npc_', 'Shopkeeper who sells it', function (x) { o.buy = o.buy || { npc: '', price: 0 }; o.buy.npc = x; }));
+                  var pr = el('input', 'inp cu-num'); pr.type = 'number'; pr.step = '1'; pr.min = '0'; pr.max = '99999'; pr.value = o.buy && o.buy.price !== undefined ? o.buy.price : 0; pr.setAttribute('aria-label', 'Price in gil');
+                  pr.addEventListener('change', function () { o.buy = o.buy || { npc: '', price: 0 }; o.buy.price = Number(pr.value); });
+                  row.appendChild(pr);
+                }
               } else if (o.type === 'talk') {
                 row.appendChild(pickBtn('Person', o.npc || '', 'Choose a person', 'npc_', 'Person to speak with', function (x) { o.npc = x; }));
+              } else if (o.type === 'visit') {
+                row.appendChild(pickBtn('Map', o.map || '', 'Choose a map', 'map_', 'Map to enter', function (x) { o.map = x; }));
+              } else if (o.type === 'deliver') {
+                row.appendChild(pickBtn('Item', o.itm || '', 'Choose an item', 'itm_', 'Item the giver hands over', function (x) { o.itm = x; }));
+                row.appendChild(pickBtn('Person', o.npc || '', 'Choose a person', 'npc_', 'Person who receives it', function (x) { o.npc = x; }));
               } else {
                 o.type = 'defeat';
                 row.appendChild(pickBtn('Troop', o.trp || '', 'Choose a troop', 'trp_', 'Troop to defeat', function (x) { o.trp = x; }));
@@ -11607,6 +11705,17 @@ var ENGINE_STORY = (function () {
         } }
       ]
     });
+  }
+  // Every treasure chest in the world's maps that holds ordinary loot: [[value, label]] as 'map|x|y'.
+  function chestChoices() {
+    var b = Kit.bundle.current(), out = [], maps = b && b.world && b.world.records && b.world.records.map_ ? b.world.records.map_ : {};
+    Object.keys(maps).sort().forEach(function (id) {
+      var m = maps[id];
+      (Array.isArray(m.features) ? m.features : []).forEach(function (f) {
+        if (f && f.kind === 'chest' && Array.isArray(f.at) && !f.item && !f.prize) out.push([id + '|' + f.at[0] + '|' + f.at[1], (m.name || id) + ', cell ' + f.at[0] + ' ' + f.at[1]]);
+      });
+    });
+    return out;
   }
   function deleteQuest(rec) {
     var users = Q.usedBy(rec.id), extra = rec.origin === 'generated' ? ' Build quests from the world makes it again.' : '';
@@ -13437,7 +13546,7 @@ var ENGINE_STORY = (function () {
   // are built from parts so this fence never finds itself.
   // FILES is the game kit, written in by build.js: every engine a game loads, in load order, with its owner, version,
   // size, and sha256 (over the file with any bundle hash line removed).
-  var ENG = STORY.engines = { FILE: 'engine-story.js', GLOBAL: 'ENGINE_STORY', FILES: [{"key":"render","file":"engine-render.js","global":"ENGINE_RENDER","owner":147,"version":"1.0.0","bytes":221898,"sha256":"543e734d0f65cfcda506deb8b98b0a292e8a6ce2c49f66069d28e9860439f771"},{"key":"audio","file":"engine-audio.js","global":"ENGINE_AUDIO","owner":147,"version":"1.0.0","bytes":52509,"sha256":"4b77f7e557628e21330c7ca742cfb6664f0fd615f33bb40a9e5b16fb6751207a"},{"key":"world","file":"engine-world.js","global":"ENGINE_WORLD","owner":148,"version":"1.0.0","bytes":173669,"sha256":"3d49eed422dd890bef8e67f72800a4c4f84b5f9a9e234d743635cffa7202ac59"},{"key":"battle","file":"engine-battle.js","global":"ENGINE_BATTLE","owner":146,"version":"1.0.0","bytes":69674,"sha256":"1e17a93bd3abfde3c41bfb61d460e22ff9b1a20a38d3395bba3db3abd87ce683"},{"key":"story","file":"engine-story.js","global":"ENGINE_STORY","owner":149,"version":"1.0.0","bytes":156549,"sha256":"80c4f05e2d77dcf2900125de6552dad06fef45a2ef9b981e0f2ce335ef127882"}] };
+  var ENG = STORY.engines = { FILE: 'engine-story.js', GLOBAL: 'ENGINE_STORY', FILES: [{"key":"render","file":"engine-render.js","global":"ENGINE_RENDER","owner":147,"version":"1.0.0","bytes":221898,"sha256":"543e734d0f65cfcda506deb8b98b0a292e8a6ce2c49f66069d28e9860439f771"},{"key":"audio","file":"engine-audio.js","global":"ENGINE_AUDIO","owner":147,"version":"1.0.0","bytes":52509,"sha256":"4b77f7e557628e21330c7ca742cfb6664f0fd615f33bb40a9e5b16fb6751207a"},{"key":"world","file":"engine-world.js","global":"ENGINE_WORLD","owner":148,"version":"1.0.0","bytes":173669,"sha256":"3d49eed422dd890bef8e67f72800a4c4f84b5f9a9e234d743635cffa7202ac59"},{"key":"battle","file":"engine-battle.js","global":"ENGINE_BATTLE","owner":146,"version":"1.0.0","bytes":69674,"sha256":"1e17a93bd3abfde3c41bfb61d460e22ff9b1a20a38d3395bba3db3abd87ce683"},{"key":"story","file":"engine-story.js","global":"ENGINE_STORY","owner":149,"version":"1.0.0","bytes":161212,"sha256":"a570ae2cfeddc8bc7f485a359d2f1897e7d36963984fbb5114af6498da82dbf3"}] };
   ENG.LOAD_ORDER = (ENG.FILES || []).map(function (f) { return f.file; });
   ENG.markers = function () { var f = '// === ENGINE:' + 'STORY '; return [f + 'BEGIN ===', f + 'END ===']; };
   ENG.cut = function (text) {

@@ -1,0 +1,92 @@
+// Phase 10 acceptance: more ways to finish a side quest (find in a chest, buy from a shopkeeper, visit a map, deliver to a
+// person) and the giver, the walk and the editor that go with them. Run from test/.
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const { boot149, wait } = require('./story');
+const results = [];
+function check(name, ok, detail) { results.push({ name, ok: !!ok, detail }); }
+const text = fs.readFileSync(path.join(__dirname, 'out', 'demo148-bundle.json'), 'utf8');
+
+(async () => {
+  const r = await boot149();
+  const { win } = r, { Kit, STORY, ENGINE_STORY: ES } = win;
+  Kit.bundle.importText(text); await wait(20);
+  const b = Kit.bundle.current(), Q = STORY.quests;
+  Q.scaffold(b); STORY.dialogue.scaffold(b); STORY.flags.sync(b);
+  const items = Object.values(b.rules.itm_), maps = Object.values(b.world.records.map_), npcs = Object.values(b.world.records.npc_);
+  const chp = STORY.chapters(b)[0].id, givers = npcs.filter((n) => !/shop/.test(n.slot || n.role || '')).slice(0, 4);
+  const sides = givers.map((g, i) => Q.add({ name: 'Errand ' + i, kind: 'side', chapter: chp, giver: g.id }).record);
+  sides.forEach((q) => { Q.addStage(q.id, { key: 'accept', label: 'The errand', at: 1 }); });
+  check('four side quests with a giver were added', sides.length === 4 && sides.every((q) => q && q.giver), sides.map((q) => q && q.id));
+  const chestMap = maps.filter((m) => (m.features || []).some((f) => f.kind === 'chest' && !f.item))[0], chest = chestMap.features.filter((f) => f.kind === 'chest' && !f.item)[0];
+  const shopNpc = npcs.filter((n) => /shop/.test(n.slot || n.role || ''))[0], other = npcs.filter((n) => n.id !== shopNpc.id && n.id !== sides[0].giver)[0];
+  const mk = (n) => { const id = 'itm_test_' + n; b.rules.itm_[id] = { id, name: 'Test ' + n, charterVersion: 1, kind: 'key', price: 0 }; return id; };
+  const ia = mk('chest'), ib = mk('buy'), ic = mk('carry');
+  const mapB = maps.filter((m) => m.id !== chestMap.id)[0];
+  const [qa, qb, qc, qd] = sides;
+  const put = (q, objectives) => { const x = Q.update(q.id, { objectives }); if (!x.ok) console.log('update failed', JSON.stringify(x).slice(0, 200)); return x; };
+  put(qa, [{ type: 'collect', itm: ia, qty: 1, chest: { map: chestMap.id, x: chest.at[0], y: chest.at[1] } }]);
+  put(qb, [{ type: 'collect', itm: ib, qty: 1, buy: { npc: shopNpc.id, price: 30 } }]);
+  put(qc, [{ type: 'deliver', itm: ic, npc: other.id }]);
+  put(qd, [{ type: 'visit', map: mapB.id }]);
+  STORY.dialogue.scaffold(b); STORY.dialogue.scaffold(b);
+  let idx = STORY.engineIndex(b);
+  const lintAll = sides.slice(0, 4).map((q) => ES.objectives.lint(b.story.records.qst_[q.id], idx, '')).flat();
+  check('the four new objective kinds lint clean', lintAll.length === 0, lintAll.slice(0, 3));
+  const bad = ES.objectives.lint({ objectives: [{ type: 'collect', itm: ia, qty: 1, chest: { map: 'map_nope', x: 1, y: 1 } }, { type: 'collect', itm: ia, from: 'trp_x', buy: { npc: shopNpc.id, price: 1 } }, { type: 'visit', map: 'map_nope' }, { type: 'deliver', itm: ic, npc: 'npc_nope' }, { type: 'collect', itm: ia, buy: { npc: shopNpc.id, price: -1 } }] }, idx, '');
+  check('a missing map, npc, two sources, and a negative price are errors', bad.length >= 5, bad.map((p) => p.message));
+  // chest
+  const st = ES.state.create(idx);
+  const none = ES.objectives.chest(st, idx, chestMap.id, [chest.at[0] + 1, chest.at[1]]);
+  const got = ES.objectives.chest(st, idx, chestMap.id, chest.at);
+  check('only the named chest holds the item, and it goes into the items', !none.length && got.length === 1 && got[0].itm === ia && st.items[ia] === 1, [none, got, st.items]);
+  check('a chest that holds an item you already have gives nothing more', ES.objectives.chest(st, idx, chestMap.id, chest.at).length === 0);
+  // shop
+  const st2 = ES.state.create(idx);
+  check('a shopkeeper sells nothing for a quest that is not open', ES.objectives.shop(st2, idx, shopNpc.id).length === 0);
+  st2.quests[qb.id] = { stage: b.story.records.qst_[qb.id].stages[1].key, closed: [], failed: false };
+  const rows = ES.objectives.shop(st2, idx, shopNpc.id);
+  check('once the quest is open the shopkeeper offers the item at its price, and no other shopkeeper does', rows.length === 1 && rows[0].itm === ib && rows[0].price === 30 && ES.objectives.shop(st2, idx, other.id).length === 0, rows);
+  st2.items[ib] = 1;
+  check('after you hold the item the shopkeeper stops offering it', ES.objectives.shop(st2, idx, shopNpc.id).length === 0);
+  // deliver
+  const st3 = ES.state.create(idx), c3 = b.story.records.qst_[qc.id];
+  st3.quests[qc.id] = { stage: c3.stages[1].key, closed: [], failed: false };
+  check('handing over with nothing in the pack counts for nothing', ES.objectives.record(st3, idx, { type: 'deliver', npc: other.id }).length === 0);
+  st3.items[ic] = 1;
+  check('handing the wrong person the item counts for nothing', ES.objectives.record(st3, idx, { type: 'deliver', npc: shopNpc.id }).length === 0 && st3.items[ic] === 1);
+  const dh = ES.objectives.record(st3, idx, { type: 'deliver', npc: other.id });
+  check('the right person takes the item and the objective is met', dh[0] === qc.id && !st3.items[ic] && ES.objectives.progress(st3, idx, qc.id)[0].done, [dh, st3.items]);
+  check('delivering twice counts once', ES.objectives.record(st3, idx, { type: 'deliver', npc: other.id }).length === 0);
+  // visit
+  const st4 = ES.state.create(idx), d4 = b.story.records.qst_[qd.id];
+  check('entering the map before the quest is open counts for nothing', ES.objectives.record(st4, idx, { type: 'visit', map: mapB.id }).length === 0);
+  st4.quests[qd.id] = { stage: d4.stages[1].key, closed: [], failed: false };
+  check('entering a different map counts for nothing', ES.objectives.record(st4, idx, { type: 'visit', map: chestMap.id }).length === 0);
+  check('entering the named map while the quest is open meets the objective', ES.objectives.record(st4, idx, { type: 'visit', map: mapB.id })[0] === qd.id && ES.objectives.progress(st4, idx, qd.id)[0].done);
+  // the giver
+  const dl = (q) => Object.values(b.story.records.dlg_).filter((d) => d.qst === q.id)[0];
+  const J = JSON.stringify;
+  check('a deliver quest hands over its item when it is accepted, and does not take it back at the turn in', J(dl(qc).nodes.offer.choices[0].cmds).indexOf('"giveItem"') >= 0 && J(dl(qc).nodes.turnin.cmds).indexOf('takeItem') < 0, J(dl(qc).nodes.offer.choices[0].cmds));
+  check('a chest quest tells the player to find the item, a shop quest to buy it, a visit quest where to go', /Find/.test(dl(qa).nodes.progress.lines.join(' ')) && /Buy/.test(dl(qb).nodes.progress.lines.join(' ')) && /Go to/.test(dl(qd).nodes.progress.lines.join(' ')), [dl(qa).nodes.progress.lines, dl(qb).nodes.progress.lines, dl(qd).nodes.progress.lines]);
+  check('a chest quest and a shop quest take the item in at the turn in, a visit quest takes nothing', J(dl(qa).nodes.turnin.cmds).indexOf('takeItem') >= 0 && J(dl(qb).nodes.turnin.cmds).indexOf('takeItem') >= 0 && J(dl(qd).nodes.turnin.cmds).indexOf('takeItem') < 0);
+  // changing an objective refreshes a generated dialogue
+  put(qa, [{ type: 'collect', itm: ia, qty: 1 }]);
+  STORY.dialogue.scaffold(b);
+  check('changing where an item comes from brings the generated giver along', /Bring me/.test(dl(qa).nodes.progress.lines.join(' ')) && !/Find/.test(dl(qa).nodes.progress.lines.join(' ')));
+  // the walk assumes the new kinds are met
+  idx = STORY.engineIndex(b);
+  const s5 = ES.state.create(idx); s5.quests[qc.id] = { stage: c3.stages[1].key, closed: [], failed: false };
+  s5.quests[qd.id] = { stage: d4.stages[1].key, closed: [], failed: false };
+  const sat = ES.objectives.satisfied(s5, idx);
+  check('the walk counts delivered and visited as met', ES.objectives.progress(sat, idx, qc.id)[0].done && ES.objectives.progress(sat, idx, qd.id)[0].done);
+  // the editor offers the new kinds
+  check('the editor form lists visit and deliver and the item sources', (() => { const f = Kit.codex.get ? Kit.codex.get('qst_') : null; const t = f && f.fields ? JSON.stringify(f.fields) : ''; return !f || (/visit/.test(t) && /deliver/.test(t) && /chest/.test(t) && /buy/.test(t)); })());
+  const errs = r.errors || [];
+  check('no page errors', errs.length === 0, errs.slice(0, 3));
+  const failed = results.filter((x) => !x.ok);
+  results.forEach((x) => { if (!x.ok) console.log('FAIL ' + x.name, JSON.stringify(x.detail || '').slice(0, 300)); else console.log('PASS ' + x.name); });
+  console.log((results.length - failed.length) + ' of ' + results.length + ' passed');
+  process.exit(failed.length ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(2); });

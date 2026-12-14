@@ -68,15 +68,18 @@
       { key: 'item', label: 'Item', type: 'ref', refPrefix: ['itm_', 'eqp_', 'mat_'], required: true },
       { key: 'qty', label: 'Quantity', type: 'int', min: 1, max: 99 }
     ] },
-    { key: 'objectives', label: 'Objectives', type: 'list', itemLabel: 'Objective', help: 'What the player must do before the giver takes the quest in. Defeat a troop a number of times, hold an item, or speak with a person. Empty means the giver takes it in at once.', of: [
-      { key: 'type', label: 'Type', type: 'enum', values: ['defeat', 'collect', 'talk'], required: true },
+    { key: 'objectives', label: 'Objectives', type: 'list', itemLabel: 'Objective', help: 'What the player must do before the giver takes the quest in. Defeat a troop a number of times, hold an item (dropped by a troop, found in a chest, or bought from a shopkeeper), speak with a person, walk into a map, or hand an item to a person. Empty means the giver takes it in at once.', of: [
+      { key: 'type', label: 'Type', type: 'enum', values: ['defeat', 'collect', 'talk', 'visit', 'deliver'], required: true },
       { key: 'trp', label: 'Troop', type: 'ref', refPrefix: 'trp_' },
       { key: 'count', label: 'Times', type: 'int', min: 1, max: 99 },
       { key: 'itm', label: 'Item', type: 'ref', refPrefix: ['itm_', 'eqp_'] },
       { key: 'qty', label: 'Quantity', type: 'int', min: 1, max: 99 },
       { key: 'from', label: 'Dropped by', type: 'ref', refPrefix: 'trp_' },
       { key: 'chance', label: 'Drop chance', type: 'num', min: 0, max: 1 },
-      { key: 'npc', label: 'Person', type: 'ref', refPrefix: 'npc_' }
+      { key: 'npc', label: 'Person', type: 'ref', refPrefix: 'npc_' },
+      { key: 'map', label: 'Map to enter', type: 'ref', refPrefix: 'map_' },
+      { key: 'chest', label: 'Found in the chest at', type: 'object', of: [{ key: 'map', label: 'Map', type: 'ref', refPrefix: 'map_' }, { key: 'x', label: 'X', type: 'int', min: 0, max: 999 }, { key: 'y', label: 'Y', type: 'int', min: 0, max: 999 }] },
+      { key: 'buy', label: 'Bought from', type: 'object', of: [{ key: 'npc', label: 'Shopkeeper', type: 'ref', refPrefix: 'npc_' }, { key: 'price', label: 'Price', type: 'int', min: 0, max: 99999 }] }
     ] },
     { key: 'notes', label: 'Note', type: 'longtext', max: 1200 }
   ];
