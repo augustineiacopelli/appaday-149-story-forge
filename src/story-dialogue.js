@@ -141,6 +141,28 @@
     return k;
   }
   // Nodes and pages for one quest with a giver. Returns {nodes, start, pages [{cond, node}]}.
+  // Where a chest is, in words: the site that holds the map and, when the giver stands in another town, the compass point
+  // from the giver's town to it on the overworld ("in Crossleigh, to the southeast"). Empty when the world cannot say.
+  function siteOfMap(id, b) {
+    var W = b.world && b.world.records ? b.world.records : {}, out = null;
+    ['twn_', 'dgn_'].forEach(function (p) { Object.keys(W[p] || {}).forEach(function (k) { var s = W[p][k]; if (!out && U.isObj(s) && Array.isArray(s.maps) && s.maps.indexOf(id) >= 0) out = s; }); });
+    return out;
+  }
+  function compassWord(a, c) {
+    var dx = c[0] - a[0], dy = c[1] - a[1];
+    if (Math.abs(dx) < 4 && Math.abs(dy) < 4) return '';
+    var ang = Math.atan2(-dy, dx) * 180 / Math.PI, names = ['east', 'northeast', 'north', 'northwest', 'west', 'southwest', 'south', 'southeast'];
+    return names[((Math.round(ang / 45) % 8) + 8) % 8];
+  }
+  function chestPlace(o, giver, b) {
+    var site = siteOfMap(o.chest.map, b);
+    if (!site || !site.name) return '';
+    var W = b.world.records, npc = W.npc_ && W.npc_[giver], home = npc && npc.site && (W.twn_ && W.twn_[npc.site]);
+    if (home && home.id === site.id) return ' in ' + site.name + ', right here';
+    var from = home && home.overworld && Array.isArray(home.overworld.at) ? home.overworld.at : null, to = site.overworld && Array.isArray(site.overworld.at) ? site.overworld.at : null;
+    var dir = from && to ? compassWord(from, to) : '';
+    return ' in ' + site.name + (dir ? ', to the ' + dir : '');
+  }
   function questParts(q, b) {
     var st = (Array.isArray(q.stages) ? q.stages : []).filter(function (x) { return U.isObj(x) && typeof x.key === 'string'; });
     var n = st.length, nodes = {}, pages = [], used = {}, last = st[n - 1], big = q.kind === 'side' && n >= 3;
@@ -165,7 +187,7 @@
         else if (o.type === 'visit') recap.push('Go to ' + nameOf(o.map, 'the place I named') + '.');
         else if (o.type === 'deliver') { recap.push('Take ' + nameOf(o.itm, 'what I gave you') + ' to ' + nameOf(o.npc, 'the person I named') + '.'); giveOnAccept.push({ op: 'giveItem', itm: o.itm, qty: 1 }); }
         else {
-          recap.push(o.chest ? 'Find ' + (o.qty > 1 ? o.qty + ' ' : '') + nameOf(o.itm, 'what I asked for') + '. It lies in a chest near here.' : o.buy ? 'Buy ' + nameOf(o.itm, 'what I asked for') + ' from ' + nameOf(o.buy.npc, 'the merchant') + ', then bring it to me.' : 'Bring me ' + (o.qty > 1 ? o.qty + ' ' : '') + nameOf(o.itm, 'what I asked for') + '.');
+          recap.push(o.chest ? 'Find ' + (o.qty > 1 ? o.qty + ' ' : '') + nameOf(o.itm, 'what I asked for') + '. It lies in a chest' + (chestPlace(o, q.giver, b) || ' near here') + '.' : o.buy ? 'Buy ' + nameOf(o.itm, 'what I asked for') + ' from ' + nameOf(o.buy.npc, 'the merchant') + ', then bring it to me.' : 'Bring me ' + (o.qty > 1 ? o.qty + ' ' : '') + nameOf(o.itm, 'what I asked for') + '.');
           handIn.push({ op: 'takeItem', itm: o.itm, qty: o.qty });
         }
       });
