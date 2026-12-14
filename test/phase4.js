@@ -96,6 +96,19 @@ const isSorted = (o) => J(Object.keys(o)) === J(Object.keys(o).sort());
   npcs.forEach((n) => { const r = b.world.records.npc_[n], pg = D.pagesOf(n, b)[0], k = (r.role || 'resident') + '|' + (r.map || ''); (sameTalk[k] = sameTalk[k] || []).push(pg && pg.dlg); });
   Object.keys(sameTalk).forEach((k) => { const l = sameTalk[k], role = k.split('|')[0]; if (l.length <= (role === 'resident' ? 8 : role === 'guard' ? 4 : 3) && new Set(l).size !== l.length) clash++; });
   check('people of the same role on the same map are dealt different conversations', clash === 0, clash);
+  {
+    // Two towns in one chapter: each person speaks of their own town, and the second town is not a copy of the first.
+    const c = JSON.parse(JSON.stringify(b)), chs = c.charter.sections.chapters, first = chs[0].id;
+    chs.forEach((x, i) => { x.townName = 'Startville' + i; });
+    const own = Object.values(c.world.records.npc_).filter((n) => n.chapter === first && n.site);
+    const sites = Array.from(new Set(own.map((n) => n.site)));
+    if (sites.length >= 2) {
+      c.world.records.twn_[sites[1]].name = 'Elsetown'; c.world.records.twn_[sites[0]].name = 'Startville0';
+      const w = D.wanted(c), say = (npc) => { const pg = (w.pages[npc.id] || [])[0], dd = w.dialogues.filter((x) => x.id === pg.dlg)[0]; return dd ? JSON.stringify(dd.body.nodes) : ''; };
+      const a = own.filter((n) => n.site === sites[0] && n.role === 'priest')[0], z = own.filter((n) => n.site === sites[1] && n.role === 'priest')[0];
+      check('a second town in a chapter names itself and says different words than the start town', !a || !z || (say(z).indexOf('Startville0') < 0 && say(a) !== say(z)), { a: a && say(a), z: z && say(z) });
+    }
+  }
   const roles = {}; npcs.forEach((n) => { const r = b.world.records.npc_[n]; roles[r.role] = 1; });
   check('every Day 148 role has a greeting in its own chapter, shared by everyone of that role', Object.keys(roles).every((role) => recs.some((r) => r.kind === 'role' && r.role === role)) && recs.filter((r) => r.kind === 'role').every((r) => D.usedBy(r.id, b).length >= 1));
   const nm = npcs.map((n) => b.world.records.npc_[n]).find((n) => n.role === 'guard');

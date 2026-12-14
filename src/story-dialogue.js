@@ -51,7 +51,7 @@
 
   // ---------------------------------------------------------------- ids
   D.idFor = function (key) { return ES.ids.structural('dlg_', key); };
-  D.roleKey = function (role, chp, v) { return 'dlg|role|' + role + '|' + chp + (v ? '|' + v : ''); };
+  D.roleKey = function (role, chp, v, town) { return 'dlg|role|' + role + '|' + chp + (v ? '|' + v : '') + (town ? '|t:' + town : ''); };
   D.questKey = function (qst) { return 'dlg|quest|' + qst; };
   D.pageKey = {
     role: function (chp) { return 'role|' + chp; },
@@ -70,17 +70,25 @@
       ['I keep hearing bells at night, though no one has rung them in years.', 'Probably the wind. Probably.'],
       ['Trade is slow. Fewer wagons come through each week, and the ones that do leave quickly.', 'If you are heading out, take a warm coat. The cold comes earlier every year.'],
       ['That smoke on the horizon is not a cookfire. We all pretend it is.', 'Pretending gets us through supper, at least.'],
-      ['I buried seed corn under the floorboards in case the worst comes.', 'Tell no one. Well, you are a stranger, so I suppose it is safe to tell you.']
+      ['I buried seed corn under the floorboards in case the worst comes.', 'Tell no one. Well, you are a stranger, so I suppose it is safe to tell you.'],
+      ['Everyone in {town} knows everyone else, so a new face is the best news I have had all week.', 'Stay for supper if anyone asks you. They will.'],
+      ['The children in {town} play at being wardens now. Nobody has the heart to stop them.', 'Last week they relit a fire pit with a borrowed lantern and called it a Beacon.'],
+      ['My roof held through the last ashfall, though the rain gutter did not.', 'I have been meaning to mend it since spring. Spring is a long way off.'],
+      ['The market in {town} used to run until midnight.', 'Now we close the shutters at dusk and listen to the weather.']
     ],
     innkeeper: [
       ['Rest your feet, traveler. No one is ever turned away from a warm bed in {town}.', 'The stew is on the fire, and the roof has held through every storm so far.'],
       ['You look worn from the road. Sit, and let the fire do its work.', 'Travelers bring news, and news is the best payment I know.'],
-      ['Every wanderer in these parts stops here sooner or later.', 'Take a room, take a meal, and leave the worrying for morning.']
+      ['Every wanderer in these parts stops here sooner or later.', 'Take a room, take a meal, and leave the worrying for morning.'],
+      ['Beds are clean and the walls are thick, and we have weathered worse than a little ash in {town}.', 'Breakfast is whatever the oven forgives.'],
+      ['I keep a lamp in the window every night, in case someone is still on the road.', 'If that someone is you, come in and warm up.']
     ],
     'shop:item': [
       ['Potions and remedies, fresh for the road out of {town}.', 'Holy Water too, if you have a companion you cannot bear to lose.'],
       ['Stock up before you go. The road is no place to run short.', 'A traveler with a full pack walks more bravely, I have noticed.'],
-      ['Everything an honest traveler needs, and a little more.', 'Hops and honey cure more than the apothecaries admit.']
+      ['Everything an honest traveler needs, and a little more.', 'Hops and honey cure more than the apothecaries admit.'],
+      ['Remedies for the road, and a good word for anyone buying in {town}.', 'Holy Water keeps a fallen friend on their feet, and it keeps well.'],
+      ['I sell what keeps people walking. It is not glamorous, but it is honest.', 'Buy two of anything you cannot do without.']
     ],
     'shop:weapon': [
       ['Good steel for the hard roads out of {town}. Take a look.', 'Mind the edge. I sharpen everything myself.'],
@@ -101,7 +109,9 @@
       ['Halt. State your business in {town}. Ah, carry on, traveler.', 'We keep our eyes open here. Trouble has not caught us sleeping yet.'],
       ['Keep to the road and you will come to no harm.', 'Strange things walk the ash after dark. We do not chase them.'],
       ['Nothing to report. Which, these days, is a report in itself.', 'Walk well, and tell the next guard you meet that we are still standing.'],
-      ['I have stood this post since before the first ashfall.', 'I will stand it after the last one, if I am permitted.']
+      ['I have stood this post since before the first ashfall.', 'I will stand it after the last one, if I am permitted.'],
+      ['The gate of {town} has never been forced, and I mean to keep that record.', 'You are welcome through, traveler. Wipe your boots.'],
+      ['Watch the road when you leave. The ash hides ruts and worse.', 'Come back the same way and I will have the kettle on.']
     ]
   };
   function talkPool(role) { return TALK[role] || TALK.resident; }
@@ -125,8 +135,15 @@
     if (wants) return true;
     return ch.length === 3 && isDone(ch[0]) && !!ch[0].cond;
   }
-  function roleBody(role, chp, v, b) {
-    var cn = chapterName(chp, b), town = townNameOf(chp, b), lines = talkPool(role)[v].map(function (l) { return placeLine(l, town); });
+  // The town a person lives in, by name: their own town's record when the world has one, else the chapter's start town.
+  function homeTownOf(n, b) {
+    var t = n && n.site ? STORY.world.get(n.site, b) : null;
+    return t && typeof t.name === 'string' ? t.name.trim() : '';
+  }
+  function slug(t) { return String(t).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 24); }
+  function townShift(t, len) { var h = 0, i; for (i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 9973; return len > 1 ? 1 + (h % (len - 1)) : 0; }
+  function roleBody(role, chp, v, b, home) {
+    var cn = chapterName(chp, b), town = home === '-' ? '' : (home || townNameOf(chp, b)), lines = talkPool(role)[v].map(function (l) { return placeLine(l, town); });
     return { kind: 'role', role: role, chapter: chp, start: 'hello', nodes: { hello: { lines: lines } }, notes: 'What a ' + D.roleLabel(role).toLowerCase() + ' says in ' + cn + ' (conversation ' + (v + 1) + ' of ' + talkPool(role).length + '). People of the same role on the same map are given different conversations, and a page of their own overrides this one.' };
   }
   function giveCmds(q) {
@@ -269,8 +286,15 @@
     npcs.forEach(function (n) {
       var role = typeof n.role === 'string' && n.role ? n.role : 'resident', own = ownIndex(n, chapters), pages = [];
       for (var j = own; j < chapters.length; j++) {
-        var chp = chapters[j].id, v = variantFor(ranks[n.id] || 0, j, role), key = D.roleKey(role, chp, v);
-        addDlg({ key: key, id: D.idFor(key), name: D.roleLabel(role) + ' in ' + (chapters[j].name || chp) + (v ? ' (' + (v + 1) + ')' : ''), kind: 'role', body: roleBody(role, chp, v, b) });
+        // A person speaks of their own town. The chapter's start town keeps the plain key. Another town in the person's own
+        // chapter gets its own conversations, so no two towns say the same words. In a later chapter a person away from that
+        // chapter's start town says the same lines with no town named, rather than naming a place that is not theirs.
+        var chp = chapters[j].id, home = homeTownOf(n, b), chapTown = townNameOf(chp, b), startName = townNameOf(chapters[own].id, b);
+        var away = !!home && !!chapTown && home !== chapTown, tag = !away ? '' : (j === own ? slug(home) : 'x'), speak = !away ? '' : (j === own ? home : '-');
+        var v = variantFor(ranks[n.id] || 0, j, role);
+        if (home && startName && home !== startName) v = (v + townShift(home, talkPool(role).length)) % talkPool(role).length;
+        var key = D.roleKey(role, chp, v, tag);
+        addDlg({ key: key, id: D.idFor(key), name: D.roleLabel(role) + ' in ' + (tag && tag !== 'x' ? home : (chapters[j].name || chp)) + (v ? ' (' + (v + 1) + ')' : ''), kind: 'role', body: roleBody(role, chp, v, b, speak) });
         var pg = { key: D.pageKey.role(chp), origin: 'generated', dlg: D.idFor(key) };
         if (j > own) pg.cond = { op: 'chapter', chp: chp, cmp: 'gte' };
         pages.push(pg);
