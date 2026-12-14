@@ -70,6 +70,8 @@ const text = fs.readFileSync(path.join(__dirname, 'out', 'demo148-bundle.json'),
   const J = JSON.stringify;
   check('a deliver quest hands over its item when it is accepted, and does not take it back at the turn in', J(dl(qc).nodes.offer.choices[0].cmds).indexOf('"giveItem"') >= 0 && J(dl(qc).nodes.turnin.cmds).indexOf('takeItem') < 0, J(dl(qc).nodes.offer.choices[0].cmds));
   check('a chest quest tells the player to find the item, a shop quest to buy it, a visit quest where to go', /Find/.test(dl(qa).nodes.progress.lines.join(' ')) && /Buy/.test(dl(qb).nodes.progress.lines.join(' ')) && /Go to/.test(dl(qd).nodes.progress.lines.join(' ')), [dl(qa).nodes.progress.lines, dl(qb).nodes.progress.lines, dl(qd).nodes.progress.lines]);
+  const siteOf = [].concat(Object.values(b.world.records.twn_ || {}), Object.values(b.world.records.dgn_ || {})).filter((x) => (x.maps || []).indexOf(chestMap.id) >= 0)[0];
+  check('a chest quest names the place the chest is in, and the way to go when it is in another town', siteOf && new RegExp('chest in ' + siteOf.name.replace(/[.*+?^${}()|[\\]\\]/g, '\\$&') + '(, right here|, to the (north|south|east|west)[a-z]*)?\\.').test(dl(qa).nodes.progress.lines.join(' ')), [siteOf && siteOf.name, dl(qa).nodes.progress.lines]);
   check('a chest quest and a shop quest take the item in at the turn in, a visit quest takes nothing', J(dl(qa).nodes.turnin.cmds).indexOf('takeItem') >= 0 && J(dl(qb).nodes.turnin.cmds).indexOf('takeItem') >= 0 && J(dl(qd).nodes.turnin.cmds).indexOf('takeItem') < 0);
   // changing an objective refreshes a generated dialogue
   put(qa, [{ type: 'collect', itm: ia, qty: 1 }]);
