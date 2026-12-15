@@ -250,7 +250,7 @@ var ENGINE_BATTLE = (function () {
   // Template registry. Parameter names, defaults and expressions mirror WS.rules.FORMULA_LIB exactly (the harness checks).
   var TEMPLATES = {
     'phys.ff6': { id: 'phys.ff6', role: 'phys', kind: 'damage', expr: 'max(p.floor, floor((power + a.level * a.level * a.str / p.levelDiv) * (p.defBase - min(t.def, p.defBase - 1)) / p.defBase * p.mult))', params: { levelDiv: 256, defBase: 256, mult: 1, floor: 1 } },
-    'mag.ff6': { id: 'mag.ff6', role: 'mag', kind: 'damage', expr: 'max(p.floor, floor((power * p.powerMult + a.level * a.mag * power / p.levelDiv) * (p.defBase - min(t.mdef, p.defBase - 1)) / p.defBase))', params: { powerMult: 4, levelDiv: 32, defBase: 256, floor: 1 } },
+    'mag.ff6': { id: 'mag.ff6', role: 'mag', kind: 'damage', expr: 'max(p.floor, floor((power * p.powerMult + a.level * a.mag * power / p.levelDiv) * (p.defBase - min(t.mdef, p.defBase - 1)) / p.defBase))', params: { powerMult: 1.6, levelDiv: 80, defBase: 256, floor: 1 } },
     'phys.sub': { id: 'phys.sub', role: 'phys', kind: 'damage', expr: 'max(p.floor, floor(a.str * p.atkMult + power - t.def * p.defMult))', params: { atkMult: 1, defMult: 0.5, floor: 1 } },
     'mag.flat': { id: 'mag.flat', role: 'mag', kind: 'damage', expr: 'max(p.floor, floor(power + a.mag * p.magMult - t.mdef * p.mdefMult))', params: { magMult: 1, mdefMult: 0.5, floor: 1 } },
     'heal.std': { id: 'heal.std', role: 'heal', kind: 'heal', expr: 'max(p.floor, floor((power + a.mag * p.magMult) * p.mult))', params: { magMult: 2, mult: 1, floor: 1 } },
