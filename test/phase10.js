@@ -102,6 +102,16 @@ const text = fs.readFileSync(path.join(__dirname, 'out', 'demo148-bundle.json'),
   { const D = STORY.dialogue, chs = STORY.chapters(b), c0 = chs[0], keep = { n: c0.name, s: c0.summary };
     const at = (n, sm) => { c0.name = n; c0.summary = sm; return D.atmosphere(c0.id, b); };
     check('greetings follow the chapter country', at('The Lowlands', 'A road.') === 0 && at('Hops and Embers', 'The ore and the flood and the frost.') === 0 && at('The Sunken Coast', 'Drowned towns.') === 1 && at('The Deep Mines', 'Ore.') === 2 && at('The Frost Reach', 'Ice fields.') === 3);
+    const rid = Object.keys(b.story.records.dlg_).filter((k) => { const d = b.story.records.dlg_[k]; return d.kind === 'role' && d.chapter === c0.id && d.origin === 'generated'; })[0];
+    const w0 = D.wanted(b).dialogues.filter((x) => x.id === rid)[0]; c0.name = 'The Sunken Coast';
+    const w1 = D.wanted(b).dialogues.filter((x) => x.id === rid)[0];
+    b.story.records.dlg_[rid].nodes = JSON.parse(JSON.stringify(w1.ashNodes));
+    D.scaffold(b);
+    check('an unedited generated greeting is refreshed when the chapter is water country', JSON.stringify(b.story.records.dlg_[rid].nodes).indexOf('Old words') < 0, JSON.stringify(b.story.records.dlg_[rid].nodes).slice(0, 120));
+    b.story.records.dlg_[rid].nodes = { hello: { lines: ['My own words.'] } }; b.story.records.dlg_[rid].origin = 'authored'; D.scaffold(b);
+    b.story.records.dlg_[rid].nodes = JSON.parse(JSON.stringify(w1.ashNodes)); b.story.records.dlg_[rid].nodes.hello.lines[0] = 'My own words.'; D.scaffold(b);
+    check('a hand edited greeting is kept', JSON.stringify(b.story.records.dlg_[rid].nodes).indexOf('My own words') >= 0);
+    check('an edited greeting is kept', JSON.stringify(b.story.records.dlg_[rid].nodes).indexOf('My own words') >= 0);
     c0.name = keep.n; c0.summary = keep.s;
     const talk = JSON.stringify(Object.values(b.story.records.dlg_ || {}));
     check('no unresolved [[ ]] wording is stored', talk.indexOf('[[') < 0); }
