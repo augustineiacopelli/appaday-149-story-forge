@@ -170,6 +170,26 @@
     });
     return best ? [{ type: 'defeat', trp: best.trp, count: 2 }] : [];
   };
+  // Legwork: early side quests are quick, later ones take more walking. A quest in the first chapter gets none, chapters two to
+  // five get one person to speak with first, and chapter six on get two, in order. The people are the giver's neighbors on the
+  // same map (the innkeeper, then the priest, then anyone else). A world with nobody else on that map adds none.
+  Q.legworkCount = function (q, b) {
+    var own = STORY.chapters(b).map(function (c) { return c.id; }).indexOf(q.chapter);
+    return own < 1 ? 0 : own < 5 ? 1 : 2;
+  };
+  Q.legwork = function (q, b) {
+    var want = Q.legworkCount(q, b), N = STORY.world.list('npc_', b), g = N.filter(function (n) { return n.id === q.giver; })[0], out = [], used = {};
+    if (!want || !g) return out;
+    used[g.id] = 1;
+    var near = N.filter(function (n) { return n.id !== g.id && n.map === g.map; }).sort(function (x, y) { return x.id < y.id ? -1 : 1; });
+    var order = want === 1 ? ['priest', 'innkeeper', 'resident'] : ['innkeeper', 'priest', 'resident'];
+    order.forEach(function (role) {
+      if (out.length >= want) return;
+      var m = near.filter(function (n) { return n.role === role && !used[n.id]; })[0];
+      if (m) { used[m.id] = 1; out.push(m.id); }
+    });
+    return out.map(function (id, i) { var o = { type: 'talk', npc: id }; if (i) o.after = i; return o; });
+  };
   // Gives every generated side quest that has no objectives field the default ones. Returns the quests changed.
   Q.syncObjectives = function (b) {
     b = b || cur();
@@ -178,7 +198,8 @@
     Object.keys(R).sort().forEach(function (id) {
       var q = R[id];
       if (!q || q.origin !== 'generated' || q.kind !== 'side' || q.objectives !== undefined) return;
-      var o = Q.defaultObjectives(q, b);
+      var o = Q.defaultObjectives(q, b), lw = Q.legwork(q, b);
+      if (lw.length) o = lw.concat(o.map(function (x) { var c = JSON.parse(JSON.stringify(x)); c.after = lw.length; return c; }));
       if (!o.length) return;
       q.objectives = o; done.push(id);
     });

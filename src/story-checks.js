@@ -278,7 +278,7 @@
       if (f.derived || gateFlags[f.id]) return;
       var x = xr[f.id] || { reads: [], sets: [] }, sets = x.sets.filter(function (s) { return !(s.kind === 'world' && s.where === 'grants'); });
       if (sets.length && !x.reads.length && !outputs[f.id]) item(cd, 'warning', 'set-never-read', 'This flag is set but nothing reads it.', { recordId: f.id });
-      if (x.reads.length && !sets.length) item(cd, 'warning', 'read-never-set', 'Something reads this flag but nothing ever sets it, so it stays at ' + (F.isInt(f['default']) ? f['default'] : 0) + '.', { recordId: f.id });
+      if (x.reads.length && !sets.length && !(f.kind === 'counter' && f.of)) item(cd, 'warning', 'read-never-set', 'Something reads this flag but nothing ever sets it, so it stays at ' + (F.isInt(f['default']) ? f['default'] : 0) + '.', { recordId: f.id });
     });
     // Quest stages with no way out: not the last stage, no exit condition, and no command anywhere moves the quest past it.
     var moves = {};

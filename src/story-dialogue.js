@@ -226,7 +226,7 @@
       if (oc) {
         // The giver knows from the party's own record, not from their word: while an objective is open the giver names what
         // is left and offers no way to claim the quest; once every objective is met the giver says so and pays on their own.
-        nodes.progress = { lines: ['The work is not finished yet.'].concat(recap), choices: [{ text: 'I will see to it.', next: 'wait' }] };
+        nodes.progress = { lines: ['The work is not finished yet.'].concat(recap), choices: [{ text: 'I will see to it.', next: 'wait' }, { text: 'Say that again.', next: 'progress' }] };
         nodes.ready = { lines: ['I can see it is done, and I never doubted you would manage it.'], next: 'turnin' };
         used.ready = 1;
       } else {
