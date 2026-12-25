@@ -65,6 +65,19 @@ const text = fs.readFileSync(path.join(__dirname, 'out', 'demo148-bundle.json'),
   st4.quests[qd.id] = { stage: d4.stages[1].key, closed: [], failed: false };
   check('entering a different map counts for nothing', ES.objectives.record(st4, idx, { type: 'visit', map: chestMap.id }).length === 0);
   check('entering the named map while the quest is open meets the objective', ES.objectives.record(st4, idx, { type: 'visit', map: mapB.id })[0] === qd.id && ES.objectives.progress(st4, idx, qd.id)[0].done);
+  // order
+  put(qd, [{ type: 'talk', npc: other.id }, { type: 'visit', map: mapB.id, after: 1 }]);
+  STORY.dialogue.scaffold(b);
+  idx = STORY.engineIndex(b);
+  const st5 = ES.state.create(idx);
+  st5.quests[qd.id] = { stage: d4.stages[1].key, closed: [], failed: false };
+  check('a gated visit does not count before the objective it waits on', ES.objectives.record(st5, idx, { type: 'visit', map: mapB.id }).length === 0 && !ES.objectives.progress(st5, idx, qd.id)[1].done && ES.objectives.progress(st5, idx, qd.id)[1].waiting === true);
+  check('the first objective counts, and then the gated one does', ES.objectives.record(st5, idx, { type: 'talk', npc: other.id })[0] === qd.id && ES.objectives.record(st5, idx, { type: 'visit', map: mapB.id })[0] === qd.id && ES.objectives.progress(st5, idx, qd.id).every((r) => r.done));
+  check('a bad after is a lint error', ES.objectives.lint({ objectives: [{ type: 'talk', npc: other.id, after: 1 }] }, idx, '').some((x) => x.code === 'after'));
+  check('the giver recap puts a gated step after the first with Then', /Speak with .*Then go to/.test(Object.values(b.story.records.dlg_).filter((d) => d.qst === qd.id)[0].nodes.progress.lines.join(' ')));
+  put(qd, [{ type: 'visit', map: mapB.id }]);
+  STORY.dialogue.scaffold(b);
+  idx = STORY.engineIndex(b);
   // the giver
   const dl = (q) => Object.values(b.story.records.dlg_).filter((d) => d.qst === q.id)[0];
   const J = JSON.stringify;

@@ -1375,6 +1375,8 @@ var ENGINE_STORY = (function () {
   // (type 'defeat') and when the player talks to someone (type 'talk'); drops() rolls the item drops of a won battle.
   // cond(idx, qst) is the condition tree "every objective is met", for a giver's turn in choice. Nothing here is a command:
   // the quest's own stages and the dialogue decide what the story does about it.
+  //   Any objective may add after: N (1 or more), the position in the list of another objective that must be met first. Until it is,
+  //   this one does not count: a talk is not recorded, a drop does not roll, a shop does not stock it. (A chest still opens as it always did.)
   var OBJ_TYPES = { defeat: 1, collect: 1, talk: 1, visit: 1, deliver: 1 };
   // A chest is {map, x, y} (or {map, at: [x, y]}); null when it is neither.
   function chestOf(c) {
@@ -1389,6 +1391,7 @@ var ENGINE_STORY = (function () {
       var o = list[i];
       if (!isObj(o) || !OBJ_TYPES[o.type]) continue;
       var n = out.length, x = { type: o.type, flg: o.type === 'collect' ? null : objFlagId(qid, n), at: i };
+      x.gate = typeof o.after === 'number' && Math.floor(o.after) === o.after && o.after >= 1 && o.after - 1 < i ? o.after - 1 : null;
       if (o.type === 'defeat') { x.trp = typeof o.trp === 'string' ? o.trp : ''; x.count = Math.max(1, intOr(o.count, 1)); }
       else if (o.type === 'talk') x.npc = typeof o.npc === 'string' ? o.npc : '';
       else if (o.type === 'visit') x.map = typeof o.map === 'string' ? o.map : '';
@@ -1406,6 +1409,16 @@ var ENGINE_STORY = (function () {
   }
   function objOpen(state, idx, qst) {
     return evalCond({ op: 'all', of: [{ op: 'quest', qst: qst, is: 'started' }, { op: 'not', of: { op: 'quest', qst: qst, is: 'done' } }, { op: 'not', of: { op: 'quest', qst: qst, is: 'failed' } }] }, state, idx);
+  }
+  // True when objective x of quest q is met, or has no gate; a gated objective is open once the objective it names is met.
+  function objMet(state, idx, o) {
+    if (o.type === 'collect') return intOr(state.items && state.items[o.itm], 0) >= o.qty;
+    return readFlag(state, idx, o.flg) >= (o.type === 'defeat' ? o.count : 1);
+  }
+  function objUnlocked(state, idx, q, o) {
+    if (o.gate === null || o.gate === undefined) return true;
+    for (var k = 0; k < q.objectives.length; k++) if (q.objectives[k].at === o.gate) return objMet(state, idx, q.objectives[k]) && objUnlocked(state, idx, q, q.objectives[k]);
+    return true;
   }
   // The condition "every objective is met" for a quest, or null when it has none.
   function objCond(idx, qst) {
@@ -1428,7 +1441,7 @@ var ENGINE_STORY = (function () {
       for (var i = 0; i < q.objectives.length; i++) {
         var o = q.objectives[i];
         if (o.type !== ev.type || (o.type === 'defeat' && o.trp !== ev.trp) || ((o.type === 'talk' || o.type === 'deliver') && o.npc !== ev.npc) || (o.type === 'visit' && o.map !== ev.map)) continue;
-        if (!objOpen(state, idx, qst)) continue;
+        if (!objOpen(state, idx, qst) || !objUnlocked(state, idx, q, o)) continue;
         var have = readFlag(state, idx, o.flg), cap = o.type === 'defeat' ? o.count : 1;
         if (o.type === 'deliver') {
           var held = intOr(state.items && state.items[o.itm], 0);
@@ -1450,7 +1463,7 @@ var ENGINE_STORY = (function () {
     each(idx.quests, function (q, qst) {
       for (var i = 0; i < q.objectives.length; i++) {
         var o = q.objectives[i];
-        if (o.type !== 'collect' || o.from !== trp || !objOpen(state, idx, qst)) continue;
+        if (o.type !== 'collect' || o.from !== trp || !objOpen(state, idx, qst) || !objUnlocked(state, idx, q, o)) continue;
         var held = intOr(state.items && state.items[o.itm], 0);
         if (held >= o.qty) continue;
         if ((typeof roll === 'function' ? roll() : 0) < o.chance) {
@@ -1491,7 +1504,7 @@ var ENGINE_STORY = (function () {
       if (!objOpen(state, idx, qst)) return;
       for (var i = 0; i < q.objectives.length; i++) {
         var o = q.objectives[i];
-        if (o.type !== 'collect' || !o.buy || o.buy.npc !== npc) continue;
+        if (o.type !== 'collect' || !o.buy || o.buy.npc !== npc || !objUnlocked(state, idx, q, o)) continue;
         if (intOr(state.items && state.items[o.itm], 0) >= o.qty) continue;
         out.push({ itm: o.itm, price: o.buy.price, qst: qst });
       }
@@ -1503,8 +1516,8 @@ var ENGINE_STORY = (function () {
     var q = idx && idx.quests ? idx.quests[qst] : null, out = [];
     if (!q) return out;
     q.objectives.forEach(function (o) {
-      if (o.type === 'collect') { var h = intOr(state.items && state.items[o.itm], 0); out.push({ type: 'collect', ref: o.itm, how: o.chest ? 'chest' : o.buy ? 'buy' : o.from ? 'drop' : 'any', have: Math.min(h, o.qty), need: o.qty, done: h >= o.qty }); }
-      else { var need = o.type === 'defeat' ? o.count : 1, have = Math.min(readFlag(state, idx, o.flg), need); out.push({ type: o.type, ref: o.type === 'defeat' ? o.trp : o.type === 'visit' ? o.map : o.npc, item: o.type === 'deliver' ? o.itm : undefined, have: have, need: need, done: have >= need }); }
+      if (o.type === 'collect') { var h = intOr(state.items && state.items[o.itm], 0); out.push({ type: 'collect', ref: o.itm, how: o.chest ? 'chest' : o.buy ? 'buy' : o.from ? 'drop' : 'any', have: Math.min(h, o.qty), need: o.qty, done: h >= o.qty, waiting: !objUnlocked(state, idx, q, o) }); }
+      else { var need = o.type === 'defeat' ? o.count : 1, have = Math.min(readFlag(state, idx, o.flg), need); out.push({ type: o.type, ref: o.type === 'defeat' ? o.trp : o.type === 'visit' ? o.map : o.npc, item: o.type === 'deliver' ? o.itm : undefined, have: have, need: need, done: have >= need, waiting: !objUnlocked(state, idx, q, o) }); }
     });
     return out;
   }
@@ -1515,6 +1528,7 @@ var ENGINE_STORY = (function () {
       var o = list[i], pt = path + '.objectives[' + i + ']';
       if (isObj(o)) { o = copy(o); o.op = String(o.type) + ' objective'; o.type = o.type === undefined ? '' : o.type; }
       if (!isObj(o) || !OBJ_TYPES[String(o.type)]) { problem(out, pt, 'error', 'objective-type', 'An objective is defeat, collect, talk, visit, or deliver.'); continue; }
+      if (o.after !== undefined && o.after !== null && !(intOr(o.after, 0) >= 1 && intOr(o.after, 0) - 1 < i)) problem(out, pt + '.after', 'error', 'after', 'after names an objective listed earlier, counting from 1.');
       if (o.type === 'defeat') { needRef(o, 'trp', ['trp_'], idx, pt, out); if (o.count !== undefined && intOr(o.count, 0) < 1) problem(out, pt + '.count', 'error', 'range', 'count is 1 or more.'); }
       else if (o.type === 'talk') needRef(o, 'npc', ['npc_'], idx, pt, out);
       else if (o.type === 'visit') needRef(o, 'map', ['map_'], idx, pt, out);
