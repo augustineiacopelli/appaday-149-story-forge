@@ -701,6 +701,7 @@ var ENGINE_STORY = (function () {
     var e = {};
     each(c, function (v, k) { if (k !== 'op') e[k] = copy(v); });
     e.kind = c.op;
+    if (c.op === 'vehicle') e.vehicle = c.kind;  // the effect's own kind is its op, so the vessel travels under vehicle
     return e;
   }
   function applySets(st, idx, sets) { for (var i = 0; i < sets.length; i++) writeFlag(st, idx, sets[i].flg, sets[i].value); }

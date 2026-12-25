@@ -883,7 +883,7 @@
       case 'pan': return { cls: 'stage', text: 'The camera moves to ' + (e.at || []).join(', ') + '.' };
       case 'panBack': return { cls: 'stage', text: 'The camera returns to the player.' };
       case 'changeMap': return { cls: 'stage', text: 'To ' + nameOf(e.map, e.map) + (Array.isArray(e.at) ? ' at ' + e.at.join(', ') : '') + '.' };
-      case 'vehicle': return { cls: 'stage', text: (e.act === 'leave' ? 'Leave the ' : 'Board the ') + e.kind + '.' };
+      case 'vehicle': return { cls: 'stage', text: (e.act === 'leave' ? 'Leave the ' : 'Board the ') + (e.vehicle || e.kind) + '.' };
       case 'ending': return { cls: 'end', text: 'Ending: ' + nameOf(e.end, e.end) + '. The game is over.' };
       case 'gameover': return { cls: 'end', text: 'Game over: the battle was lost.' };
       case 'error': return { cls: 'err', text: 'Error: ' + (e.message || e.code) };

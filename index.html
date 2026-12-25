@@ -4483,6 +4483,7 @@ var ENGINE_STORY = (function () {
     var e = {};
     each(c, function (v, k) { if (k !== 'op') e[k] = copy(v); });
     e.kind = c.op;
+    if (c.op === 'vehicle') e.vehicle = c.kind;  // the effect's own kind is its op, so the vessel travels under vehicle
     return e;
   }
   function applySets(st, idx, sets) { for (var i = 0; i < sets.length; i++) writeFlag(st, idx, sets[i].flg, sets[i].value); }
@@ -9667,7 +9668,7 @@ var ENGINE_STORY = (function () {
       case 'pan': return { cls: 'stage', text: 'The camera moves to ' + (e.at || []).join(', ') + '.' };
       case 'panBack': return { cls: 'stage', text: 'The camera returns to the player.' };
       case 'changeMap': return { cls: 'stage', text: 'To ' + nameOf(e.map, e.map) + (Array.isArray(e.at) ? ' at ' + e.at.join(', ') : '') + '.' };
-      case 'vehicle': return { cls: 'stage', text: (e.act === 'leave' ? 'Leave the ' : 'Board the ') + e.kind + '.' };
+      case 'vehicle': return { cls: 'stage', text: (e.act === 'leave' ? 'Leave the ' : 'Board the ') + (e.vehicle || e.kind) + '.' };
       case 'ending': return { cls: 'end', text: 'Ending: ' + nameOf(e.end, e.end) + '. The game is over.' };
       case 'gameover': return { cls: 'end', text: 'Game over: the battle was lost.' };
       case 'error': return { cls: 'err', text: 'Error: ' + (e.message || e.code) };
@@ -13744,7 +13745,7 @@ var ENGINE_STORY = (function () {
   // are built from parts so this fence never finds itself.
   // FILES is the game kit, written in by build.js: every engine a game loads, in load order, with its owner, version,
   // size, and sha256 (over the file with any bundle hash line removed).
-  var ENG = STORY.engines = { FILE: 'engine-story.js', GLOBAL: 'ENGINE_STORY', FILES: [{"key":"render","file":"engine-render.js","global":"ENGINE_RENDER","owner":147,"version":"1.0.0","bytes":222623,"sha256":"4924ccdfb124bb7a7003449efa7105873e0c8a00cf27a9fd2d44003749460a69"},{"key":"audio","file":"engine-audio.js","global":"ENGINE_AUDIO","owner":147,"version":"1.0.0","bytes":52509,"sha256":"4b77f7e557628e21330c7ca742cfb6664f0fd615f33bb40a9e5b16fb6751207a"},{"key":"world","file":"engine-world.js","global":"ENGINE_WORLD","owner":148,"version":"1.0.0","bytes":174418,"sha256":"c6f5faae438167c0ae90a11fc729e644f3d48ee73736b7f3675f716158298afd"},{"key":"battle","file":"engine-battle.js","global":"ENGINE_BATTLE","owner":146,"version":"1.0.0","bytes":71812,"sha256":"8e48d2309001baf049b0d67e8440db5cfee0853f0f4b4a1da8c9501b22619d93"},{"key":"story","file":"engine-story.js","global":"ENGINE_STORY","owner":149,"version":"1.0.0","bytes":164341,"sha256":"864e6e0bcfd16859f0e22966b3692121d1943bac4e54284943662ee5ed4057c0"}] };
+  var ENG = STORY.engines = { FILE: 'engine-story.js', GLOBAL: 'ENGINE_STORY', FILES: [{"key":"render","file":"engine-render.js","global":"ENGINE_RENDER","owner":147,"version":"1.0.0","bytes":222623,"sha256":"4924ccdfb124bb7a7003449efa7105873e0c8a00cf27a9fd2d44003749460a69"},{"key":"audio","file":"engine-audio.js","global":"ENGINE_AUDIO","owner":147,"version":"1.0.0","bytes":52509,"sha256":"4b77f7e557628e21330c7ca742cfb6664f0fd615f33bb40a9e5b16fb6751207a"},{"key":"world","file":"engine-world.js","global":"ENGINE_WORLD","owner":148,"version":"1.0.0","bytes":174418,"sha256":"c6f5faae438167c0ae90a11fc729e644f3d48ee73736b7f3675f716158298afd"},{"key":"battle","file":"engine-battle.js","global":"ENGINE_BATTLE","owner":146,"version":"1.0.0","bytes":71812,"sha256":"8e48d2309001baf049b0d67e8440db5cfee0853f0f4b4a1da8c9501b22619d93"},{"key":"story","file":"engine-story.js","global":"ENGINE_STORY","owner":149,"version":"1.0.0","bytes":164462,"sha256":"7dc8412e8547c1ccabef0019a009daf5de40ad6bb03f807e41317465c1303ea2"}] };
   ENG.LOAD_ORDER = (ENG.FILES || []).map(function (f) { return f.file; });
   ENG.markers = function () { var f = '// === ENGINE:' + 'STORY '; return [f + 'BEGIN ===', f + 'END ===']; };
   ENG.cut = function (text) {
