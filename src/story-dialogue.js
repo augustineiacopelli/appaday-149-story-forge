@@ -153,8 +153,8 @@
   }
   function slug(t) { return String(t).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 24); }
   function townShift(t, len) { var h = 0, i; for (i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 9973; return len > 1 ? 1 + (h % (len - 1)) : 0; }
-  function roleBody(role, chp, v, b, home) {
-    var cn = chapterName(chp, b), town = home === '-' ? '' : (home || townNameOf(chp, b)), at = atmosphereOf(chp, b), lines = talkPool(role)[v].map(function (l) { return placeLine(pickAtmo(l, at), town); });
+  function roleBody(role, chp, v, b, home, atOver) {
+    var cn = chapterName(chp, b), town = home === '-' ? '' : (home || townNameOf(chp, b)), at = atOver === undefined ? atmosphereOf(chp, b) : atOver, lines = talkPool(role)[v].map(function (l) { return placeLine(pickAtmo(l, at), town); });
     return { kind: 'role', role: role, chapter: chp, start: 'hello', nodes: { hello: { lines: lines } }, notes: 'What a ' + D.roleLabel(role).toLowerCase() + ' says in ' + cn + ' (conversation ' + (v + 1) + ' of ' + talkPool(role).length + '). People of the same role on the same map are given different conversations, and a page of their own overrides this one.' };
   }
   function giveCmds(q) {
@@ -308,7 +308,8 @@
         var v = variantFor(ranks[n.id] || 0, j, role);
         if (home && startName && home !== startName) v = (v + townShift(home, talkPool(role).length)) % talkPool(role).length;
         var key = D.roleKey(role, chp, v, tag);
-        addDlg({ key: key, id: D.idFor(key), name: D.roleLabel(role) + ' in ' + (tag && tag !== 'x' ? home : (chapters[j].name || chp)) + (v ? ' (' + (v + 1) + ')' : ''), kind: 'role', body: roleBody(role, chp, v, b, speak) });
+        addDlg({ key: key, id: D.idFor(key), name: D.roleLabel(role) + ' in ' + (tag && tag !== 'x' ? home : (chapters[j].name || chp)) + (v ? ' (' + (v + 1) + ')' : ''), kind: 'role', body: roleBody(role, chp, v, b, speak), ashNodes: null });
+        if (atmosphereOf(chp, b) !== 0) { var an = roleBody(role, chp, v, b, speak, 0).nodes, cw = want[key] && out.dialogues[out.dialogues.length - 1]; if (cw && cw.key === key && JSON.stringify(an) !== JSON.stringify(cw.body.nodes)) cw.ashNodes = an; }
         var pg = { key: D.pageKey.role(chp), origin: 'generated', dlg: D.idFor(key) };
         if (j > own) pg.cond = { op: 'chapter', chp: chp, cmp: 'gte' };
         pages.push(pg);
@@ -358,9 +359,9 @@
     W.dialogues.forEach(function (w) {
       want[w.key] = w;
       if (!R[w.id]) { R[w.id] = STORY.envelope('dlg_', w.key, w.name, w.body); rep.created.push(w.id); }
-      else if (R[w.id].origin === 'generated' && w.kind === 'role' && staleRole(R[w.id], w.body.chapter, b)) {
+      else if (R[w.id].origin === 'generated' && w.kind === 'role' && (staleRole(R[w.id], w.body.chapter, b) || (w.ashNodes && JSON.stringify(R[w.id].nodes) === JSON.stringify(w.ashNodes)))) {
         // An older generator put the chapter's name into greetings ("the road through Chapter 1, Hops and Embers"). The words a
-        // greeting gets now name the town instead, so a generated greeting that still carries the old wording is brought forward.
+        // greeting gets now name the town instead, so a generated greeting that still carries the old wording is brought forward. The same goes for a generated greeting in a flooded, mine or frozen chapter that is still word for word the ash country wording; one an author changed is never touched.
         var fresh = STORY.envelope('dlg_', w.key, w.name, w.body), old = R[w.id];
         ['nodes', 'start', 'speaker', 'notes', 'name'].forEach(function (k) { if (fresh[k] === undefined) delete old[k]; else old[k] = fresh[k]; });
         rep.refreshed = (rep.refreshed || 0) + 1; rep.changed = true;
