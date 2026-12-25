@@ -129,6 +129,15 @@ const text = fs.readFileSync(path.join(__dirname, 'out', 'demo148-bundle.json'),
     check('a late quest ends in the hideaway, one quest to a hideaway', one && one.type === 'visit' && two === null, JSON.stringify([one, two]));
     check('an early quest never gets one', Qs.hideawayStep({ chapter: chs2[1] }, b, {}) === null);
     delete b.world.records.dgn_.dgn_test_hide; real.length = 0; saved.forEach((x) => real.push(x)); }
+  { const chr = STORY.rules('chr_', b)[0], mp = Object.values(b.world.records.map_).filter((m) => m.name)[0], SC = STORY.scenes;
+    const text = ['PLACE ' + chr.name + ' 4,5 left', 'WALK ' + chr.name + ': left 3 up', 'FACE ' + chr.name + ' down', 'CAMERA 8,6 90', 'WALK Player: right right', 'CAMERA BACK 30', 'BOARD ship', 'GOTO ' + mp.name + ' 3,3 up', 'LEAVE ship', 'REMOVE ' + chr.name].join('\n');
+    const r = SC.parse(text, b);
+    check('the screenplay writes the new scene steps', r.problems.length === 0 && r.cmds.map((c) => c.op).join(',') === 'spawn,moveActor,face,pan,moveActor,panBack,vehicle,changeMap,vehicle,despawn', JSON.stringify(r.problems).slice(0, 200));
+    check('WALK counts repeat a step', r.cmds[1].path.join(' ') === 'left left left up');
+    check('the new steps read back as a screenplay', SC.format(r.cmds, b).split('\n').length === 10 && SC.parse(SC.format(r.cmds, b), b).cmds.length === 10);
+    const bad = SC.parse('WALK ' + chr.name + ': sideways', b); check('a bad WALK is refused', bad.problems.length === 1);
+    const ck = win.ENGINE_STORY.cmd.lint(r.cmds, STORY.engineIndex(b));
+    check('the engine accepts the new steps', !ck.some((p) => p.level === 'error'), JSON.stringify(ck.filter((p) => p.level === 'error')).slice(0, 300)); }
   check('no page errors', errs.length === 0, errs.slice(0, 3));
   const failed = results.filter((x) => !x.ok);
   results.forEach((x) => { if (!x.ok) console.log('FAIL ' + x.name, JSON.stringify(x.detail || '').slice(0, 300)); else console.log('PASS ' + x.name); });

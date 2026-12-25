@@ -55,9 +55,9 @@
   // ---------------------------------------------------------------- one command, in a dialog
   var DIRS = [['up', 'Up'], ['down', 'Down'], ['left', 'Left'], ['right', 'Right']];
   function whoField(holder) {
-    var box = el('div'), mode = selectOf([['player', 'The player'], ['npc', 'A person']], holder.who && holder.who !== 'player' ? 'npc' : 'player', 'Who');
+    var box = el('div'), mode = selectOf([['player', 'The player'], ['npc', 'A person'], ['chr', 'A scene character']], holder.who && holder.who !== 'player' ? (/^chr_/.test(holder.who) ? 'chr' : 'npc') : 'player', 'Who');
     var pick = el('div');
-    function paint() { U.clear(pick); if (mode.value === 'npc') { if (holder.who === 'player') holder.who = ''; pick.appendChild(pickField('Person', holder, 'who', 'npc_', 'Choose a person')); } else holder.who = 'player'; }
+    function paint() { U.clear(pick); if (mode.value === 'npc') { if (holder.who === 'player' || /^chr_/.test(holder.who)) holder.who = ''; pick.appendChild(pickField('Person', holder, 'who', 'npc_', 'Choose a person')); } else if (mode.value === 'chr') { if (holder.who === 'player' || /^npc_/.test(holder.who)) holder.who = ''; pick.appendChild(pickField('Character', holder, 'who', 'chr_', 'Choose a character', { help: 'A character placed on the map by a Place a character step.' })); } else holder.who = 'player'; }
     mode.addEventListener('change', paint);
     box.appendChild(field('Who', mode)); box.appendChild(pick); paint();
     return box;
@@ -255,6 +255,18 @@
       case 'vehicle': {
         var vk = selectOf([['ship', 'Ship'], ['airship', 'Airship']], c.kind || 'ship', 'Vehicle'), va = selectOf([['board', 'Board'], ['leave', 'Leave']], c.act || 'board', 'Board or leave');
         add(field('Vehicle', vk)); add(field('Board or leave', va), function () { c.kind = vk.value; c.act = va.value; });
+        break;
+      }
+      case 'spawn': case 'despawn': {
+        var sc = { v: c.chr || '' }, sx = numInput(Array.isArray(c.at) ? c.at[0] : 0, 'X'), sy = numInput(Array.isArray(c.at) ? c.at[1] : 0, 'Y'), sd = selectOf(DIRS, c.dir || 'down', 'Direction');
+        add(pickField('Character', sc, 'v', 'chr_', 'Choose a character'), function () { c.chr = sc.v; });
+        if (c.op === 'spawn') { add(field('Cell, X then Y', (function () { var r = el('div', 'row'); r.appendChild(sx); r.appendChild(sy); return r; })(), 'The cell on the current map where they appear.')); add(field('Facing', sd), function () { c.at = [Math.max(0, intOf(sx, 0)), Math.max(0, intOf(sy, 0))]; c.dir = sd.value; }); }
+        break;
+      }
+      case 'pan': case 'panBack': {
+        var pf = numInput(c.frames || 60, 'Frames'), px = numInput(Array.isArray(c.at) ? c.at[0] : 0, 'X'), py = numInput(Array.isArray(c.at) ? c.at[1] : 0, 'Y');
+        if (c.op === 'pan') add(field('Cell, X then Y', (function () { var r = el('div', 'row'); r.appendChild(px); r.appendChild(py); return r; })(), 'The camera glides to this cell and stays until a Camera back step.'));
+        add(field('Frames (60 is about a second)', pf), function () { c.frames = Math.max(1, Math.min(600, intOf(pf, 60))); if (c.op === 'pan') c.at = [Math.max(0, intOf(px, 0)), Math.max(0, intOf(py, 0))]; });
         break;
       }
       case 'callEvent': { var ev = { v: c.evt || '' }; add(pickField('Event to run', ev, 'v', 'evt_', 'Choose an event', { help: 'Runs that event\'s active page, then carries on here.' }), function () { c.evt = ev.v; }); break; }
