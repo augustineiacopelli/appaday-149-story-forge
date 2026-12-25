@@ -119,6 +119,16 @@ const text = fs.readFileSync(path.join(__dirname, 'out', 'demo148-bundle.json'),
     const lw = (i) => Qs.legwork(mk(i), b), n1 = lw(1).length;
     check('legwork: none in the first chapter, one person in chapter two', Qs.legworkCount({ chapter: chs[0] }, b) === 0 && Qs.legworkCount({ chapter: chs[1] }, b) === 1 && n1 <= 1);
     check('legwork steps are talks chained in order', lw(1).every((o, k) => o.type === 'talk' && (k === 0 ? o.after === undefined : o.after === k))); }
+  { const real = b.charter.sections.chapters, saved = real.slice(); for (let i = 0; i < 7; i++) real.push(Object.assign({}, real[0], { id: 'chp_fake_' + i, name: 'Fake ' + i }));
+    const chs2 = STORY.chapters(b).map((c) => c.id), late = chs2[Math.min(6, chs2.length - 1)], dg = Object.values(b.world.records.dgn_)[0], Qs = STORY.quests;
+    const none = Qs.hideawayStep({ chapter: late }, b, {});
+    check('no hideaway in the world: no hideaway step', none === null);
+    b.world.records.dgn_.dgn_test_hide = Object.assign({}, dg, { id: 'dgn_test_hide', role: 'hideaway', chapter: chs2[chs2.length - 1], maps: [Object.keys(b.world.records.map_)[0]] });
+    const taken = {}, lateQ = { chapter: chs2[chs2.length - 1] };
+    const one = Qs.hideawayStep(lateQ, b, taken), two = Qs.hideawayStep(lateQ, b, taken);
+    check('a late quest ends in the hideaway, one quest to a hideaway', one && one.type === 'visit' && two === null, JSON.stringify([one, two]));
+    check('an early quest never gets one', Qs.hideawayStep({ chapter: chs2[1] }, b, {}) === null);
+    delete b.world.records.dgn_.dgn_test_hide; real.length = 0; saved.forEach((x) => real.push(x)); }
   check('no page errors', errs.length === 0, errs.slice(0, 3));
   const failed = results.filter((x) => !x.ok);
   results.forEach((x) => { if (!x.ok) console.log('FAIL ' + x.name, JSON.stringify(x.detail || '').slice(0, 300)); else console.log('PASS ' + x.name); });
