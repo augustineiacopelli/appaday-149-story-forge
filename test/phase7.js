@@ -111,7 +111,7 @@ const status = (res, key) => (res.cards.find((c) => c.key === key) || {}).status
     check(fx + ': the manifest carries the six checks and the walk statistics', JSON.parse(draft.files[1].text).checks.proven === true && JSON.parse(draft.files[1].text).walk.states === R.stats.states && JSON.parse(draft.files[1].text).walk.golden.full === true);
     if (fx === 'demo') fs.writeFileSync(path.join(OUT, 'phase7-demo-walk.json'), J({ story: { records: db.story.records, bindings: db.story.bindings, npcDialogue: db.story.npcDialogue }, ext: STORY.engineExt(Kit.bundle.current()), world, goal: mains.map((q) => q.id) }));
     check(fx + ': the page walks the story in reasonable time under jsdom', ms < 20000, ms);
-    if (fx === 'four') check('four: 214 states and 610 moves, six chapters, eight quests (two side), one ending', R.stats.states === 214 && R.stats.edges === 610 && Object.keys(R.chapters).length === 6 && Object.keys(R.questsDone).length === 8 && sides.length === 2, R.stats);
+    if (fx === 'four') check('four: 271 states and 781 moves, six chapters, eight quests (two side), one ending', R.stats.states === 271 && R.stats.edges === 781 && Object.keys(R.chapters).length === 6 && Object.keys(R.questsDone).length === 8 && sides.length === 2, R.stats);
   }
 
   // The walk alone again, over the demo story the page just built (saved by section 3 as plain data).

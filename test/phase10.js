@@ -115,6 +115,10 @@ const text = fs.readFileSync(path.join(__dirname, 'out', 'demo148-bundle.json'),
     c0.name = keep.n; c0.summary = keep.s;
     const talk = JSON.stringify(Object.values(b.story.records.dlg_ || {}));
     check('no unresolved [[ ]] wording is stored', talk.indexOf('[[') < 0); }
+  { const chs = STORY.chapters(b).map((c) => c.id), mk = (i) => ({ chapter: chs[Math.min(i, chs.length - 1)], giver: sides[0].giver }), Qs = STORY.quests;
+    const lw = (i) => Qs.legwork(mk(i), b), n1 = lw(1).length;
+    check('legwork: none in the first chapter, one person in chapter two', Qs.legworkCount({ chapter: chs[0] }, b) === 0 && Qs.legworkCount({ chapter: chs[1] }, b) === 1 && n1 <= 1);
+    check('legwork steps are talks chained in order', lw(1).every((o, k) => o.type === 'talk' && (k === 0 ? o.after === undefined : o.after === k))); }
   check('no page errors', errs.length === 0, errs.slice(0, 3));
   const failed = results.filter((x) => !x.ok);
   results.forEach((x) => { if (!x.ok) console.log('FAIL ' + x.name, JSON.stringify(x.detail || '').slice(0, 300)); else console.log('PASS ' + x.name); });
