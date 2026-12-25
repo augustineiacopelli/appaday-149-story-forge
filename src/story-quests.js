@@ -70,6 +70,7 @@
     ] },
     { key: 'objectives', label: 'Objectives', type: 'list', itemLabel: 'Objective', help: 'What the player must do before the giver takes the quest in. Defeat a troop a number of times, hold an item (dropped by a troop, found in a chest, or bought from a shopkeeper), speak with a person, walk into a map, or hand an item to a person. Empty means the giver takes it in at once.', of: [
       { key: 'type', label: 'Type', type: 'enum', values: ['defeat', 'collect', 'talk', 'visit', 'deliver'], required: true },
+      { key: 'after', label: 'Only after objective number', type: 'int', min: 1, max: 12, help: 'Counting from 1 down this list. This objective does not count until that one is met, so people can be spoken to in order.' },
       { key: 'trp', label: 'Troop', type: 'ref', refPrefix: 'trp_' },
       { key: 'count', label: 'Times', type: 'int', min: 1, max: 99 },
       { key: 'itm', label: 'Item', type: 'ref', refPrefix: ['itm_', 'eqp_'] },

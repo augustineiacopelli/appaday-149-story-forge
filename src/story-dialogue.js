@@ -199,6 +199,7 @@
       // a "what was I to do" choice recaps them. Items the quest asked for are handed over at the turn in.
       var oc = ES.objectives.cond(STORY.engineIndex(b), q.id), ol = (STORY.engineIndex(b).quests[q.id] || { objectives: [] }).objectives, recap = [], handIn = [], giveOnAccept = [];
       ol.forEach(function (o) {
+        var rl = recap.length;
         if (o.type === 'defeat') recap.push('Defeat ' + nameOf(o.trp, 'them') + (o.count > 1 ? ', ' + o.count + ' times' : '') + '.');
         else if (o.type === 'talk') recap.push('Speak with ' + nameOf(o.npc, 'the person I named') + '.');
         else if (o.type === 'visit') recap.push('Go to ' + nameOf(o.map, 'the place I named') + '.');
@@ -207,6 +208,7 @@
           recap.push(o.chest ? 'Find ' + (o.qty > 1 ? o.qty + ' ' : '') + nameOf(o.itm, 'what I asked for') + '. It lies in a chest' + (chestPlace(o, q.giver, b) || ' near here') + '.' : o.buy ? 'Buy ' + nameOf(o.itm, 'what I asked for') + ' from ' + nameOf(o.buy.npc, 'the merchant') + ', then bring it to me.' : 'Bring me ' + (o.qty > 1 ? o.qty + ' ' : '') + nameOf(o.itm, 'what I asked for') + '.');
           handIn.push({ op: 'takeItem', itm: o.itm, qty: o.qty });
         }
+        if (o.gate !== null && o.gate !== undefined && recap.length > rl) recap[recap.length - 1] = 'Then ' + recap[recap.length - 1].charAt(0).toLowerCase() + recap[recap.length - 1].slice(1);
       });
       if (recap.length) nodes.offer.lines.push('Here is what I need of you. ' + recap.join(' '));
       if (giveOnAccept.length) nodes.offer.choices[0].cmds = giveOnAccept.concat(nodes.offer.choices[0].cmds);
