@@ -122,10 +122,10 @@
   D.greeting = function (role, chpName, chapterIndex) { return talkPool(role)[variantFor(0, chapterIndex, role)][0].replace(/\[\[(.*?)\]\]/g, function (m, g) { return g.split('|')[0]; }); };
   // A line may name the chapter's start town with {town}. With no town name set in the Charter the words around it fall away.
   function townNameOf(id, b) { var c = STORY.chapters(b).filter(function (x) { return x.id === id; })[0]; return c && typeof c.townName === 'string' ? c.townName.trim() : ''; }
-  // A line may carry [[ash|water|dust|frost]]: one wording for each kind of country, picked by what the chapter's own name and summary say.
-  var ATMO = [null, /sunken|flood|drown|tide|harbou?r|coast|shore|\bsea\b|\bbay\b|marsh|fen\b|delta|isle|island|lake|river|ferry|\bport\b|lagoon|reef|wharf/i, /\bmines?\b|\bore\b|quarr|shaft|delve|cavern|\bsalt\b|\biron\b|foundry|canyon|badland|\bdust/i, /frost|\bice\b|\bicy\b|snow|winter|glacier|tundra|\bcold\b/i];
+  // A line may carry [[ash|water|dust|frost]]: one wording for each kind of country, picked by the chapter's name (its summary tells a plot, so it is not read).
+  var ATMO = [null, /sunken|flood|drown|tide|harbou?r|coast|shore|\bsea\b|\bbay\b|marsh|fen\b|delta|isle|island|lake|river|ferry|\bport\b|lagoon|reef|wharf/i, /\bmines?\b|\bdeep\b|\bstone\b|\bdepths?\b|\bore\b|quarr|shaft|delve|cavern|\bsalt\b|\biron\b|foundry|canyon|badland|\bdust/i, /frost|\bice\b|\bicy\b|snow|winter|glacier|tundra|\bcold\b/i];
   function atmosphereOf(chp, b) {
-    var c = STORY.chapters(b).filter(function (x) { return x.id === chp; })[0], t = c ? String(c.name || '') + ' ' + String(c.summary || '') : '', i;
+    var c = STORY.chapters(b).filter(function (x) { return x.id === chp; })[0], t = c ? String(c.name || '') : '', i;
     for (i = 1; i < ATMO.length; i++) if (ATMO[i].test(t)) return i;
     return 0;
   }
