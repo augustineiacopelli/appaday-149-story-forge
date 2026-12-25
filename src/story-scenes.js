@@ -20,7 +20,7 @@
   function trim(s) { return String(s === undefined || s === null ? '' : s).trim(); }
   function isInt(v) { return typeof v === 'number' && isFinite(v) && Math.floor(v) === v; }
   var STYLE_HOLD = { narration: 0, title: 180, chapter: 180, end: 240 };
-  S.SIMPLE = { card: 1, flash: 1, shake: 1, wait: 1, fade: 1, music: 1, sfx: 1, text: 1, callEvent: 1 };
+  S.SIMPLE = { card: 1, flash: 1, shake: 1, wait: 1, fade: 1, music: 1, sfx: 1, text: 1, callEvent: 1, spawn: 1, despawn: 1, moveActor: 1, face: 1, pan: 1, panBack: 1, vehicle: 1, changeMap: 1 };
 
   S.list = function (b) {
     b = b || cur();
@@ -49,6 +49,17 @@
     if (/^(chr|npc)_/.test(n)) return trim(name);
     var all = speakers(b), hit = all.filter(function (x) { return trim(x.name).toLowerCase() === n; })[0] || all.filter(function (x) { return trim(x.name).toLowerCase().split(' ')[0] === n; })[0];
     return hit ? hit.id : trim(name);
+  }
+  // Someone on the stage: PLAYER, a character or a person by name or ID.
+  function actorId(name, b) { var n = trim(name); return /^(player|you|leader)$/i.test(n) ? 'player' : speakerId(n, b); }
+  function actorName(id, b) { return id === 'player' ? 'Player' : speakerName(id, b); }
+  var DIRW = { up: 1, down: 1, left: 1, right: 1 };
+  function cellOf(s) { var m = /(\d+)\s*,\s*(\d+)/.exec(s); return m ? [Number(m[1]), Number(m[2])] : null; }
+  function mapId(name, b) {
+    var n = trim(name);
+    if (/^map_/.test(n)) return n;
+    var low = n.toLowerCase(), hit = (STORY.world.list ? STORY.world.list('map_', b) : []).filter(function (m) { return trim(m.name).toLowerCase() === low; })[0];
+    return hit ? hit.id : n;
   }
   function speakerName(id, b) { return STORY.nameOf ? STORY.nameOf(id, id) : id; }
 
@@ -96,8 +107,34 @@
         case 'WAIT': { var w = nums(rest)[0]; cmds.push({ op: 'wait', frames: Math.max(1, Math.min(600, w || 30)) }); break; }
         case 'MUSIC': { var mu = trim(rest); if (!mu) { bad('MUSIC needs a role, a track, or STOP.'); break; } if (/^stop$/i.test(mu)) cmds.push({ op: 'music', stop: true }); else if (/^mus_/.test(mu)) cmds.push({ op: 'music', mus: mu }); else cmds.push({ op: 'music', role: mu }); break; }
         case 'SFX': { if (!trim(rest)) { bad('SFX needs a sound ID.'); break; } cmds.push({ op: 'sfx', sfx: trim(rest) }); break; }
+        case 'PLACE': {
+          var pl = /^(.*?)\s+(\d+\s*,\s*\d+)\s*(up|down|left|right)?\s*$/i.exec(rest);
+          if (!pl) { bad('PLACE needs a character, a cell and a facing, like PLACE Bianca 10,12 left.'); break; }
+          var pc = { op: 'spawn', chr: speakerId(pl[1], b), at: cellOf(pl[2]) }; if (pl[3]) pc.dir = pl[3].toLowerCase(); cmds.push(pc); break;
+        }
+        case 'REMOVE': { if (!trim(rest)) { bad('REMOVE needs a character.'); break; } cmds.push({ op: 'despawn', chr: speakerId(rest, b) }); break; }
+        case 'WALK': {
+          var wk = /^([^:]*):\s*(.*)$/.exec(rest);
+          if (!wk || !trim(wk[1])) { bad('WALK needs a name, a colon and steps, like WALK Bianca: left left up 3.'); break; }
+          var path = [], ok = true, toks = trim(wk[2]).toLowerCase().split(/[\s,]+/).filter(Boolean), last = null;
+          toks.forEach(function (t) { if (DIRW[t]) { path.push(t); last = t; } else if (/^\d+$/.test(t) && last) { for (var q = 1; q < Number(t) && path.length < 400; q++) path.push(last); } else ok = false; });
+          if (!ok || !path.length) { bad('WALK steps are up, down, left and right, each optionally followed by a count.'); break; }
+          cmds.push({ op: 'moveActor', who: actorId(wk[1], b), path: path }); break;
+        }
+        case 'FACE': { var fc = /^(.*?)\s+(up|down|left|right)\s*$/i.exec(rest); if (!fc) { bad('FACE needs a name and a direction, like FACE Bianca up.'); break; } cmds.push({ op: 'face', who: actorId(fc[1], b), dir: fc[2].toLowerCase() }); break; }
+        case 'CAMERA': {
+          if (/^back\b/i.test(trim(rest))) { var bf = nums(rest)[0]; cmds.push({ op: 'panBack', frames: Math.max(1, Math.min(600, bf || 60)) }); break; }
+          var cc = cellOf(rest); if (!cc) { bad('CAMERA needs a cell like CAMERA 14,8 90, or CAMERA BACK.'); break; }
+          var cf = (rest.replace(/(\d+)\s*,\s*(\d+)/, '').match(/\d+/) || [])[0]; cmds.push({ op: 'pan', at: cc, frames: Math.max(1, Math.min(600, Number(cf) || 60)) }); break;
+        }
+        case 'BOARD': case 'LEAVE': { var vk = trim(rest).toLowerCase(); if (vk !== 'ship' && vk !== 'airship') { bad(op + ' needs ship or airship.'); break; } cmds.push({ op: 'vehicle', kind: vk, act: op === 'BOARD' ? 'board' : 'leave' }); break; }
+        case 'GOTO': {
+          var gt = /^(.*?)\s+(\d+\s*,\s*\d+)\s*(up|down|left|right)?\s*$/i.exec(rest);
+          if (!gt) { bad('GOTO needs a map, a cell and a facing, like GOTO Duskfield 10,12 down.'); break; }
+          var gc = { op: 'changeMap', map: mapId(gt[1], b), at: cellOf(gt[2]) }; if (gt[3]) gc.dir = gt[3].toLowerCase(); cmds.push(gc); break;
+        }
         case 'RUN': { if (!trim(rest)) { bad('RUN needs an event ID.'); break; } cmds.push({ op: 'callEvent', evt: runTarget(trim(rest), b) }); break; }
-        default: bad('"' + ln.split(/\s+/)[0] + '" is not a screenplay command. Use CARD, SAY, NARRATE, FADE, FLASH, SHAKE, WAIT, MUSIC, SFX, or RUN.');
+        default: bad('"' + ln.split(/\s+/)[0] + '" is not a screenplay command. Use CARD, SAY, NARRATE, FADE, FLASH, SHAKE, WAIT, MUSIC, SFX, PLACE, REMOVE, WALK, FACE, CAMERA, BOARD, LEAVE, GOTO, or RUN.');
       }
     });
     return { cmds: cmds, problems: problems };
@@ -125,6 +162,14 @@
         case 'wait': return 'WAIT ' + (c.frames || 30);
         case 'music': return 'MUSIC ' + (c.stop ? 'STOP' : c.mus || c.role || '');
         case 'sfx': return 'SFX ' + (c.sfx || '');
+        case 'spawn': return 'PLACE ' + speakerName(c.chr, b) + ' ' + (c.at || [0, 0]).join(',') + (c.dir ? ' ' + c.dir : '');
+        case 'despawn': return 'REMOVE ' + speakerName(c.chr, b);
+        case 'moveActor': return 'WALK ' + actorName(c.who, b) + ': ' + (c.path || []).join(' ');
+        case 'face': return 'FACE ' + actorName(c.who, b) + ' ' + (c.dir || 'down');
+        case 'pan': return 'CAMERA ' + (c.at || [0, 0]).join(',') + ' ' + (c.frames || 60);
+        case 'panBack': return 'CAMERA BACK ' + (c.frames || 60);
+        case 'vehicle': return (c.act === 'leave' ? 'LEAVE ' : 'BOARD ') + (c.kind || 'ship');
+        case 'changeMap': { var mr = STORY.world.get ? STORY.world.get(c.map, b) : null; return 'GOTO ' + (mr && mr.name ? mr.name : c.map) + ' ' + (c.at || [0, 0]).join(',') + (c.dir ? ' ' + c.dir : ''); }
         case 'callEvent': { var r = cur() && cur().story.records.evt_[c.evt]; return 'RUN ' + (r ? r.name : c.evt); }
       }
       return '# ' + (E.cmdText ? E.cmdText(c) : c.op) + ' (edit this in the Events tab)';

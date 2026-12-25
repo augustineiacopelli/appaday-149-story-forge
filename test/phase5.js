@@ -208,7 +208,7 @@ async function prepared(text) {
     const t3 = T.move(t2, [0], 1), t4 = T.remove(t3, [0]), t5 = T.put(t2, [0, 'then', 0], { op: 'wait', frames: 7 });
     check('the command tree inserts (creating a missing else), moves, removes, and replaces by path, never touching its input', t1[0]['else'][0].frames === 9 && t2[1].win[0].by === 5 && t3[0].op === 'startBattle' && t4.length === 1 && t4[0].op === 'if' && t5[0].then[0].frames === 7 && J(l0[0]['else']) === undefined && T.count(t2) === 5 && T.get(t2, [1, 'win', 0]).op === 'gil' && T.remove(l0, [5]) === null);
     check('children lists an if\'s then and else, a choice option\'s commands, and a battle\'s win, lose, and escape', J(T.children({ op: 'if', then: [] }).map((k) => k.seg)) === J([['then'], ['else']]) && J(T.children({ op: 'choice', options: [{ text: 'a' }, { text: 'b', cmds: [] }] }).map((k) => k.seg)) === J([['options', 0, 'cmds'], ['options', 1, 'cmds']]) && T.children({ op: 'startBattle', win: [], lose: [], escape: [] }).length === 3);
-    check('cmdText reads all 24 commands as a sentence', ES.cmd.OPS.every((o) => { const t = E.cmdText(E.blank(o)); return typeof t === 'string' && t.length > 3 && !/Unknown/.test(t); }) && ES.cmd.OPS.length === 24);
+    check('cmdText reads all 28 commands as a sentence', ES.cmd.OPS.every((o) => { const t = E.cmdText(E.blank(o)); return typeof t === 'string' && t.length > 3 && !/Unknown/.test(t); }) && ES.cmd.OPS.length === 28);
     // The validator.
     const broken = STORY.authored('evt_', 'Broken call', { kind: 'custom', trigger: 'chapterStart', pages: [{ cmds: [{ op: 'callEvent', evt: 'evt_missing_zzzz' }] }] });
     b.story.records.evt_[broken.id] = broken; Kit.index.invalidate(); Kit.bundle.touch('test');

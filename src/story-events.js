@@ -671,6 +671,10 @@
       case 'startBattle': return { op: op, trp: '', win: [] };
       case 'moveActor': return { op: op, who: 'player', path: ['down'] };
       case 'face': return { op: op, who: 'player', dir: 'down' };
+      case 'spawn': return { op: op, chr: '', at: [0, 0], dir: 'down' };
+      case 'despawn': return { op: op, chr: '' };
+      case 'pan': return { op: op, at: [0, 0], frames: 60 };
+      case 'panBack': return { op: op, frames: 60 };
       case 'card': return { op: op, text: 'Title', style: 'narration', hold: 180 };
       case 'flash': return { op: op, frames: 20, color: 'white' };
       case 'shake': return { op: op, frames: 40, power: 2 };
@@ -686,8 +690,8 @@
     return null;
   };
   E.OP_LABEL = { text: 'Show text', choice: 'Offer a choice', 'if': 'If a condition passes', setFlag: 'Set a flag', addFlag: 'Add to a flag', giveItem: 'Give an item', takeItem: 'Take an item', gil: 'Give or take gil', questStage: 'Move a quest', party: 'Party member joins or leaves',
-    startBattle: 'Start a battle', moveActor: 'Move someone', face: 'Turn someone', wait: 'Wait', fade: 'Fade the screen', card: 'Show a card', flash: 'Flash the screen', shake: 'Shake the screen', music: 'Play music', sfx: 'Play a sound', changeMap: 'Change map', vehicle: 'Board or leave a vehicle', callEvent: 'Run another event', ending: 'End the game' };
-  E.OP_GROUPS = [['Story', ['text', 'choice', 'if', 'questStage', 'callEvent', 'ending']], ['State', ['setFlag', 'addFlag', 'giveItem', 'takeItem', 'gil', 'party']], ['Battle', ['startBattle']], ['Staging', ['card', 'flash', 'shake', 'moveActor', 'face', 'wait', 'fade', 'music', 'sfx', 'changeMap', 'vehicle']]];
+    startBattle: 'Start a battle', moveActor: 'Move someone', face: 'Turn someone', spawn: 'Place a character', despawn: 'Remove a character', pan: 'Move the camera', panBack: 'Camera back to the player', wait: 'Wait', fade: 'Fade the screen', card: 'Show a card', flash: 'Flash the screen', shake: 'Shake the screen', music: 'Play music', sfx: 'Play a sound', changeMap: 'Change map', vehicle: 'Board or leave a vehicle', callEvent: 'Run another event', ending: 'End the game' };
+  E.OP_GROUPS = [['Story', ['text', 'choice', 'if', 'questStage', 'callEvent', 'ending']], ['State', ['setFlag', 'addFlag', 'giveItem', 'takeItem', 'gil', 'party']], ['Battle', ['startBattle']], ['Staging', ['card', 'flash', 'shake', 'moveActor', 'face', 'wait', 'fade', 'music', 'sfx', 'changeMap', 'vehicle', 'spawn', 'despawn', 'pan', 'panBack']]];
   function who(v) { return v === 'player' ? 'the player' : nameOf(v, v || 'someone'); }
   function stageLabel(qst, key) { var q = cur() && cur().story.records.qst_[qst], s = q && Array.isArray(q.stages) ? q.stages.filter(function (x) { return x.key === key; })[0] : null; return s ? (s.label || key) : key; }
   // A command as one plain sentence, for the editor and the playtester.
@@ -707,6 +711,10 @@
       case 'startBattle': return 'Battle: ' + (c.trp ? nameOf(c.trp, c.trp) : 'no troop chosen') + (Array.isArray(c.lose) ? '' : ' (a loss is game over)');
       case 'moveActor': return 'Move ' + who(c.who) + ' ' + (Array.isArray(c.path) ? c.path.join(' ') : '');
       case 'face': return 'Turn ' + who(c.who) + ' ' + (c.dir || '?');
+      case 'spawn': return 'Place ' + nameOf(c.chr, c.chr || '?') + ' at ' + (Array.isArray(c.at) ? c.at.join(', ') : '?');
+      case 'despawn': return 'Remove ' + nameOf(c.chr, c.chr || '?') + ' from the scene';
+      case 'pan': return 'Camera to ' + (Array.isArray(c.at) ? c.at.join(', ') : '?');
+      case 'panBack': return 'Camera back to the player';
       case 'card': return 'Card (' + (c.style || 'narration') + '): ' + cut(String(c.text || '').replace(/\n/g, ' / '), 70) + (c.sub ? ' | ' + cut(c.sub, 30) : '');
       case 'flash': return 'Flash ' + (c.color || 'white');
       case 'shake': return 'Shake the screen';
@@ -850,7 +858,7 @@
     return ES.util.copy(st);
   };
   // Effects that need nobody: the playtester logs them and carries on. Text, choices, battles, and the end stop it.
-  var PASS = { card: 1, flash: 1, shake: 1, music: 1, sfx: 1, fade: 1, wait: 1, moveActor: 1, face: 1, changeMap: 1, vehicle: 1, giveItem: 1, takeItem: 1, gil: 1, party: 1, questStage: 1, error: 1 };
+  var PASS = { card: 1, flash: 1, shake: 1, music: 1, sfx: 1, fade: 1, wait: 1, moveActor: 1, face: 1, spawn: 1, despawn: 1, pan: 1, panBack: 1, changeMap: 1, vehicle: 1, giveItem: 1, takeItem: 1, gil: 1, party: 1, questStage: 1, error: 1 };
   E.effectLine = function (e) {
     if (!U.isObj(e)) return null;
     switch (e.kind) {
@@ -870,8 +878,12 @@
       case 'wait': return { cls: 'stage', text: 'Wait ' + e.frames + ' frames.' };
       case 'moveActor': return { cls: 'stage', text: who(e.who) + ' moves ' + (e.path || []).join(' ') + '.' };
       case 'face': return { cls: 'stage', text: who(e.who) + ' turns ' + e.dir + '.' };
+      case 'spawn': return { cls: 'stage', text: nameOf(e.chr, e.chr) + ' appears at ' + (e.at || []).join(', ') + '.' };
+      case 'despawn': return { cls: 'stage', text: nameOf(e.chr, e.chr) + ' leaves the scene.' };
+      case 'pan': return { cls: 'stage', text: 'The camera moves to ' + (e.at || []).join(', ') + '.' };
+      case 'panBack': return { cls: 'stage', text: 'The camera returns to the player.' };
       case 'changeMap': return { cls: 'stage', text: 'To ' + nameOf(e.map, e.map) + (Array.isArray(e.at) ? ' at ' + e.at.join(', ') : '') + '.' };
-      case 'vehicle': return { cls: 'stage', text: (e.act === 'leave' ? 'Leave the ' : 'Board the ') + e.kind + '.' };
+      case 'vehicle': return { cls: 'stage', text: (e.act === 'leave' ? 'Leave the ' : 'Board the ') + (e.vehicle || e.kind) + '.' };
       case 'ending': return { cls: 'end', text: 'Ending: ' + nameOf(e.end, e.end) + '. The game is over.' };
       case 'gameover': return { cls: 'end', text: 'Game over: the battle was lost.' };
       case 'error': return { cls: 'err', text: 'Error: ' + (e.message || e.code) };

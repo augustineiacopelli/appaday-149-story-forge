@@ -417,8 +417,12 @@ var ENGINE_STORY = (function () {
   //   party       {chr, act 'join' or 'leave'}
   //   startBattle {trp, win [cmd], lose [cmd], escape [cmd], moments [{below, speaker, lines}]}  no lose list means a loss is game over;
 //     moments (at most three, null entries skipped) are lines the foe says the first time its health falls below that percent
-  //   moveActor   {who 'player' or npc_, path [dir]}        dir: up, down, left, right
+  //   moveActor   {who 'player' or npc_ or chr_, path [dir]}  dir: up, down, left, right; a chr_ is a stage actor made by spawn
   //   face        {who, dir}
+  //   spawn       {chr, at [x, y], dir}                     puts a character on the current map for a scene, drawn with their field sprite
+  //   despawn     {chr}                                     takes a spawned character away
+  //   pan         {at [x, y], frames}                       the camera glides to a cell and stays there, 1 to 600 frames
+  //   panBack     {frames}                                  the camera glides back to the player
   //   wait        {frames}                                  1 to 600
   //   fade        {to 'out' or 'in', frames}
   //   music       {role} | {mus} | {stop: true}             role: a Day 147 role key such as 'battle' or 'field:<slug>'
@@ -431,7 +435,7 @@ var ENGINE_STORY = (function () {
   //   flash       {frames, color}                           the screen flashes white, red, or gold
   //   shake       {frames, power}                           the screen shakes, power 1 to 3
   //   ending      {end}                                     ends the game on that ending
-  var CMD_OPS = ['addFlag', 'callEvent', 'changeMap', 'choice', 'ending', 'face', 'fade', 'gil', 'giveItem', 'if', 'moveActor', 'music', 'party', 'questStage', 'setFlag', 'sfx', 'startBattle', 'takeItem', 'text', 'vehicle', 'wait', 'card', 'flash', 'shake'];
+  var CMD_OPS = ['addFlag', 'callEvent', 'changeMap', 'choice', 'ending', 'face', 'fade', 'gil', 'giveItem', 'if', 'moveActor', 'music', 'party', 'questStage', 'setFlag', 'sfx', 'startBattle', 'takeItem', 'text', 'vehicle', 'wait', 'card', 'flash', 'shake', 'spawn', 'despawn', 'pan', 'panBack'];
   var DIRS = { down: 1, left: 1, right: 1, up: 1 };
   var MAX_NEST = 16;
   // The child lists a command holds, as [path segments, list] pairs, in a fixed order.
@@ -544,9 +548,24 @@ var ENGINE_STORY = (function () {
         }
         break;
       case 'moveActor': case 'face':
-        if (c.who !== 'player') needRef(c, 'who', ['npc_'], idx, pt, out);
+        if (c.who !== 'player') needRef(c, 'who', ['npc_', 'chr_'], idx, pt, out);
         if (c.op === 'face' && !DIRS[c.dir]) problem(out, pt + '.dir', 'error', 'enum', 'dir is up, down, left, or right.');
         if (c.op === 'moveActor' && (!Array.isArray(c.path) || !c.path.length || !c.path.every(function (d) { return !!DIRS[d]; }))) problem(out, pt + '.path', 'error', 'missing', 'moveActor needs path, a list of up, down, left, and right.');
+        break;
+      case 'spawn':
+        needRef(c, 'chr', ['chr_'], idx, pt, out);
+        if (!(Array.isArray(c.at) && c.at.length === 2 && intOr(c.at[0], -1) >= 0 && intOr(c.at[1], -1) >= 0)) problem(out, pt + '.at', 'error', 'type', 'spawn needs at, a cell [x, y].');
+        if (c.dir !== undefined && !DIRS[c.dir]) problem(out, pt + '.dir', 'error', 'enum', 'dir is up, down, left, or right.');
+        break;
+      case 'despawn':
+        needRef(c, 'chr', ['chr_'], idx, pt, out);
+        break;
+      case 'pan':
+        if (!(Array.isArray(c.at) && c.at.length === 2 && intOr(c.at[0], -1) >= 0 && intOr(c.at[1], -1) >= 0)) problem(out, pt + '.at', 'error', 'type', 'pan needs at, a cell [x, y].');
+        if (c.frames !== undefined && !(c.frames >= 1 && c.frames <= 600)) problem(out, pt + '.frames', 'error', 'range', 'frames is 1 to 600.');
+        break;
+      case 'panBack':
+        if (c.frames !== undefined && !(c.frames >= 1 && c.frames <= 600)) problem(out, pt + '.frames', 'error', 'range', 'frames is 1 to 600.');
         break;
       case 'card':
         if (typeof c.text !== 'string' || !c.text.trim()) problem(out, pt + '.text', 'error', 'missing', 'card needs text.');
@@ -682,6 +701,7 @@ var ENGINE_STORY = (function () {
     var e = {};
     each(c, function (v, k) { if (k !== 'op') e[k] = copy(v); });
     e.kind = c.op;
+    if (c.op === 'vehicle') e.vehicle = c.kind;  // the effect's own kind is its op, so the vessel travels under vehicle
     return e;
   }
   function applySets(st, idx, sets) { for (var i = 0; i < sets.length; i++) writeFlag(st, idx, sets[i].flg, sets[i].value); }
@@ -836,7 +856,7 @@ var ENGINE_STORY = (function () {
           st.ending = typeof c.end === 'string' ? c.end : null;
           st.run = null;
           return result(st, { kind: 'ending', end: st.ending });
-        case 'moveActor': case 'face': case 'wait': case 'fade': case 'music': case 'sfx': case 'changeMap': case 'vehicle': case 'card': case 'flash': case 'shake':
+        case 'moveActor': case 'face': case 'wait': case 'fade': case 'music': case 'sfx': case 'changeMap': case 'vehicle': case 'card': case 'flash': case 'shake': case 'spawn': case 'despawn': case 'pan': case 'panBack':
           return result(st, effectOf(c));
         default:
           return fault(st, 'op', 'Unknown command op ' + JSON.stringify(c.op) + ' was skipped.');
@@ -1605,7 +1625,7 @@ var ENGINE_STORY = (function () {
   var VOLUNTARY = { autorun: 1, mapEnter: 1, step: 1 };
   // Commands that cannot change an abstract state (gil and party are not part of it). A list made only of these, nested
   // through if and choice, is inert: running it ends exactly where it began, so the walk counts it without playing it.
-  var INERT_OPS = { face: 1, fade: 1, gil: 1, moveActor: 1, music: 1, party: 1, sfx: 1, text: 1, vehicle: 1, wait: 1, changeMap: 1, card: 1, flash: 1, shake: 1 };
+  var INERT_OPS = { face: 1, fade: 1, gil: 1, moveActor: 1, music: 1, party: 1, sfx: 1, text: 1, vehicle: 1, wait: 1, changeMap: 1, card: 1, flash: 1, shake: 1, spawn: 1, despawn: 1, pan: 1, panBack: 1 };
   function inertList(list, depth) {
     if (!Array.isArray(list)) return true;
     if (depth > MAX_NEST + 1) return false;

@@ -4199,8 +4199,12 @@ var ENGINE_STORY = (function () {
   //   party       {chr, act 'join' or 'leave'}
   //   startBattle {trp, win [cmd], lose [cmd], escape [cmd], moments [{below, speaker, lines}]}  no lose list means a loss is game over;
 //     moments (at most three, null entries skipped) are lines the foe says the first time its health falls below that percent
-  //   moveActor   {who 'player' or npc_, path [dir]}        dir: up, down, left, right
+  //   moveActor   {who 'player' or npc_ or chr_, path [dir]}  dir: up, down, left, right; a chr_ is a stage actor made by spawn
   //   face        {who, dir}
+  //   spawn       {chr, at [x, y], dir}                     puts a character on the current map for a scene, drawn with their field sprite
+  //   despawn     {chr}                                     takes a spawned character away
+  //   pan         {at [x, y], frames}                       the camera glides to a cell and stays there, 1 to 600 frames
+  //   panBack     {frames}                                  the camera glides back to the player
   //   wait        {frames}                                  1 to 600
   //   fade        {to 'out' or 'in', frames}
   //   music       {role} | {mus} | {stop: true}             role: a Day 147 role key such as 'battle' or 'field:<slug>'
@@ -4213,7 +4217,7 @@ var ENGINE_STORY = (function () {
   //   flash       {frames, color}                           the screen flashes white, red, or gold
   //   shake       {frames, power}                           the screen shakes, power 1 to 3
   //   ending      {end}                                     ends the game on that ending
-  var CMD_OPS = ['addFlag', 'callEvent', 'changeMap', 'choice', 'ending', 'face', 'fade', 'gil', 'giveItem', 'if', 'moveActor', 'music', 'party', 'questStage', 'setFlag', 'sfx', 'startBattle', 'takeItem', 'text', 'vehicle', 'wait', 'card', 'flash', 'shake'];
+  var CMD_OPS = ['addFlag', 'callEvent', 'changeMap', 'choice', 'ending', 'face', 'fade', 'gil', 'giveItem', 'if', 'moveActor', 'music', 'party', 'questStage', 'setFlag', 'sfx', 'startBattle', 'takeItem', 'text', 'vehicle', 'wait', 'card', 'flash', 'shake', 'spawn', 'despawn', 'pan', 'panBack'];
   var DIRS = { down: 1, left: 1, right: 1, up: 1 };
   var MAX_NEST = 16;
   // The child lists a command holds, as [path segments, list] pairs, in a fixed order.
@@ -4326,9 +4330,24 @@ var ENGINE_STORY = (function () {
         }
         break;
       case 'moveActor': case 'face':
-        if (c.who !== 'player') needRef(c, 'who', ['npc_'], idx, pt, out);
+        if (c.who !== 'player') needRef(c, 'who', ['npc_', 'chr_'], idx, pt, out);
         if (c.op === 'face' && !DIRS[c.dir]) problem(out, pt + '.dir', 'error', 'enum', 'dir is up, down, left, or right.');
         if (c.op === 'moveActor' && (!Array.isArray(c.path) || !c.path.length || !c.path.every(function (d) { return !!DIRS[d]; }))) problem(out, pt + '.path', 'error', 'missing', 'moveActor needs path, a list of up, down, left, and right.');
+        break;
+      case 'spawn':
+        needRef(c, 'chr', ['chr_'], idx, pt, out);
+        if (!(Array.isArray(c.at) && c.at.length === 2 && intOr(c.at[0], -1) >= 0 && intOr(c.at[1], -1) >= 0)) problem(out, pt + '.at', 'error', 'type', 'spawn needs at, a cell [x, y].');
+        if (c.dir !== undefined && !DIRS[c.dir]) problem(out, pt + '.dir', 'error', 'enum', 'dir is up, down, left, or right.');
+        break;
+      case 'despawn':
+        needRef(c, 'chr', ['chr_'], idx, pt, out);
+        break;
+      case 'pan':
+        if (!(Array.isArray(c.at) && c.at.length === 2 && intOr(c.at[0], -1) >= 0 && intOr(c.at[1], -1) >= 0)) problem(out, pt + '.at', 'error', 'type', 'pan needs at, a cell [x, y].');
+        if (c.frames !== undefined && !(c.frames >= 1 && c.frames <= 600)) problem(out, pt + '.frames', 'error', 'range', 'frames is 1 to 600.');
+        break;
+      case 'panBack':
+        if (c.frames !== undefined && !(c.frames >= 1 && c.frames <= 600)) problem(out, pt + '.frames', 'error', 'range', 'frames is 1 to 600.');
         break;
       case 'card':
         if (typeof c.text !== 'string' || !c.text.trim()) problem(out, pt + '.text', 'error', 'missing', 'card needs text.');
@@ -4464,6 +4483,7 @@ var ENGINE_STORY = (function () {
     var e = {};
     each(c, function (v, k) { if (k !== 'op') e[k] = copy(v); });
     e.kind = c.op;
+    if (c.op === 'vehicle') e.vehicle = c.kind;  // the effect's own kind is its op, so the vessel travels under vehicle
     return e;
   }
   function applySets(st, idx, sets) { for (var i = 0; i < sets.length; i++) writeFlag(st, idx, sets[i].flg, sets[i].value); }
@@ -4618,7 +4638,7 @@ var ENGINE_STORY = (function () {
           st.ending = typeof c.end === 'string' ? c.end : null;
           st.run = null;
           return result(st, { kind: 'ending', end: st.ending });
-        case 'moveActor': case 'face': case 'wait': case 'fade': case 'music': case 'sfx': case 'changeMap': case 'vehicle': case 'card': case 'flash': case 'shake':
+        case 'moveActor': case 'face': case 'wait': case 'fade': case 'music': case 'sfx': case 'changeMap': case 'vehicle': case 'card': case 'flash': case 'shake': case 'spawn': case 'despawn': case 'pan': case 'panBack':
           return result(st, effectOf(c));
         default:
           return fault(st, 'op', 'Unknown command op ' + JSON.stringify(c.op) + ' was skipped.');
@@ -5387,7 +5407,7 @@ var ENGINE_STORY = (function () {
   var VOLUNTARY = { autorun: 1, mapEnter: 1, step: 1 };
   // Commands that cannot change an abstract state (gil and party are not part of it). A list made only of these, nested
   // through if and choice, is inert: running it ends exactly where it began, so the walk counts it without playing it.
-  var INERT_OPS = { face: 1, fade: 1, gil: 1, moveActor: 1, music: 1, party: 1, sfx: 1, text: 1, vehicle: 1, wait: 1, changeMap: 1, card: 1, flash: 1, shake: 1 };
+  var INERT_OPS = { face: 1, fade: 1, gil: 1, moveActor: 1, music: 1, party: 1, sfx: 1, text: 1, vehicle: 1, wait: 1, changeMap: 1, card: 1, flash: 1, shake: 1, spawn: 1, despawn: 1, pan: 1, panBack: 1 };
   function inertList(list, depth) {
     if (!Array.isArray(list)) return true;
     if (depth > MAX_NEST + 1) return false;
@@ -9436,6 +9456,10 @@ var ENGINE_STORY = (function () {
       case 'startBattle': return { op: op, trp: '', win: [] };
       case 'moveActor': return { op: op, who: 'player', path: ['down'] };
       case 'face': return { op: op, who: 'player', dir: 'down' };
+      case 'spawn': return { op: op, chr: '', at: [0, 0], dir: 'down' };
+      case 'despawn': return { op: op, chr: '' };
+      case 'pan': return { op: op, at: [0, 0], frames: 60 };
+      case 'panBack': return { op: op, frames: 60 };
       case 'card': return { op: op, text: 'Title', style: 'narration', hold: 180 };
       case 'flash': return { op: op, frames: 20, color: 'white' };
       case 'shake': return { op: op, frames: 40, power: 2 };
@@ -9451,8 +9475,8 @@ var ENGINE_STORY = (function () {
     return null;
   };
   E.OP_LABEL = { text: 'Show text', choice: 'Offer a choice', 'if': 'If a condition passes', setFlag: 'Set a flag', addFlag: 'Add to a flag', giveItem: 'Give an item', takeItem: 'Take an item', gil: 'Give or take gil', questStage: 'Move a quest', party: 'Party member joins or leaves',
-    startBattle: 'Start a battle', moveActor: 'Move someone', face: 'Turn someone', wait: 'Wait', fade: 'Fade the screen', card: 'Show a card', flash: 'Flash the screen', shake: 'Shake the screen', music: 'Play music', sfx: 'Play a sound', changeMap: 'Change map', vehicle: 'Board or leave a vehicle', callEvent: 'Run another event', ending: 'End the game' };
-  E.OP_GROUPS = [['Story', ['text', 'choice', 'if', 'questStage', 'callEvent', 'ending']], ['State', ['setFlag', 'addFlag', 'giveItem', 'takeItem', 'gil', 'party']], ['Battle', ['startBattle']], ['Staging', ['card', 'flash', 'shake', 'moveActor', 'face', 'wait', 'fade', 'music', 'sfx', 'changeMap', 'vehicle']]];
+    startBattle: 'Start a battle', moveActor: 'Move someone', face: 'Turn someone', spawn: 'Place a character', despawn: 'Remove a character', pan: 'Move the camera', panBack: 'Camera back to the player', wait: 'Wait', fade: 'Fade the screen', card: 'Show a card', flash: 'Flash the screen', shake: 'Shake the screen', music: 'Play music', sfx: 'Play a sound', changeMap: 'Change map', vehicle: 'Board or leave a vehicle', callEvent: 'Run another event', ending: 'End the game' };
+  E.OP_GROUPS = [['Story', ['text', 'choice', 'if', 'questStage', 'callEvent', 'ending']], ['State', ['setFlag', 'addFlag', 'giveItem', 'takeItem', 'gil', 'party']], ['Battle', ['startBattle']], ['Staging', ['card', 'flash', 'shake', 'moveActor', 'face', 'wait', 'fade', 'music', 'sfx', 'changeMap', 'vehicle', 'spawn', 'despawn', 'pan', 'panBack']]];
   function who(v) { return v === 'player' ? 'the player' : nameOf(v, v || 'someone'); }
   function stageLabel(qst, key) { var q = cur() && cur().story.records.qst_[qst], s = q && Array.isArray(q.stages) ? q.stages.filter(function (x) { return x.key === key; })[0] : null; return s ? (s.label || key) : key; }
   // A command as one plain sentence, for the editor and the playtester.
@@ -9472,6 +9496,10 @@ var ENGINE_STORY = (function () {
       case 'startBattle': return 'Battle: ' + (c.trp ? nameOf(c.trp, c.trp) : 'no troop chosen') + (Array.isArray(c.lose) ? '' : ' (a loss is game over)');
       case 'moveActor': return 'Move ' + who(c.who) + ' ' + (Array.isArray(c.path) ? c.path.join(' ') : '');
       case 'face': return 'Turn ' + who(c.who) + ' ' + (c.dir || '?');
+      case 'spawn': return 'Place ' + nameOf(c.chr, c.chr || '?') + ' at ' + (Array.isArray(c.at) ? c.at.join(', ') : '?');
+      case 'despawn': return 'Remove ' + nameOf(c.chr, c.chr || '?') + ' from the scene';
+      case 'pan': return 'Camera to ' + (Array.isArray(c.at) ? c.at.join(', ') : '?');
+      case 'panBack': return 'Camera back to the player';
       case 'card': return 'Card (' + (c.style || 'narration') + '): ' + cut(String(c.text || '').replace(/\n/g, ' / '), 70) + (c.sub ? ' | ' + cut(c.sub, 30) : '');
       case 'flash': return 'Flash ' + (c.color || 'white');
       case 'shake': return 'Shake the screen';
@@ -9615,7 +9643,7 @@ var ENGINE_STORY = (function () {
     return ES.util.copy(st);
   };
   // Effects that need nobody: the playtester logs them and carries on. Text, choices, battles, and the end stop it.
-  var PASS = { card: 1, flash: 1, shake: 1, music: 1, sfx: 1, fade: 1, wait: 1, moveActor: 1, face: 1, changeMap: 1, vehicle: 1, giveItem: 1, takeItem: 1, gil: 1, party: 1, questStage: 1, error: 1 };
+  var PASS = { card: 1, flash: 1, shake: 1, music: 1, sfx: 1, fade: 1, wait: 1, moveActor: 1, face: 1, spawn: 1, despawn: 1, pan: 1, panBack: 1, changeMap: 1, vehicle: 1, giveItem: 1, takeItem: 1, gil: 1, party: 1, questStage: 1, error: 1 };
   E.effectLine = function (e) {
     if (!U.isObj(e)) return null;
     switch (e.kind) {
@@ -9635,8 +9663,12 @@ var ENGINE_STORY = (function () {
       case 'wait': return { cls: 'stage', text: 'Wait ' + e.frames + ' frames.' };
       case 'moveActor': return { cls: 'stage', text: who(e.who) + ' moves ' + (e.path || []).join(' ') + '.' };
       case 'face': return { cls: 'stage', text: who(e.who) + ' turns ' + e.dir + '.' };
+      case 'spawn': return { cls: 'stage', text: nameOf(e.chr, e.chr) + ' appears at ' + (e.at || []).join(', ') + '.' };
+      case 'despawn': return { cls: 'stage', text: nameOf(e.chr, e.chr) + ' leaves the scene.' };
+      case 'pan': return { cls: 'stage', text: 'The camera moves to ' + (e.at || []).join(', ') + '.' };
+      case 'panBack': return { cls: 'stage', text: 'The camera returns to the player.' };
       case 'changeMap': return { cls: 'stage', text: 'To ' + nameOf(e.map, e.map) + (Array.isArray(e.at) ? ' at ' + e.at.join(', ') : '') + '.' };
-      case 'vehicle': return { cls: 'stage', text: (e.act === 'leave' ? 'Leave the ' : 'Board the ') + e.kind + '.' };
+      case 'vehicle': return { cls: 'stage', text: (e.act === 'leave' ? 'Leave the ' : 'Board the ') + (e.vehicle || e.kind) + '.' };
       case 'ending': return { cls: 'end', text: 'Ending: ' + nameOf(e.end, e.end) + '. The game is over.' };
       case 'gameover': return { cls: 'end', text: 'Game over: the battle was lost.' };
       case 'error': return { cls: 'err', text: 'Error: ' + (e.message || e.code) };
@@ -9748,7 +9780,7 @@ var ENGINE_STORY = (function () {
   function trim(s) { return String(s === undefined || s === null ? '' : s).trim(); }
   function isInt(v) { return typeof v === 'number' && isFinite(v) && Math.floor(v) === v; }
   var STYLE_HOLD = { narration: 0, title: 180, chapter: 180, end: 240 };
-  S.SIMPLE = { card: 1, flash: 1, shake: 1, wait: 1, fade: 1, music: 1, sfx: 1, text: 1, callEvent: 1 };
+  S.SIMPLE = { card: 1, flash: 1, shake: 1, wait: 1, fade: 1, music: 1, sfx: 1, text: 1, callEvent: 1, spawn: 1, despawn: 1, moveActor: 1, face: 1, pan: 1, panBack: 1, vehicle: 1, changeMap: 1 };
 
   S.list = function (b) {
     b = b || cur();
@@ -9777,6 +9809,17 @@ var ENGINE_STORY = (function () {
     if (/^(chr|npc)_/.test(n)) return trim(name);
     var all = speakers(b), hit = all.filter(function (x) { return trim(x.name).toLowerCase() === n; })[0] || all.filter(function (x) { return trim(x.name).toLowerCase().split(' ')[0] === n; })[0];
     return hit ? hit.id : trim(name);
+  }
+  // Someone on the stage: PLAYER, a character or a person by name or ID.
+  function actorId(name, b) { var n = trim(name); return /^(player|you|leader)$/i.test(n) ? 'player' : speakerId(n, b); }
+  function actorName(id, b) { return id === 'player' ? 'Player' : speakerName(id, b); }
+  var DIRW = { up: 1, down: 1, left: 1, right: 1 };
+  function cellOf(s) { var m = /(\d+)\s*,\s*(\d+)/.exec(s); return m ? [Number(m[1]), Number(m[2])] : null; }
+  function mapId(name, b) {
+    var n = trim(name);
+    if (/^map_/.test(n)) return n;
+    var low = n.toLowerCase(), hit = (STORY.world.list ? STORY.world.list('map_', b) : []).filter(function (m) { return trim(m.name).toLowerCase() === low; })[0];
+    return hit ? hit.id : n;
   }
   function speakerName(id, b) { return STORY.nameOf ? STORY.nameOf(id, id) : id; }
 
@@ -9824,8 +9867,34 @@ var ENGINE_STORY = (function () {
         case 'WAIT': { var w = nums(rest)[0]; cmds.push({ op: 'wait', frames: Math.max(1, Math.min(600, w || 30)) }); break; }
         case 'MUSIC': { var mu = trim(rest); if (!mu) { bad('MUSIC needs a role, a track, or STOP.'); break; } if (/^stop$/i.test(mu)) cmds.push({ op: 'music', stop: true }); else if (/^mus_/.test(mu)) cmds.push({ op: 'music', mus: mu }); else cmds.push({ op: 'music', role: mu }); break; }
         case 'SFX': { if (!trim(rest)) { bad('SFX needs a sound ID.'); break; } cmds.push({ op: 'sfx', sfx: trim(rest) }); break; }
+        case 'PLACE': {
+          var pl = /^(.*?)\s+(\d+\s*,\s*\d+)\s*(up|down|left|right)?\s*$/i.exec(rest);
+          if (!pl) { bad('PLACE needs a character, a cell and a facing, like PLACE Bianca 10,12 left.'); break; }
+          var pc = { op: 'spawn', chr: speakerId(pl[1], b), at: cellOf(pl[2]) }; if (pl[3]) pc.dir = pl[3].toLowerCase(); cmds.push(pc); break;
+        }
+        case 'REMOVE': { if (!trim(rest)) { bad('REMOVE needs a character.'); break; } cmds.push({ op: 'despawn', chr: speakerId(rest, b) }); break; }
+        case 'WALK': {
+          var wk = /^([^:]*):\s*(.*)$/.exec(rest);
+          if (!wk || !trim(wk[1])) { bad('WALK needs a name, a colon and steps, like WALK Bianca: left left up 3.'); break; }
+          var path = [], ok = true, toks = trim(wk[2]).toLowerCase().split(/[\s,]+/).filter(Boolean), last = null;
+          toks.forEach(function (t) { if (DIRW[t]) { path.push(t); last = t; } else if (/^\d+$/.test(t) && last) { for (var q = 1; q < Number(t) && path.length < 400; q++) path.push(last); } else ok = false; });
+          if (!ok || !path.length) { bad('WALK steps are up, down, left and right, each optionally followed by a count.'); break; }
+          cmds.push({ op: 'moveActor', who: actorId(wk[1], b), path: path }); break;
+        }
+        case 'FACE': { var fc = /^(.*?)\s+(up|down|left|right)\s*$/i.exec(rest); if (!fc) { bad('FACE needs a name and a direction, like FACE Bianca up.'); break; } cmds.push({ op: 'face', who: actorId(fc[1], b), dir: fc[2].toLowerCase() }); break; }
+        case 'CAMERA': {
+          if (/^back\b/i.test(trim(rest))) { var bf = nums(rest)[0]; cmds.push({ op: 'panBack', frames: Math.max(1, Math.min(600, bf || 60)) }); break; }
+          var cc = cellOf(rest); if (!cc) { bad('CAMERA needs a cell like CAMERA 14,8 90, or CAMERA BACK.'); break; }
+          var cf = (rest.replace(/(\d+)\s*,\s*(\d+)/, '').match(/\d+/) || [])[0]; cmds.push({ op: 'pan', at: cc, frames: Math.max(1, Math.min(600, Number(cf) || 60)) }); break;
+        }
+        case 'BOARD': case 'LEAVE': { var vk = trim(rest).toLowerCase(); if (vk !== 'ship' && vk !== 'airship') { bad(op + ' needs ship or airship.'); break; } cmds.push({ op: 'vehicle', kind: vk, act: op === 'BOARD' ? 'board' : 'leave' }); break; }
+        case 'GOTO': {
+          var gt = /^(.*?)\s+(\d+\s*,\s*\d+)\s*(up|down|left|right)?\s*$/i.exec(rest);
+          if (!gt) { bad('GOTO needs a map, a cell and a facing, like GOTO Duskfield 10,12 down.'); break; }
+          var gc = { op: 'changeMap', map: mapId(gt[1], b), at: cellOf(gt[2]) }; if (gt[3]) gc.dir = gt[3].toLowerCase(); cmds.push(gc); break;
+        }
         case 'RUN': { if (!trim(rest)) { bad('RUN needs an event ID.'); break; } cmds.push({ op: 'callEvent', evt: runTarget(trim(rest), b) }); break; }
-        default: bad('"' + ln.split(/\s+/)[0] + '" is not a screenplay command. Use CARD, SAY, NARRATE, FADE, FLASH, SHAKE, WAIT, MUSIC, SFX, or RUN.');
+        default: bad('"' + ln.split(/\s+/)[0] + '" is not a screenplay command. Use CARD, SAY, NARRATE, FADE, FLASH, SHAKE, WAIT, MUSIC, SFX, PLACE, REMOVE, WALK, FACE, CAMERA, BOARD, LEAVE, GOTO, or RUN.');
       }
     });
     return { cmds: cmds, problems: problems };
@@ -9853,6 +9922,14 @@ var ENGINE_STORY = (function () {
         case 'wait': return 'WAIT ' + (c.frames || 30);
         case 'music': return 'MUSIC ' + (c.stop ? 'STOP' : c.mus || c.role || '');
         case 'sfx': return 'SFX ' + (c.sfx || '');
+        case 'spawn': return 'PLACE ' + speakerName(c.chr, b) + ' ' + (c.at || [0, 0]).join(',') + (c.dir ? ' ' + c.dir : '');
+        case 'despawn': return 'REMOVE ' + speakerName(c.chr, b);
+        case 'moveActor': return 'WALK ' + actorName(c.who, b) + ': ' + (c.path || []).join(' ');
+        case 'face': return 'FACE ' + actorName(c.who, b) + ' ' + (c.dir || 'down');
+        case 'pan': return 'CAMERA ' + (c.at || [0, 0]).join(',') + ' ' + (c.frames || 60);
+        case 'panBack': return 'CAMERA BACK ' + (c.frames || 60);
+        case 'vehicle': return (c.act === 'leave' ? 'LEAVE ' : 'BOARD ') + (c.kind || 'ship');
+        case 'changeMap': { var mr = STORY.world.get ? STORY.world.get(c.map, b) : null; return 'GOTO ' + (mr && mr.name ? mr.name : c.map) + ' ' + (c.at || [0, 0]).join(',') + (c.dir ? ' ' + c.dir : ''); }
         case 'callEvent': { var r = cur() && cur().story.records.evt_[c.evt]; return 'RUN ' + (r ? r.name : c.evt); }
       }
       return '# ' + (E.cmdText ? E.cmdText(c) : c.op) + ' (edit this in the Events tab)';
@@ -10593,7 +10670,7 @@ var ENGINE_STORY = (function () {
   C.pathText = function (path) { return (path || []).filter(function (s) { return s.by !== 'newGame'; }).map(C.stepText); };
 
   // ---------------------------------------------------------------- static readings for the smells
-  var INERT = { face: 1, fade: 1, gil: 1, moveActor: 1, music: 1, party: 1, sfx: 1, text: 1, vehicle: 1, wait: 1, changeMap: 1, card: 1, flash: 1, shake: 1 };
+  var INERT = { face: 1, fade: 1, gil: 1, moveActor: 1, music: 1, party: 1, sfx: 1, text: 1, vehicle: 1, wait: 1, changeMap: 1, card: 1, flash: 1, shake: 1, spawn: 1, despawn: 1, pan: 1, panBack: 1 };
   function inertList(list) {
     var ok = true;
     if (!Array.isArray(list)) return true;
@@ -12594,9 +12671,9 @@ var ENGINE_STORY = (function () {
   // ---------------------------------------------------------------- one command, in a dialog
   var DIRS = [['up', 'Up'], ['down', 'Down'], ['left', 'Left'], ['right', 'Right']];
   function whoField(holder) {
-    var box = el('div'), mode = selectOf([['player', 'The player'], ['npc', 'A person']], holder.who && holder.who !== 'player' ? 'npc' : 'player', 'Who');
+    var box = el('div'), mode = selectOf([['player', 'The player'], ['npc', 'A person'], ['chr', 'A scene character']], holder.who && holder.who !== 'player' ? (/^chr_/.test(holder.who) ? 'chr' : 'npc') : 'player', 'Who');
     var pick = el('div');
-    function paint() { U.clear(pick); if (mode.value === 'npc') { if (holder.who === 'player') holder.who = ''; pick.appendChild(pickField('Person', holder, 'who', 'npc_', 'Choose a person')); } else holder.who = 'player'; }
+    function paint() { U.clear(pick); if (mode.value === 'npc') { if (holder.who === 'player' || /^chr_/.test(holder.who)) holder.who = ''; pick.appendChild(pickField('Person', holder, 'who', 'npc_', 'Choose a person')); } else if (mode.value === 'chr') { if (holder.who === 'player' || /^npc_/.test(holder.who)) holder.who = ''; pick.appendChild(pickField('Character', holder, 'who', 'chr_', 'Choose a character', { help: 'A character placed on the map by a Place a character step.' })); } else holder.who = 'player'; }
     mode.addEventListener('change', paint);
     box.appendChild(field('Who', mode)); box.appendChild(pick); paint();
     return box;
@@ -12794,6 +12871,18 @@ var ENGINE_STORY = (function () {
       case 'vehicle': {
         var vk = selectOf([['ship', 'Ship'], ['airship', 'Airship']], c.kind || 'ship', 'Vehicle'), va = selectOf([['board', 'Board'], ['leave', 'Leave']], c.act || 'board', 'Board or leave');
         add(field('Vehicle', vk)); add(field('Board or leave', va), function () { c.kind = vk.value; c.act = va.value; });
+        break;
+      }
+      case 'spawn': case 'despawn': {
+        var sc = { v: c.chr || '' }, sx = numInput(Array.isArray(c.at) ? c.at[0] : 0, 'X'), sy = numInput(Array.isArray(c.at) ? c.at[1] : 0, 'Y'), sd = selectOf(DIRS, c.dir || 'down', 'Direction');
+        add(pickField('Character', sc, 'v', 'chr_', 'Choose a character'), function () { c.chr = sc.v; });
+        if (c.op === 'spawn') { add(field('Cell, X then Y', (function () { var r = el('div', 'row'); r.appendChild(sx); r.appendChild(sy); return r; })(), 'The cell on the current map where they appear.')); add(field('Facing', sd), function () { c.at = [Math.max(0, intOf(sx, 0)), Math.max(0, intOf(sy, 0))]; c.dir = sd.value; }); }
+        break;
+      }
+      case 'pan': case 'panBack': {
+        var pf = numInput(c.frames || 60, 'Frames'), px = numInput(Array.isArray(c.at) ? c.at[0] : 0, 'X'), py = numInput(Array.isArray(c.at) ? c.at[1] : 0, 'Y');
+        if (c.op === 'pan') add(field('Cell, X then Y', (function () { var r = el('div', 'row'); r.appendChild(px); r.appendChild(py); return r; })(), 'The camera glides to this cell and stays until a Camera back step.'));
+        add(field('Frames (60 is about a second)', pf), function () { c.frames = Math.max(1, Math.min(600, intOf(pf, 60))); if (c.op === 'pan') c.at = [Math.max(0, intOf(px, 0)), Math.max(0, intOf(py, 0))]; });
         break;
       }
       case 'callEvent': { var ev = { v: c.evt || '' }; add(pickField('Event to run', ev, 'v', 'evt_', 'Choose an event', { help: 'Runs that event\'s active page, then carries on here.' }), function () { c.evt = ev.v; }); break; }
@@ -13656,7 +13745,7 @@ var ENGINE_STORY = (function () {
   // are built from parts so this fence never finds itself.
   // FILES is the game kit, written in by build.js: every engine a game loads, in load order, with its owner, version,
   // size, and sha256 (over the file with any bundle hash line removed).
-  var ENG = STORY.engines = { FILE: 'engine-story.js', GLOBAL: 'ENGINE_STORY', FILES: [{"key":"render","file":"engine-render.js","global":"ENGINE_RENDER","owner":147,"version":"1.0.0","bytes":222623,"sha256":"4924ccdfb124bb7a7003449efa7105873e0c8a00cf27a9fd2d44003749460a69"},{"key":"audio","file":"engine-audio.js","global":"ENGINE_AUDIO","owner":147,"version":"1.0.0","bytes":52509,"sha256":"4b77f7e557628e21330c7ca742cfb6664f0fd615f33bb40a9e5b16fb6751207a"},{"key":"world","file":"engine-world.js","global":"ENGINE_WORLD","owner":148,"version":"1.0.0","bytes":174418,"sha256":"c6f5faae438167c0ae90a11fc729e644f3d48ee73736b7f3675f716158298afd"},{"key":"battle","file":"engine-battle.js","global":"ENGINE_BATTLE","owner":146,"version":"1.0.0","bytes":71812,"sha256":"8e48d2309001baf049b0d67e8440db5cfee0853f0f4b4a1da8c9501b22619d93"},{"key":"story","file":"engine-story.js","global":"ENGINE_STORY","owner":149,"version":"1.0.0","bytes":162663,"sha256":"a85c6e39718855792fa6784ade6bbc3cb801a29497279bdbf21abfd2359b7ff7"}] };
+  var ENG = STORY.engines = { FILE: 'engine-story.js', GLOBAL: 'ENGINE_STORY', FILES: [{"key":"render","file":"engine-render.js","global":"ENGINE_RENDER","owner":147,"version":"1.0.0","bytes":222623,"sha256":"4924ccdfb124bb7a7003449efa7105873e0c8a00cf27a9fd2d44003749460a69"},{"key":"audio","file":"engine-audio.js","global":"ENGINE_AUDIO","owner":147,"version":"1.0.0","bytes":52509,"sha256":"4b77f7e557628e21330c7ca742cfb6664f0fd615f33bb40a9e5b16fb6751207a"},{"key":"world","file":"engine-world.js","global":"ENGINE_WORLD","owner":148,"version":"1.0.0","bytes":174418,"sha256":"c6f5faae438167c0ae90a11fc729e644f3d48ee73736b7f3675f716158298afd"},{"key":"battle","file":"engine-battle.js","global":"ENGINE_BATTLE","owner":146,"version":"1.0.0","bytes":71812,"sha256":"8e48d2309001baf049b0d67e8440db5cfee0853f0f4b4a1da8c9501b22619d93"},{"key":"story","file":"engine-story.js","global":"ENGINE_STORY","owner":149,"version":"1.0.0","bytes":164462,"sha256":"7dc8412e8547c1ccabef0019a009daf5de40ad6bb03f807e41317465c1303ea2"}] };
   ENG.LOAD_ORDER = (ENG.FILES || []).map(function (f) { return f.file; });
   ENG.markers = function () { var f = '// === ENGINE:' + 'STORY '; return [f + 'BEGIN ===', f + 'END ===']; };
   ENG.cut = function (text) {

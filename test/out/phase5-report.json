@@ -22,7 +22,7 @@
    "name": "Phase 5 changes no engine code: every src/engine-*.js equals the last commit",
    "ok": false,
    "detail": [
-    "engine-obj.js"
+    "engine-run.js"
    ]
   },
   {
@@ -222,11 +222,11 @@
    "detail": {
     "ra": {
      "hash": "85a7c695:1",
-     "digest": "ca7fadac:1"
+     "digest": "2dfc7a49:1"
     },
     "rb": {
      "hash": "85a7c695:1",
-     "digest": "ca7fadac:1"
+     "digest": "2dfc7a49:1"
     },
     "page": "85a7c695:1"
    }
@@ -275,14 +275,14 @@
    "ok": true,
    "detail": {
     "ra": {
-     "hash": "5ea95e78:1",
-     "digest": "8d30fa2c:1"
+     "hash": "cff7a21c:1",
+     "digest": "350437f6:1"
     },
     "rb": {
-     "hash": "5ea95e78:1",
-     "digest": "8d30fa2c:1"
+     "hash": "cff7a21c:1",
+     "digest": "350437f6:1"
     },
-    "page": "5ea95e78:1"
+    "page": "cff7a21c:1"
    }
   },
   {
@@ -350,7 +350,7 @@
    "ok": true
   },
   {
-   "name": "cmdText reads all 24 commands as a sentence",
+   "name": "cmdText reads all 28 commands as a sentence",
    "ok": true
   },
   {

@@ -48,6 +48,7 @@
     var e = {};
     each(c, function (v, k) { if (k !== 'op') e[k] = copy(v); });
     e.kind = c.op;
+    if (c.op === 'vehicle') e.vehicle = c.kind;  // the effect's own kind is its op, so the vessel travels under vehicle
     return e;
   }
   function applySets(st, idx, sets) { for (var i = 0; i < sets.length; i++) writeFlag(st, idx, sets[i].flg, sets[i].value); }
@@ -202,7 +203,7 @@
           st.ending = typeof c.end === 'string' ? c.end : null;
           st.run = null;
           return result(st, { kind: 'ending', end: st.ending });
-        case 'moveActor': case 'face': case 'wait': case 'fade': case 'music': case 'sfx': case 'changeMap': case 'vehicle': case 'card': case 'flash': case 'shake':
+        case 'moveActor': case 'face': case 'wait': case 'fade': case 'music': case 'sfx': case 'changeMap': case 'vehicle': case 'card': case 'flash': case 'shake': case 'spawn': case 'despawn': case 'pan': case 'panBack':
           return result(st, effectOf(c));
         default:
           return fault(st, 'op', 'Unknown command op ' + JSON.stringify(c.op) + ' was skipped.');
