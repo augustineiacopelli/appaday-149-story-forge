@@ -240,7 +240,7 @@
       if (i === 0 && premiseCards(b).length) open.push({ op: 'callEvent', evt: E.sceneId('opening') });
       open.push({ op: 'callEvent', evt: E.sceneId('chapter|' + c.id) });
       open.push({ op: 'fade', to: 'in', frames: 30 });
-      if (trim(c.summary)) open.push(narrate([cut(c.summary, 220)]));
+      // The charter summary is a plot synopsis ("the party borrows a boat", "a caravan offers passage"), so it is never read aloud: it would tell the player how they travel before they choose to.
       sceneWant('chapter|' + c.id, 'Scene: chapter card, ' + cn, c.id, 'chapter', [{ op: 'card', style: 'chapter', text: 'Chapter ' + (i + 1), sub: cn, hold: 180 }]);
       if (i === 0 && premiseCards(b).length) sceneWant('opening', 'Scene: the opening', c.id, 'opening', premiseCards(b));
       if (q && first) {
