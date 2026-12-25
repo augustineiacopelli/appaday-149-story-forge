@@ -188,8 +188,8 @@
     if (!n) return { nodes: {}, start: null, pages: [] };
     if (big) {
       var s1 = st[1], notes = trim(q.notes);
+      // The quest's design note is written about the giver in the third person, so it is never read aloud; the giver asks for what the objectives need instead.
       var offerLines = ['I need a favor, traveler.'];
-      if (notes) offerLines.push(cut(notes, 140));
       nodes.offer = { lines: offerLines, choices: [
         { text: 'I will help.', cmds: [{ op: 'questStage', qst: q.id, stage: s1.key }], next: 'accept' },
         { text: 'Not right now.', next: 'later' }] };
@@ -208,6 +208,7 @@
           handIn.push({ op: 'takeItem', itm: o.itm, qty: o.qty });
         }
       });
+      if (recap.length) nodes.offer.lines.push('Here is what I need of you. ' + recap.join(' '));
       if (giveOnAccept.length) nodes.offer.choices[0].cmds = giveOnAccept.concat(nodes.offer.choices[0].cmds);
       if (oc) {
         // The giver knows from the party's own record, not from their word: while an objective is open the giver names what
