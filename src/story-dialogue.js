@@ -65,24 +65,24 @@
   // neighbors say the same thing, and the deal moves along with the chapter so a later chapter changes what each says.
   var TALK = {
     resident: [
-      ['Ashfall again this morning in {town}. I swept the step twice before breakfast.', 'My grandmother said the Stormwrights could turn a drought to rain with a single song. I would settle for the sweeping staying done.'],
+      ['[[Ashfall again this morning in {town}. I swept the step twice before breakfast.|The tide was over my step again this morning in {town}. I bailed it twice before breakfast.|Dust again this morning in {town}. I swept the step twice before breakfast.|Frost again this morning in {town}. I chipped the step clear twice before breakfast.]]', 'My grandmother said the Stormwrights could turn a drought to rain with a single song. I would settle for the sweeping staying done.'],
       ['You look like you have walked a long way. Mind the road after dark.', 'Folk say the Beacons kept the winter out once. I never saw one lit myself.'],
       ['My boy wants to be a Beacon warden when he grows up.', 'I tell him to learn a trade that keeps him home. He does not listen. Children never do.'],
-      ['The well still runs clear, thank the saints, though it tastes of cinders lately.', 'Boil it first, traveler, and you will be fine.'],
+      ['The well still runs clear, thank the saints, though it tastes of [[cinders|brine|grit|iron]] lately.', 'Boil it first, traveler, and you will be fine.'],
       ['I keep hearing bells at night, though no one has rung them in years.', 'Probably the wind. Probably.'],
       ['Trade is slow. Fewer wagons come through each week, and the ones that do leave quickly.', 'If you are heading out, take a warm coat. The cold comes earlier every year.'],
       ['That smoke on the horizon is not a cookfire. We all pretend it is.', 'Pretending gets us through supper, at least.'],
       ['I buried seed corn under the floorboards in case the worst comes.', 'Tell no one. Well, you are a stranger, so I suppose it is safe to tell you.'],
       ['Everyone in {town} knows everyone else, so a new face is the best news I have had all week.', 'Stay for supper if anyone asks you. They will.'],
       ['The children in {town} play at being wardens now. Nobody has the heart to stop them.', 'Last week they relit a fire pit with a borrowed lantern and called it a Beacon.'],
-      ['My roof held through the last ashfall, though the rain gutter did not.', 'I have been meaning to mend it since spring. Spring is a long way off.'],
+      ['My roof held through the last [[ashfall|flood|dust storm|blizzard]], though the rain gutter did not.', 'I have been meaning to mend it since spring. Spring is a long way off.'],
       ['The market in {town} used to run until midnight.', 'Now we close the shutters at dusk and listen to the weather.']
     ],
     innkeeper: [
       ['Rest your feet, traveler. No one is ever turned away from a warm bed in {town}.', 'The stew is on the fire, and the roof has held through every storm so far.'],
       ['You look worn from the road. Sit, and let the fire do its work.', 'Travelers bring news, and news is the best payment I know.'],
       ['Every wanderer in these parts stops here sooner or later.', 'Take a room, take a meal, and leave the worrying for morning.'],
-      ['Beds are clean and the walls are thick, and we have weathered worse than a little ash in {town}.', 'Breakfast is whatever the oven forgives.'],
+      ['Beds are clean and the walls are thick, and we have weathered worse than a little [[ash|damp|dust|snow]] in {town}.', 'Breakfast is whatever the oven forgives.'],
       ['I keep a lamp in the window every night, in case someone is still on the road.', 'If that someone is you, come in and warm up.']
     ],
     'shop:item': [
@@ -95,7 +95,7 @@
     'shop:weapon': [
       ['Good steel and sound armor for the hard roads out of {town}. Take a look.', 'Mind the edge. I sharpen and mend everything myself.'],
       ['Blades, bows and coats from honest smiths. Nothing here has failed its owner yet.', 'Ask me again if one does.'],
-      ['You will want something sharper, and something sturdier, for what lies ahead.', 'The ash dulls a blade quickly, so keep a whetstone close.']
+      ['You will want something sharper, and something sturdier, for what lies ahead.', '[[The ash dulls a blade quickly, so keep a whetstone close.|Salt air rusts a blade quickly, so keep it oiled.|The grit dulls a blade quickly, so keep a whetstone close.|The cold makes steel brittle, so keep it dry and warm.]]']
     ],
     'shop:armor': [
       ['Seeds are the quiet gift of the lantern road, and {town} has its share.', 'Carry one and its craft wakes in you, battle by battle.'],
@@ -109,19 +109,28 @@
     ],
     guard: [
       ['Halt. State your business in {town}. Ah, carry on, traveler.', 'We keep our eyes open here. Trouble has not caught us sleeping yet.'],
-      ['Keep to the road and you will come to no harm.', 'Strange things walk the ash after dark. We do not chase them.'],
+      ['Keep to the road and you will come to no harm.', 'Strange things walk the [[ash|flooded roads|dust|snow]] after dark. We do not chase them.'],
       ['Nothing to report. Which, these days, is a report in itself.', 'Walk well, and tell the next guard you meet that we are still standing.'],
-      ['I have stood this post since before the first ashfall.', 'I will stand it after the last one, if I am permitted.'],
+      ['I have stood this post since before the first [[ashfall|flood|dust storm|snowfall]].', 'I will stand it after the last one, if I am permitted.'],
       ['The gate of {town} has never been forced, and I mean to keep that record.', 'You are welcome through, traveler. Wipe your boots.'],
-      ['Watch the road when you leave. The ash hides ruts and worse.', 'Come back the same way and I will have the kettle on.']
+      ['Watch the road when you leave. The [[ash|water|dust|snow]] hides ruts and worse.', 'Come back the same way and I will have the kettle on.']
     ]
   };
   function talkPool(role) { return TALK[role] || TALK.resident; }
   // The variant a person gets: their rank among the people of the same role on the same map, moved along by the chapter.
   function variantFor(rank, chIndex, role) { return (rank + 3 * Math.max(0, chIndex | 0)) % talkPool(role).length; }
-  D.greeting = function (role, chpName, chapterIndex) { return talkPool(role)[variantFor(0, chapterIndex, role)][0]; };
+  D.greeting = function (role, chpName, chapterIndex) { return talkPool(role)[variantFor(0, chapterIndex, role)][0].replace(/\[\[(.*?)\]\]/g, function (m, g) { return g.split('|')[0]; }); };
   // A line may name the chapter's start town with {town}. With no town name set in the Charter the words around it fall away.
   function townNameOf(id, b) { var c = STORY.chapters(b).filter(function (x) { return x.id === id; })[0]; return c && typeof c.townName === 'string' ? c.townName.trim() : ''; }
+  // A line may carry [[ash|water|dust|frost]]: one wording for each kind of country, picked by what the chapter's own name and summary say.
+  var ATMO = [null, /sunken|flood|drown|tide|harbou?r|coast|shore|\bsea\b|\bbay\b|marsh|fen\b|delta|isle|island|lake|river|ferry|\bport\b|lagoon|reef|wharf/i, /\bmines?\b|\bore\b|quarr|shaft|delve|cavern|\bsalt\b|\biron\b|foundry|canyon|badland|\bdust/i, /frost|\bice\b|\bicy\b|snow|winter|glacier|tundra|\bcold\b/i];
+  function atmosphereOf(chp, b) {
+    var c = STORY.chapters(b).filter(function (x) { return x.id === chp; })[0], t = c ? String(c.name || '') + ' ' + String(c.summary || '') : '', i;
+    for (i = 1; i < ATMO.length; i++) if (ATMO[i].test(t)) return i;
+    return 0;
+  }
+  D.atmosphere = atmosphereOf;
+  function pickAtmo(l, a) { return l.replace(/\[\[(.*?)\]\]/g, function (m, g) { var o = g.split('|'); return o[a] !== undefined ? o[a] : o[0]; }); }
   function placeLine(l, town) { return town ? l.replace(/\{town\}/g, town) : l.replace(/ (in|to|of|at|from|out of) \{town\}/g, ''); }
   function staleRole(rec, chp, b) {
     var cn = chapterName(chp, b), nodes = rec && rec.nodes ? rec.nodes : {};
@@ -145,7 +154,7 @@
   function slug(t) { return String(t).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 24); }
   function townShift(t, len) { var h = 0, i; for (i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 9973; return len > 1 ? 1 + (h % (len - 1)) : 0; }
   function roleBody(role, chp, v, b, home) {
-    var cn = chapterName(chp, b), town = home === '-' ? '' : (home || townNameOf(chp, b)), lines = talkPool(role)[v].map(function (l) { return placeLine(l, town); });
+    var cn = chapterName(chp, b), town = home === '-' ? '' : (home || townNameOf(chp, b)), at = atmosphereOf(chp, b), lines = talkPool(role)[v].map(function (l) { return placeLine(pickAtmo(l, at), town); });
     return { kind: 'role', role: role, chapter: chp, start: 'hello', nodes: { hello: { lines: lines } }, notes: 'What a ' + D.roleLabel(role).toLowerCase() + ' says in ' + cn + ' (conversation ' + (v + 1) + ' of ' + talkPool(role).length + '). People of the same role on the same map are given different conversations, and a page of their own overrides this one.' };
   }
   function giveCmds(q) {

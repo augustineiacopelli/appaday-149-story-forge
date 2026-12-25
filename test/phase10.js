@@ -99,6 +99,12 @@ const text = fs.readFileSync(path.join(__dirname, 'out', 'demo148-bundle.json'),
   // the editor offers the new kinds
   check('the editor form lists visit and deliver and the item sources', (() => { const f = Kit.codex.get ? Kit.codex.get('qst_') : null; const t = f && f.fields ? JSON.stringify(f.fields) : ''; return !f || (/visit/.test(t) && /deliver/.test(t) && /chest/.test(t) && /buy/.test(t)); })());
   const errs = r.errors || [];
+  { const D = STORY.dialogue, chs = STORY.chapters(b), c0 = chs[0], keep = { n: c0.name, s: c0.summary };
+    const at = (n, sm) => { c0.name = n; c0.summary = sm; return D.atmosphere(c0.id, b); };
+    check('greetings follow the chapter country', at('The Lowlands', 'A road.') === 0 && at('The Sunken Coast', 'Drowned towns.') === 1 && at('The Deep Mines', 'Ore.') === 2 && at('The Frost Reach', 'Ice fields.') === 3);
+    c0.name = keep.n; c0.summary = keep.s;
+    const talk = JSON.stringify(Object.values(b.story.records.dlg_ || {}));
+    check('no unresolved [[ ]] wording is stored', talk.indexOf('[[') < 0); }
   check('no page errors', errs.length === 0, errs.slice(0, 3));
   const failed = results.filter((x) => !x.ok);
   results.forEach((x) => { if (!x.ok) console.log('FAIL ' + x.name, JSON.stringify(x.detail || '').slice(0, 300)); else console.log('PASS ' + x.name); });
