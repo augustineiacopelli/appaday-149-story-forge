@@ -28,6 +28,8 @@
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : (many || one + 's')); }
   function sortedObj(o) { var r = {}; Object.keys(o || {}).sort().forEach(function (k) { r[k] = o[k]; }); return r; }
   function nameOf(id, fb) { return STORY.nameOf ? STORY.nameOf(id, fb) : (fb || id || ''); }
+  // A person is named "Town: Role" in the world, which reads badly in speech, so a recap says "the role in Town".
+  function who(id, fb) { var n = nameOf(id, fb), m = /^(.+?): (.+)$/.exec(n); return m && /^npc_/.test(String(id)) ? 'the ' + m[2].toLowerCase() + ' in ' + m[1] : n; }
   function chapterName(id, b) { var c = STORY.chapters(b).filter(function (x) { return x.id === id; })[0]; return c ? (c.name || id) : id; }
   function canon(v) { return U.canonical(v); }
   D.roleLabel = function (role) {
@@ -201,9 +203,9 @@
       ol.forEach(function (o) {
         var rl = recap.length;
         if (o.type === 'defeat') recap.push('Defeat ' + nameOf(o.trp, 'them') + (o.count > 1 ? ', ' + o.count + ' times' : '') + '.');
-        else if (o.type === 'talk') recap.push('Speak with ' + nameOf(o.npc, 'the person I named') + '.');
+        else if (o.type === 'talk') recap.push('Speak with ' + who(o.npc, 'the person I named') + '.');
         else if (o.type === 'visit') recap.push('Go to ' + nameOf(o.map, 'the place I named') + '.');
-        else if (o.type === 'deliver') { recap.push('Take ' + nameOf(o.itm, 'what I gave you') + ' to ' + nameOf(o.npc, 'the person I named') + '.'); giveOnAccept.push({ op: 'giveItem', itm: o.itm, qty: 1 }); }
+        else if (o.type === 'deliver') { recap.push('Take ' + nameOf(o.itm, 'what I gave you') + ' to ' + who(o.npc, 'the person I named') + '.'); giveOnAccept.push({ op: 'giveItem', itm: o.itm, qty: 1 }); }
         else {
           recap.push(o.chest ? 'Find ' + (o.qty > 1 ? o.qty + ' ' : '') + nameOf(o.itm, 'what I asked for') + '. It lies in a chest' + (chestPlace(o, q.giver, b) || ' near here') + '.' : o.buy ? 'Buy ' + nameOf(o.itm, 'what I asked for') + ' from ' + nameOf(o.buy.npc, 'the merchant') + ', then bring it to me.' : 'Bring me ' + (o.qty > 1 ? o.qty + ' ' : '') + nameOf(o.itm, 'what I asked for') + '.');
           handIn.push({ op: 'takeItem', itm: o.itm, qty: o.qty });
