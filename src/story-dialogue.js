@@ -22,7 +22,7 @@
   D.KEY_RE = /^[a-z][a-z0-9_]{0,31}$/;
   D.MAX_NODES = ES.dlg.MAX_NODES;
   D.LONG_LINE = ES.dlg.LONG_LINE;
-  D.ROLE_LABEL = { innkeeper: 'Innkeeper', 'shop:item': 'Item shop', 'shop:weapon': 'Weapon shop', 'shop:armor': 'Armor shop', priest: 'Priest', guard: 'Guard', resident: 'Resident' };
+  D.ROLE_LABEL = { innkeeper: 'Innkeeper', 'shop:item': 'Item shop', 'shop:weapon': 'Arms shop', 'shop:armor': 'Seed shop', priest: 'Priest', guard: 'Guard', resident: 'Resident' };
   function trim(s) { return String(s === undefined || s === null ? '' : s).trim(); }
   function cut(s, n) { s = trim(s); if (s.length <= n) return s; return s.slice(0, n - 3).replace(/\s+\S*$/, '') + '...'; }
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : (many || one + 's')); }
@@ -91,14 +91,14 @@
       ['I sell what keeps people walking. It is not glamorous, but it is honest.', 'Buy two of anything you cannot do without.']
     ],
     'shop:weapon': [
-      ['Good steel for the hard roads out of {town}. Take a look.', 'Mind the edge. I sharpen everything myself.'],
-      ['Blades and bows from honest smiths. Nothing here has failed its owner yet.', 'Ask me again if one does.'],
-      ['You will want something sharper for what lies ahead.', 'The ash dulls a blade quickly, so keep a whetstone close.']
+      ['Good steel and sound armor for the hard roads out of {town}. Take a look.', 'Mind the edge. I sharpen and mend everything myself.'],
+      ['Blades, bows and coats from honest smiths. Nothing here has failed its owner yet.', 'Ask me again if one does.'],
+      ['You will want something sharper, and something sturdier, for what lies ahead.', 'The ash dulls a blade quickly, so keep a whetstone close.']
     ],
     'shop:armor': [
-      ['A good coat of mail has saved more lives in {town} than any sword.', 'Try one on. It is lighter than it looks.'],
-      ['Armor fitted for rough roads and rougher company.', 'I will not sell you more than you can carry. Dead heroes make poor customers.'],
-      ['Keep your guard up out there, and your plate sound.', 'A strap loose today is a wound tomorrow.']
+      ['Seeds are the quiet gift of the lantern road, and {town} has its share.', 'Carry one and its craft wakes in you, battle by battle.'],
+      ['Every seed holds a craft, waiting for the right hands.', 'Choose well, and set them in your gear.'],
+      ['Fresh seeds, gathered along the road to {town}.', 'Link one to another and see what grows.']
     ],
     priest: [
       ['May the light keep you on the road out of {town}.', 'We pray for every traveler who passes, whether they ask or not.'],
