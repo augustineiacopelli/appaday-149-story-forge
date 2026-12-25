@@ -190,16 +190,29 @@
     });
     return out.map(function (id, i) { var o = { type: 'talk', npc: id }; if (i) o.after = i; return o; });
   };
+  // Hideaways: when the world has them (the Hideaways switch in World Forge), a side quest in chapter seven or later ends with a
+  // walk to one in its own chapter, one quest to a hideaway, the first quest in order getting the first. Nothing here changes
+  // a world with no hideaways.
+  Q.hideawayStep = function (q, b, taken) {
+    var own = STORY.chapters(b).map(function (c) { return c.id; }).indexOf(q.chapter);
+    if (own < 6) return null;
+    var list = STORY.world.list('dgn_', b).filter(function (d) { return /^hideaway/.test(d.role || '') && d.chapter === q.chapter && Array.isArray(d.maps) && d.maps.length && !taken[d.id]; }).sort(function (x, y) { return x.id < y.id ? -1 : 1; });
+    if (!list.length) return null;
+    taken[list[0].id] = 1;
+    return { type: 'visit', map: list[0].maps[0] };
+  };
   // Gives every generated side quest that has no objectives field the default ones. Returns the quests changed.
   Q.syncObjectives = function (b) {
     b = b || cur();
-    var R = b && b.story && b.story.records && b.story.records.qst_, done = [];
+    var R = b && b.story && b.story.records && b.story.records.qst_, done = [], taken = {};
     if (!R) return done;
     Object.keys(R).sort().forEach(function (id) {
       var q = R[id];
       if (!q || q.origin !== 'generated' || q.kind !== 'side' || q.objectives !== undefined) return;
       var o = Q.defaultObjectives(q, b), lw = Q.legwork(q, b);
       if (lw.length) o = lw.concat(o.map(function (x) { var c = JSON.parse(JSON.stringify(x)); c.after = lw.length; return c; }));
+      var hs = Q.hideawayStep(q, b, taken);
+      if (hs) { if (o.length) hs.after = o.length; o.push(hs); }
       if (!o.length) return;
       q.objectives = o; done.push(id);
     });
