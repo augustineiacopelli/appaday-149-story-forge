@@ -54,10 +54,17 @@
 
   // ---------------------------------------------------------------- one command, in a dialog
   var DIRS = [['up', 'Up'], ['down', 'Down'], ['left', 'Left'], ['right', 'Right']];
+  function isStandIn(v) { return !!v && v !== 'player' && !/^[a-z]{3}_/.test(v); }
   function whoField(holder) {
-    var box = el('div'), mode = selectOf([['player', 'The player'], ['npc', 'A person'], ['chr', 'A scene character']], holder.who && holder.who !== 'player' ? (/^chr_/.test(holder.who) ? 'chr' : 'npc') : 'player', 'Who');
+    var box = el('div'), mode = selectOf([['player', 'The player'], ['npc', 'A person'], ['chr', 'A scene character'], ['cast', 'A stand-in by name']], !holder.who || holder.who === 'player' ? 'player' : /^chr_/.test(holder.who) ? 'chr' : /^npc_/.test(holder.who) ? 'npc' : 'cast', 'Who');
     var pick = el('div');
-    function paint() { U.clear(pick); if (mode.value === 'npc') { if (holder.who === 'player' || /^chr_/.test(holder.who)) holder.who = ''; pick.appendChild(pickField('Person', holder, 'who', 'npc_', 'Choose a person')); } else if (mode.value === 'chr') { if (holder.who === 'player' || /^npc_/.test(holder.who)) holder.who = ''; pick.appendChild(pickField('Character', holder, 'who', 'chr_', 'Choose a character', { help: 'A character placed on the map by a Place a character step.' })); } else holder.who = 'player'; }
+    function paint() {
+      U.clear(pick);
+      if (mode.value === 'npc') { if (!/^npc_/.test(holder.who || '')) holder.who = ''; pick.appendChild(pickField('Person', holder, 'who', 'npc_', 'Choose a person')); }
+      else if (mode.value === 'chr') { if (!/^chr_/.test(holder.who || '')) holder.who = ''; pick.appendChild(pickField('Character', holder, 'who', 'chr_', 'Choose a character', { help: 'A character placed on the map by a Place a character step.' })); }
+      else if (mode.value === 'cast') { if (!isStandIn(holder.who)) holder.who = ''; var nm = textInput(holder.who, 'Stand-in name', 60); nm.addEventListener('input', function () { holder.who = nm.value.trim(); }); pick.appendChild(field('Stand-in name', nm, 'The name given in the Place a character step.')); }
+      else holder.who = 'player';
+    }
     mode.addEventListener('change', paint);
     box.appendChild(field('Who', mode)); box.appendChild(pick); paint();
     return box;
@@ -208,7 +215,9 @@
       case 'moveActor': case 'face': {
         var w = { who: c.who || 'player' }; add(whoField(w));
         if (c.op === 'face') { var d = selectOf(DIRS, c.dir || 'down', 'Direction'); add(field('Direction', d), function () { c.who = w.who; c.dir = d.value; }); }
-        else { var pth = textInput((c.path || []).join(' '), 'Path', 200); add(field('Path', pth, 'Steps separated by spaces: up, down, left, right.'), function () { c.who = w.who; c.path = pth.value.toLowerCase().split(/[\s,]+/).filter(function (x) { return !!x; }); }); }
+        else { var pth = textInput((c.path || []).join(' '), 'Path', 200), pc2 = selectOf([['', 'Normal'], ['slow', 'Slow'], ['fast', 'Fast']], c.pace || '', 'Pace');
+          add(field('Pace', pc2, Array.isArray(c.with) && c.with.length ? 'Others walk this path too. The Scenes tab sets who, with WALK One + Two.' : ''), function () { if (pc2.value) c.pace = pc2.value; else delete c.pace; });
+          add(field('Path', pth, 'Steps separated by spaces: up, down, left, right.'), function () { var np = pth.value.toLowerCase().split(/[\s,]+/).filter(function (x) { return !!x; }); if (c.who !== w.who || np.join() !== (c.path || []).join()) delete c.to; c.who = w.who; c.path = np; }); }
         break;
       }
       case 'card': {
@@ -259,7 +268,10 @@
       }
       case 'spawn': case 'despawn': {
         var sc = { v: c.chr || '' }, sx = numInput(Array.isArray(c.at) ? c.at[0] : 0, 'X'), sy = numInput(Array.isArray(c.at) ? c.at[1] : 0, 'Y'), sd = selectOf(DIRS, c.dir || 'down', 'Direction');
-        add(pickField('Character', sc, 'v', 'chr_', 'Choose a character'), function () { c.chr = sc.v; });
+        var cast = textInput(isStandIn(c.chr) ? c.chr : '', 'Stand-in name', 60), looks = STORY.scenes.looks(cur()), lk = selectOf([['', 'Their own']].concat(looks.map(function (l) { return [l, l]; })), c.look || '', 'Look'), gh = selectOf([['', 'Solid'], ['1', 'See through, like a ghost']], c.ghost ? '1' : '', 'Body');
+        if (isStandIn(c.chr)) sc.v = '';
+        add(pickField('Character', sc, 'v', 'chr_', 'Choose a character', { clear: true })); add(field('Or a stand-in by name', cast, 'Someone with no character record. Give them a look below.'), function () { c.chr = sc.v || cast.value.trim(); });
+        if (c.op === 'spawn') { add(field('Look', lk, 'The role whose sprite they wear.')); add(field('Body', gh), function () { if (lk.value) c.look = lk.value; else delete c.look; if (gh.value) c.ghost = true; else delete c.ghost; }); }
         if (c.op === 'spawn') { add(field('Cell, X then Y', (function () { var r = el('div', 'row'); r.appendChild(sx); r.appendChild(sy); return r; })(), 'The cell on the current map where they appear.')); add(field('Facing', sd), function () { c.at = [Math.max(0, intOf(sx, 0)), Math.max(0, intOf(sy, 0))]; c.dir = sd.value; }); }
         break;
       }

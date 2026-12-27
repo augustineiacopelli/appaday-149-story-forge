@@ -709,9 +709,9 @@
       case 'questStage': return c.fail ? 'Fail ' + nameOf(c.qst, c.qst || '?') : c.stage !== undefined ? nameOf(c.qst, c.qst || '?') + ' moves to ' + stageLabel(c.qst, c.stage) : nameOf(c.qst, c.qst || '?') + ' commits ' + c.branch + ' to ' + c.outcome;
       case 'party': return nameOf(c.chr, c.chr || '?') + (c.act === 'leave' ? ' leaves the party' : ' joins the party');
       case 'startBattle': return 'Battle: ' + (c.trp ? nameOf(c.trp, c.trp) : 'no troop chosen') + (Array.isArray(c.lose) ? '' : ' (a loss is game over)');
-      case 'moveActor': return 'Move ' + who(c.who) + ' ' + (Array.isArray(c.path) ? c.path.join(' ') : '');
+      case 'moveActor': return 'Move ' + [c.who].concat(Array.isArray(c.with) ? c.with : []).map(who).join(' and ') + (c.pace ? ' (' + c.pace + ')' : '') + ' ' + (Array.isArray(c.path) ? c.path.join(' ') : '');
       case 'face': return 'Turn ' + who(c.who) + ' ' + (c.dir || '?');
-      case 'spawn': return 'Place ' + nameOf(c.chr, c.chr || '?') + ' at ' + (Array.isArray(c.at) ? c.at.join(', ') : '?');
+      case 'spawn': return 'Place ' + nameOf(c.chr, c.chr || '?') + (c.look ? ' (' + c.look + (c.ghost ? ', ghost' : '') + ')' : c.ghost ? ' (ghost)' : '') + ' at ' + (Array.isArray(c.at) ? c.at.join(', ') : '?');
       case 'despawn': return 'Remove ' + nameOf(c.chr, c.chr || '?') + ' from the scene';
       case 'pan': return 'Camera to ' + (Array.isArray(c.at) ? c.at.join(', ') : '?');
       case 'panBack': return 'Camera back to the player';
@@ -876,7 +876,7 @@
       case 'shake': return { cls: 'stage', text: 'The screen shakes.' };
       case 'fade': return { cls: 'stage', text: 'Fade ' + e.to + '.' };
       case 'wait': return { cls: 'stage', text: 'Wait ' + e.frames + ' frames.' };
-      case 'moveActor': return { cls: 'stage', text: who(e.who) + ' moves ' + (e.path || []).join(' ') + '.' };
+      case 'moveActor': return { cls: 'stage', text: [e.who].concat(Array.isArray(e.with) ? e.with : []).map(who).join(' and ') + (Array.isArray(e.with) && e.with.length ? ' move ' : ' moves ') + (e.path || []).join(' ') + '.' };
       case 'face': return { cls: 'stage', text: who(e.who) + ' turns ' + e.dir + '.' };
       case 'spawn': return { cls: 'stage', text: nameOf(e.chr, e.chr) + ' appears at ' + (e.at || []).join(', ') + '.' };
       case 'despawn': return { cls: 'stage', text: nameOf(e.chr, e.chr) + ' leaves the scene.' };
