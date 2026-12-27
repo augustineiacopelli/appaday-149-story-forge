@@ -433,12 +433,13 @@
         case 'fade': black = c.to !== 'in'; break;
         case 'text': case 'choice': if (black && c.op === 'text') { say(i, 'someone speaks while the screen is black. Add FADE in first, or use a CARD.'); black = null; } break;
         case 'vehicle':
-          if (c.act === 'leave') { veh = null; break; }
+          if (c.act === 'leave') { veh = null; if (G0 && me && G0.at(me[0], me[1]) === 'water' && !cmds.slice(i + 1).some(function (n) { return n && n.op === 'changeMap'; })) say(i, 'the party is left standing on the water. Put a GOTO after LEAVE.'); break; }
           if (G0 && G0.kind !== 'overworld') say(i, 'a ' + (c.kind || 'ship') + ' only shows on the overworld, and this is ' + G0.name + '.');
           else { veh = c.kind || 'ship'; if (G0 && me && veh === 'ship' && G0.at(me[0], me[1], 'ship') !== 'open') say(i, 'the ship is boarded on dry land at ' + me.join(',') + '.'); }
           break;
       }
     });
+    if (veh) out.push({ line: 0, message: 'The scene ends with the party still aboard. End with LEAVE ' + veh + ' and a GOTO.' });
     if (cam) out.push({ line: 0, message: 'The camera never comes back. End with CAMERA BACK.' });
     if (black) out.push({ line: 0, message: 'The scene ends on a black screen. End with FADE in.' });
     return out;
@@ -455,14 +456,14 @@
     'FADE out 30  or  FADE in 30      to and from black.',
     'FLASH white 20  (white, red, gold)      SHAKE 2 40  (power 1 to 3, frames)      WAIT 60      frames; 60 is one second.',
     'MUSIC <role>  or  MUSIC STOP',
-    'GOTO <map name> x,y up      moves the player to a cell of a map, facing up, down, left or right.',
+    'GOTO <map name> x,y up      moves the player to a cell of a map, facing up, down, left or right. It also clears everyone who was placed.',
     'PLACE <character> x,y left      puts a character on the map.',
     'PLACE <any name> as <look> x,y down      puts a stand-in on the map, wearing a role. Add ghost after the look to make them see through: PLACE Old Friend as guard ghost 10,12 down.',
     'REMOVE <name>      takes them away.',
     'WALK <name>: up 3 left 2      one step is one cell. WALK Bianca + Anya: down 4 moves people together. WALK Bianca slow: up 2 changes the pace (slow or fast).',
     'FACE <name> right',
     'CAMERA x,y 90      glides the view to a cell and leaves it there.   CAMERA BACK 60      returns it to the player.',
-    'BOARD ship  and  LEAVE ship  (or airship)      overworld only; WALK then sails.'
+    'BOARD ship  and  LEAVE ship  (or airship)      overworld only; the GOTO before it names a water cell, WALK then sails, and LEAVE is followed by a GOTO to land.'
   ].join('\n');
   function townOf(chp, b) { return STORY.world.list('twn_', b).filter(function (t) { return t.chapter === chp; })[0] || null; }
   // The maps a scene of a chapter is likely to use, its towns first. [{id, name}]
