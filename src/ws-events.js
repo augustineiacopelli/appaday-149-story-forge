@@ -217,7 +217,7 @@
         if (c.op === 'face') { var d = selectOf(DIRS, c.dir || 'down', 'Direction'); add(field('Direction', d), function () { c.who = w.who; c.dir = d.value; }); }
         else { var pth = textInput((c.path || []).join(' '), 'Path', 200), pc2 = selectOf([['', 'Normal'], ['slow', 'Slow'], ['fast', 'Fast']], c.pace || '', 'Pace');
           add(field('Pace', pc2, Array.isArray(c.with) && c.with.length ? 'Others walk this path too. The Scenes tab sets who, with WALK One + Two.' : ''), function () { if (pc2.value) c.pace = pc2.value; else delete c.pace; });
-          add(field('Path', pth, 'Steps separated by spaces: up, down, left, right.'), function () { c.who = w.who; c.path = pth.value.toLowerCase().split(/[\s,]+/).filter(function (x) { return !!x; }); }); }
+          add(field('Path', pth, 'Steps separated by spaces: up, down, left, right.'), function () { var np = pth.value.toLowerCase().split(/[\s,]+/).filter(function (x) { return !!x; }); if (c.who !== w.who || np.join() !== (c.path || []).join()) delete c.to; c.who = w.who; c.path = np; }); }
         break;
       }
       case 'card': {

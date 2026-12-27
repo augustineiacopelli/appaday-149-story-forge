@@ -4209,7 +4209,7 @@ var ENGINE_STORY = (function () {
   //   party       {chr, act 'join' or 'leave'}
   //   startBattle {trp, win [cmd], lose [cmd], escape [cmd], moments [{below, speaker, lines}]}  no lose list means a loss is game over;
 //     moments (at most three, null entries skipped) are lines the foe says the first time its health falls below that percent
-  //   moveActor   {who 'player' or npc_ or chr_ or a stand-in's name, path [dir], with [who] (they walk together), pace slow or fast}  dir: up, down, left, right; a chr_ is a stage actor made by spawn
+  //   moveActor   {who 'player' or npc_ or chr_ or a stand-in's name, path [dir], with [who] (they walk together), pace slow or fast, to [x, y] (the editor's note of where path was found to)}  dir: up, down, left, right; a chr_ is a stage actor made by spawn
   //   face        {who, dir}
   //   spawn       {chr or a stand-in's name, look (a role), ghost, at [x, y], dir}                     puts a character on the current map for a scene, drawn with their field sprite
   //   despawn     {chr}                                     takes a spawned character away
@@ -9793,6 +9793,7 @@ var ENGINE_STORY = (function () {
   //   FADE out 30        FLASH red 24        SHAKE 2 50        WAIT 60        (frames, 60 is about a second)
   //   MUSIC town        MUSIC mus_x        MUSIC STOP        SFX sfx_x        RUN evt_x
   //   GOTO Duskfield 17,12 down        PLACE Bianca 18,12 down        PLACE Herald as guard 10,4 down        REMOVE Herald
+  //   WALK Bianca: to 12,8        (finds the way around walls and people)
   //   WALK Player + Bianca slow: down 4        FACE Bianca left        CAMERA 14,8 90        CAMERA BACK 60        BOARD ship
   // Lines that start with # are notes and are left out. A command the screenplay cannot write (a choice, a condition, a battle)
   // is kept when a scene holds one: such a scene is edited in the Events tab, and Scenes shows it read only.
@@ -9918,12 +9919,14 @@ var ENGINE_STORY = (function () {
           if (!wk || !trim(wk[1])) { bad('WALK needs a name, a colon and steps, like WALK Bianca: left left up 3.'); break; }
           var path = [], ok = true, toks = trim(wk[2]).toLowerCase().split(/[\s,]+/).filter(Boolean), last = null;
           toks.forEach(function (t) { if (DIRW[t]) { path.push(t); last = t; } else if (/^\d+$/.test(t) && last) { for (var q = 1; q < Number(t) && path.length < 400; q++) path.push(last); } else ok = false; });
-          if (!ok || !path.length) { bad('WALK steps are up, down, left and right, each optionally followed by a count.'); break; }
+          var to = /^to\s+(\d+)\s*,\s*(\d+)$/i.exec(trim(wk[2]));
+          if (to) path = null;
+          else if (!ok || !path.length) { bad('WALK steps are up, down, left and right, each optionally followed by a count, or to and a cell, like WALK Bianca: to 12,8.'); break; }
           var names = trim(wk[1]), pm = /^(.*\S)\s+(slow|fast)$/i.exec(names), mc = { op: 'moveActor' };
           if (pm) names = pm[1];
           var whos = names.split(/\s*[+&]\s*/).filter(Boolean).map(function (n) { return actorId(n, b); });
           if (!whos.length) { bad('WALK needs a name.'); break; }
-          mc.who = whos[0]; mc.path = path; if (whos.length > 1) mc.with = whos.slice(1); if (pm) mc.pace = pm[2].toLowerCase();
+          mc.who = whos[0]; if (to) mc.to = [Number(to[1]), Number(to[2])]; else mc.path = path; if (whos.length > 1) mc.with = whos.slice(1); if (pm) mc.pace = pm[2].toLowerCase();
           cmds.push(mc); break;
         }
         case 'FACE': { var fc = /^(.*?)\s+(up|down|left|right)\s*$/i.exec(rest); if (!fc) { bad('FACE needs a name and a direction, like FACE Bianca up.'); break; } cmds.push({ op: 'face', who: actorId(fc[1], b), dir: fc[2].toLowerCase() }); break; }
@@ -9943,6 +9946,10 @@ var ENGINE_STORY = (function () {
       }
       while (at.length < cmds.length) at.push(i + 1);
     });
+    if (cmds.some(function (c) { return c.op === 'moveActor' && c.to; })) {
+      var d = S.direct(cmds, at, b, false);
+      return { cmds: d.cmds, lines: d.lines, problems: problems.concat(d.problems) };
+    }
     return { cmds: cmds, lines: at, problems: problems };
   };
   function runTarget(t, b) {
@@ -9970,7 +9977,7 @@ var ENGINE_STORY = (function () {
         case 'sfx': return 'SFX ' + (c.sfx || '');
         case 'spawn': return 'PLACE ' + speakerName(c.chr, b) + (c.look ? ' as ' + c.look : '') + (c.ghost ? ' ghost' : '') + ' ' + (c.at || [0, 0]).join(',') + (c.dir ? ' ' + c.dir : '');
         case 'despawn': return 'REMOVE ' + speakerName(c.chr, b);
-        case 'moveActor': return 'WALK ' + [c.who].concat(Array.isArray(c.with) ? c.with : []).map(function (w) { return actorName(w, b); }).join(' + ') + (c.pace ? ' ' + c.pace : '') + ': ' + (c.path || []).join(' ');
+        case 'moveActor': return 'WALK ' + [c.who].concat(Array.isArray(c.with) ? c.with : []).map(function (w) { return actorName(w, b); }).join(' + ') + (c.pace ? ' ' + c.pace : '') + ': ' + (Array.isArray(c.to) ? 'to ' + c.to.join(',') : (c.path || []).join(' '));
         case 'face': return 'FACE ' + actorName(c.who, b) + ' ' + (c.dir || 'down');
         case 'pan': return 'CAMERA ' + (c.at || [0, 0]).join(',') + ' ' + (c.frames || 60);
         case 'panBack': return 'CAMERA BACK ' + (c.frames || 60);
@@ -10141,6 +10148,86 @@ var ENGINE_STORY = (function () {
     return found || chars.filter(function (c) { return !c.joinsChapter; })[0] || null;
   };
 
+  // ---------------------------------------------------------------- finding the way
+  // direct(cmds, lines, b, mend) follows where everyone stands and gives every WALK to a cell its steps, around walls and
+  // people, for the whole group at once when the ground is wide enough and one by one when it is not. With mend it also moves
+  // anyone standing in a wall, or on someone, to the nearest open cell, and turns a counted walk that hits something into a
+  // walk to where it was going. Returns {cmds, lines, problems}; a cell no one can reach ends as near to it as they can get.
+  var STEP = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+  S.direct = function (cmds, lines, b, mend) {
+    b = b || cur();
+    var out = [], ol = [], probs = [], lead = S.leader(b), G = null, veh = null, pos = {}, cast = {};
+    function key(id) { return id === 'player' || (lead && id === lead.id && !cast[id]) ? 'player' : id; }
+    function taken(x, y, but) { return Object.keys(pos).some(function (k) { return but.indexOf(k) < 0 && pos[k][0] === x && pos[k][1] === y; }); }
+    function free(x, y, but, v) { return G.at(x, y, v) === 'open' && !taken(x, y, but); }
+    function near(at, but, v) {
+      if (free(at[0], at[1], but, v)) return at;
+      for (var r = 1; r <= 12; r++) for (var dy = -r; dy <= r; dy++) { var w = r - Math.abs(dy), xs = w ? [-w, w] : [0]; for (var q = 0; q < xs.length; q++) if (free(at[0] + xs[q], at[1] + dy, but, v)) return [at[0] + xs[q], at[1] + dy]; }
+      return at;
+    }
+    // The shortest way for a group that keeps its shape; exact is false when it only gets near.
+    function way(ks, to) {
+      var s = pos[ks[0]], off = ks.map(function (k) { return [pos[k][0] - s[0], pos[k][1] - s[1]]; }), v = ks[0] === 'player' ? veh : null, W = G.w, prev = {}, start = s[1] * W + s[0], best = start, bd = Infinity, q = [start], h = 0, goal = to[1] * W + to[0];
+      prev[start] = -1;
+      while (h < q.length && h < 70000) {
+        var i = q[h++], x = i % W, y = (i - x) / W, d = Math.abs(x - to[0]) + Math.abs(y - to[1]);
+        if (d < bd) { bd = d; best = i; if (i === goal) break; }
+        ['up', 'down', 'left', 'right'].forEach(function (dir) {
+          var nx = x + STEP[dir][0], ny = y + STEP[dir][1], n = ny * W + nx;
+          if (nx < 0 || ny < 0 || nx >= W || ny >= G.h || prev[n] !== undefined) return;
+          if (!off.every(function (o) { return free(nx + o[0], ny + o[1], ks, v); })) return;
+          prev[n] = [i, dir]; q.push(n);
+        });
+      }
+      var path = []; for (var c = best; prev[c] !== -1; c = prev[c][0]) path.unshift(prev[c][1]);
+      return { path: path, exact: best === goal };
+    }
+    function shift(k, path) { path.forEach(function (d) { pos[k] = [pos[k][0] + STEP[d][0], pos[k][1] + STEP[d][1]]; }); }
+    (cmds || []).forEach(function (c0, i) {
+      var c = U.clone(c0);
+      function put(x) { out.push(x); ol.push(lines ? lines[i] : i + 1); }
+      if (c.op === 'changeMap') {
+        G = S.ground(c.map, b); veh = null; pos = {}; cast = {};
+        if (G) peopleOn(c.map, b).forEach(function (n) { pos[n.id] = n.at.slice(); });
+        var afloat = cmds.slice(i + 1, i + 3).some(function (n) { return n && n.op === 'vehicle' && n.act !== 'leave'; });
+        if (G && Array.isArray(c.at)) { if (mend) c.at = near(c.at, [], afloat ? 'ship' : null); pos.player = c.at.slice(); }
+      } else if (c.op === 'vehicle') veh = c.act === 'leave' ? null : c.kind || 'ship';
+      else if (c.op === 'spawn') { cast[c.chr] = 1; if (G && Array.isArray(c.at)) { if (mend) c.at = near(c.at, [c.chr], null); pos[c.chr] = c.at.slice(); } }
+      else if (c.op === 'despawn') { delete cast[c.chr]; delete pos[c.chr]; }
+      else if (c.op === 'moveActor') {
+        var ids = [c.who].concat(Array.isArray(c.with) ? c.with : []), ks = ids.map(key), here = G && ks.every(function (k) { return !!pos[k]; }), to = c.to;
+        if (!here) {
+          if (to) { probs.push({ line: lines ? lines[i] : i + 1, message: 'Line ' + (lines ? lines[i] : i + 1) + ': the way to ' + to.join(',') + ' cannot be found, because ' + (G ? 'someone in this WALK is not on the stage. PLACE them first.' : 'no GOTO names the map before it.') }); return; }
+          put(c); return;
+        }
+        if (!to && mend) {
+          var bad = ks.some(function (k) { var p = pos[k].slice(); return (c.path || []).some(function (d) { p = [p[0] + STEP[d][0], p[1] + STEP[d][1]]; return !free(p[0], p[1], ks, k === 'player' ? veh : null); }); });
+          if (bad) { to = pos[ks[0]].slice(); c.path.forEach(function (d) { to = [to[0] + STEP[d][0], to[1] + STEP[d][1]]; }); }
+        }
+        if (to) {
+          if (mend) to = near(to, ks, ks[0] === 'player' ? veh : null);
+          var w = way(ks, to);
+          if (!w.exact && ks.length > 1) {
+            // Too narrow for the shape: the first goes, then each of the others to the open cell nearest their old place beside them.
+            var home = pos[ks[0]].slice(), offs = ks.map(function (k) { return [pos[k][0] - home[0], pos[k][1] - home[1]]; });
+            ks.forEach(function (k, n) {
+              var t = n ? near([to[0] + offs[n][0], to[1] + offs[n][1]], [k], null) : to, wn = way([k], t);
+              shift(k, wn.path);
+              if (wn.path.length) { var one = { op: 'moveActor', who: ids[n], to: mend ? pos[k].slice() : t, path: wn.path }; if (c.pace) one.pace = c.pace; put(one); }
+            });
+            return;
+          }
+          ks.forEach(function (k) { shift(k, w.path); });
+          if (!w.path.length) { if (!w.exact && !mend) probs.push({ line: lines ? lines[i] : i + 1, message: 'Line ' + (lines ? lines[i] : i + 1) + ': there is no way to ' + to.join(',') + ' from where they stand.' }); return; }
+          c.path = w.path; c.to = mend ? pos[ks[0]].slice() : to; put(c); return;
+        }
+        ks.forEach(function (k) { shift(k, c.path || []); });
+      }
+      put(c);
+    });
+    return { cmds: out, lines: ol, problems: probs };
+  };
+
   // ---------------------------------------------------------------- the staging check
   // stage(cmds, b, {chapter, lines}) walks a scene over the real map without playing it, and lists what would look wrong:
   // [{line, message}]. Nothing here stops a save, since a scene ignores walls when it moves people; it says where one would.
@@ -10211,6 +10298,7 @@ var ENGINE_STORY = (function () {
               else if (who) { told = true; say(i, nm(f.id) + ' walks through ' + nm(who) + ' at ' + p.join(',') + ' (step ' + (n + 1) + ').'); }
             });
             f.set(p);
+            if (f.id === group[0] && Array.isArray(c.to) && (p[0] !== c.to[0] || p[1] !== c.to[1])) say(i, nm(f.id) + ' cannot get to ' + c.to.join(',') + ' and stops at ' + p.join(',') + '.');
           });
           mark(i);
           break;
@@ -10247,7 +10335,8 @@ var ENGINE_STORY = (function () {
     'PLACE <character> x,y left      puts a character on the map.',
     'PLACE <any name> as <look> x,y down      puts a stand-in on the map, wearing a role. Add ghost after the look to make them see through: PLACE Old Friend as guard ghost 10,12 down.',
     'REMOVE <name>      takes them away.',
-    'WALK <name>: up 3 left 2      one step is one cell. WALK Bianca + Anya: down 4 moves people together. WALK Bianca slow: up 2 changes the pace (slow or fast).',
+    'WALK <name>: to x,y      walks them to a cell. The way around walls and people is found for you. WALK Bianca + Anya: to 12,8 moves people together: the first goes to the cell and the rest keep their places beside them. WALK Bianca slow: to 12,8 changes the pace (slow or fast).',
+    'WALK <name>: up 3 left 2      the same, step by step, for small movements. One step is one cell.',
     'FACE <name> right',
     'CAMERA x,y 90      glides the view to a cell and leaves it there.   CAMERA BACK 60      returns it to the player.',
     'BOARD ship  and  LEAVE ship  (or airship)      overworld only; the GOTO before it names a water cell, WALK then sails, and LEAVE is followed by a GOTO to land.'
@@ -10294,10 +10383,10 @@ var ENGINE_STORY = (function () {
       'You stage cutscenes for a 16 bit style JRPG. You write a screenplay, one command to a line, in exactly this language:', S.GUIDE,
       'Rules:',
       '1. Begin with FADE out 20, then GOTO the map, PLACE everyone who should be seen, then FADE in 40. End with the camera on the player and the screen lit.',
-      '2. Read the map rows letter by letter. Every PLACE, every GOTO and every cell of every WALK must be open ground (.), never #, ~, E or n, and never a cell where someone already stands. Work out each cell before writing it.',
+      '2. Every cell you name for PLACE, GOTO and WALK to must be open ground (.) on the map rows, never #, ~, E or n, and never where someone already stands. Prefer WALK with to over counted steps.',
       '3. Use only the maps, characters and looks listed. Someone who has not joined yet cannot appear. Anyone with no record of their own is a stand-in with a look.',
       '4. Keep people within ' + reach + ' cells left or right and 6 cells above what the camera looks at (the player, unless a CAMERA line moved it), and no more than 3 cells below it, because the text box covers the bottom of the screen. Someone who should arrive later can wait farther off and WALK in.',
-      '5. People do not walk through each other. A party moves in formation: put everyone in one WALK joined with +, on one path that is open for each of them, and they keep their places. Move someone alone only to a cell you have checked is empty, by a way that is empty.',
+      '5. People do not walk through each other. A party moves in formation: put everyone in one WALK joined with +, on and they keep their places.',
       '6. Show rather than tell: movement, turns, pauses and the camera carry the moment, and people speak briefly, in character. Aim for 15 to 40 lines.',
       '7. Follow the Charter summary: canon, names, tone. Do not add plot the request does not ask for. Faith is written with respect.',
       '8. No dashes or hyphens as punctuation. Plain ASCII.',
@@ -10331,6 +10420,12 @@ var ENGINE_STORY = (function () {
       catch (e) { if (best) break; throw e; }  // a repair that fails to arrive still leaves the draft it was repairing
       tries++;
       var text = S.cleanReply(out.text), r = S.parse(text, b), trace = [], notes = r.problems.length ? [] : S.stage(r.cmds, b, { chapter: o.chapter, lines: r.lines, trace: trace }).map(function (n) { return n.message; });
+      // What is only a matter of cells is mended here: someone in a wall steps to the nearest open cell, a walk that hits
+      // something finds its way around. Claude is asked again only for what is left.
+      if (!r.problems.length && notes.length) {
+        var fix = S.format(S.direct(r.cmds, r.lines, b, true).cmds, b), r2 = S.parse(fix, b), tr2 = [], n2 = r2.problems.length ? null : S.stage(r2.cmds, b, { chapter: o.chapter, lines: r2.lines, trace: tr2 }).map(function (n) { return n.message; });
+        if (n2 && n2.length < notes.length) { text = fix; r = r2; notes = n2; trace = tr2; }
+      }
       var got = { ok: !r.problems.length && r.cmds.length > 0, text: text, problems: r.problems.map(function (x) { return x.message; }), notes: notes };
       if (!best || (got.ok && !best.ok) || (got.ok === best.ok && got.problems.length + got.notes.length < best.problems.length + best.notes.length)) best = got;
       if (got.ok && !notes.length) break;
@@ -13164,7 +13259,7 @@ var ENGINE_STORY = (function () {
         if (c.op === 'face') { var d = selectOf(DIRS, c.dir || 'down', 'Direction'); add(field('Direction', d), function () { c.who = w.who; c.dir = d.value; }); }
         else { var pth = textInput((c.path || []).join(' '), 'Path', 200), pc2 = selectOf([['', 'Normal'], ['slow', 'Slow'], ['fast', 'Fast']], c.pace || '', 'Pace');
           add(field('Pace', pc2, Array.isArray(c.with) && c.with.length ? 'Others walk this path too. The Scenes tab sets who, with WALK One + Two.' : ''), function () { if (pc2.value) c.pace = pc2.value; else delete c.pace; });
-          add(field('Path', pth, 'Steps separated by spaces: up, down, left, right.'), function () { c.who = w.who; c.path = pth.value.toLowerCase().split(/[\s,]+/).filter(function (x) { return !!x; }); }); }
+          add(field('Path', pth, 'Steps separated by spaces: up, down, left, right.'), function () { var np = pth.value.toLowerCase().split(/[\s,]+/).filter(function (x) { return !!x; }); if (c.who !== w.who || np.join() !== (c.path || []).join()) delete c.to; c.who = w.who; c.path = np; }); }
         break;
       }
       case 'card': {
@@ -13625,7 +13720,7 @@ var ENGINE_STORY = (function () {
     'SAY Agustin: Hello. / We leave at dawn.', 'NARRATE: The wind rises.', 'FADE out 30     FLASH red 24     SHAKE 2 50     WAIT 60',
     'MUSIC town     MUSIC STOP     SFX sfx_id     RUN Another Scene',
     'GOTO Duskfield 17,12 down     PLACE Bianca 18,12 down     PLACE Herald as guard 10,4 down     PLACE Old Friend as elder ghost 9,4 down',
-    'WALK Player + Bianca slow: down 4 left 2     WALK Herald fast: up 6     FACE Bianca left     REMOVE Herald',
+    'WALK Player + Bianca slow: down 4 left 2     WALK Herald fast: to 12,8     FACE Bianca left     REMOVE Herald',
     'CAMERA 14,8 90     CAMERA BACK 60     BOARD ship     LEAVE ship'
   ];
 
@@ -14165,7 +14260,7 @@ var ENGINE_STORY = (function () {
   // are built from parts so this fence never finds itself.
   // FILES is the game kit, written in by build.js: every engine a game loads, in load order, with its owner, version,
   // size, and sha256 (over the file with any bundle hash line removed).
-  var ENG = STORY.engines = { FILE: 'engine-story.js', GLOBAL: 'ENGINE_STORY', FILES: [{"key":"render","file":"engine-render.js","global":"ENGINE_RENDER","owner":147,"version":"1.0.0","bytes":222623,"sha256":"4924ccdfb124bb7a7003449efa7105873e0c8a00cf27a9fd2d44003749460a69"},{"key":"audio","file":"engine-audio.js","global":"ENGINE_AUDIO","owner":147,"version":"1.0.0","bytes":52509,"sha256":"4b77f7e557628e21330c7ca742cfb6664f0fd615f33bb40a9e5b16fb6751207a"},{"key":"world","file":"engine-world.js","global":"ENGINE_WORLD","owner":148,"version":"1.0.0","bytes":174418,"sha256":"c6f5faae438167c0ae90a11fc729e644f3d48ee73736b7f3675f716158298afd"},{"key":"battle","file":"engine-battle.js","global":"ENGINE_BATTLE","owner":146,"version":"1.0.0","bytes":71812,"sha256":"8e48d2309001baf049b0d67e8440db5cfee0853f0f4b4a1da8c9501b22619d93"},{"key":"story","file":"engine-story.js","global":"ENGINE_STORY","owner":149,"version":"1.0.0","bytes":165916,"sha256":"9e331c4a83329f7898e10f2676af549ca1e4af5f7f5dd4b69343b36110ec2f71"}] };
+  var ENG = STORY.engines = { FILE: 'engine-story.js', GLOBAL: 'ENGINE_STORY', FILES: [{"key":"render","file":"engine-render.js","global":"ENGINE_RENDER","owner":147,"version":"1.0.0","bytes":222623,"sha256":"4924ccdfb124bb7a7003449efa7105873e0c8a00cf27a9fd2d44003749460a69"},{"key":"audio","file":"engine-audio.js","global":"ENGINE_AUDIO","owner":147,"version":"1.0.0","bytes":52509,"sha256":"4b77f7e557628e21330c7ca742cfb6664f0fd615f33bb40a9e5b16fb6751207a"},{"key":"world","file":"engine-world.js","global":"ENGINE_WORLD","owner":148,"version":"1.0.0","bytes":174418,"sha256":"c6f5faae438167c0ae90a11fc729e644f3d48ee73736b7f3675f716158298afd"},{"key":"battle","file":"engine-battle.js","global":"ENGINE_BATTLE","owner":146,"version":"1.0.0","bytes":71812,"sha256":"8e48d2309001baf049b0d67e8440db5cfee0853f0f4b4a1da8c9501b22619d93"},{"key":"story","file":"engine-story.js","global":"ENGINE_STORY","owner":149,"version":"1.0.0","bytes":165974,"sha256":"42726d4f0ddeaf3665a7cda51fe1b05606a3ce9341f9a8318ec195dfb7f5fccc"}] };
   ENG.LOAD_ORDER = (ENG.FILES || []).map(function (f) { return f.file; });
   ENG.markers = function () { var f = '// === ENGINE:' + 'STORY '; return [f + 'BEGIN ===', f + 'END ===']; };
   ENG.cut = function (text) {

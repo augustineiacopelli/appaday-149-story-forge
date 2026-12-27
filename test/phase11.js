@@ -55,6 +55,18 @@ const text = fs.readFileSync(path.join(__dirname, 'out', 'demo148-bundle.json'),
   bad.forEach(([n, t, re]) => { const got = notes(t); check('the check catches ' + n, got.some((m) => re.test(m)), got); });
   const walkers = notes(go + 'PLACE Herald as ' + look + ' ' + (ox + 1) + ',' + oy + ' right\nWALK Player + Herald: right 2');
   check('people walking together do not walk through each other', walkers.length === 0, walkers);
+  // ---- finding the way
+  const inside = npcs.filter((n) => n.at[1] > 1 && grid.rows[n.at[1] + 1] !== undefined)[0];
+  const far = open[open.length - 1], wt = S.parse(go + 'WALK Player: to ' + far.join(','), b), wc = wt.cmds[1];
+  const walk = (at, path) => path.reduce((p, d) => [p[0] + (d === 'left' ? -1 : d === 'right' ? 1 : 0), p[1] + (d === 'up' ? -1 : d === 'down' ? 1 : 0)], at);
+  check('WALK to finds a clear way across the town', !wt.problems.length && walk([ox, oy], wc.path).join() === far.join() && !S.stage(wt.cmds, b, {}).length, [wt.problems, wc && wc.path.length, S.stage(wt.cmds, b, {})]);
+  check('and keeps the cell in its words', S.format(wt.cmds, b).split('\n')[1] === 'WALK Player: to ' + far.join(','));
+  const gp = S.parse(go + 'PLACE Herald as ' + look + ' ' + (ox + 1) + ',' + oy + ' right\nWALK Player + Herald: to ' + far.join(','), b);
+  check('a group finds a way that is clear for everyone', !gp.problems.length && !S.stage(gp.cmds, b, {}).length, [S.format(gp.cmds, b), S.stage(gp.cmds, b, {})]);
+  check('WALK to without a map, or without the person, is refused with the reason', /no GOTO/.test((S.parse('WALK Player: to 3,3', b).problems[0] || {}).message) && /PLACE them first/.test((S.parse(go + 'WALK Herald: to 3,3', b).problems[0] || {}).message));
+  check('a cell no one can reach is noted', notes(go + 'WALK Player: to ' + wall.join(',')).some((m) => /cannot get to|no way to/.test(m)) && notes(go + 'WALK Player: to ' + inside.at[0] + ',' + inside.at[1]).some((m) => /cannot get to/.test(m)), notes(go + 'WALK Player: to ' + inside.at.join(',')));
+  const wreck = S.parse(go + 'PLACE Herald as ' + look + ' ' + wall.join(',') + ' up\nPLACE Page as ' + look + ' ' + ox + ',' + oy + ' up\nWALK Player: right 3 up 40', b), mended = S.direct(wreck.cmds, wreck.lines, b, true);
+  check('mending moves people out of walls and around what is in the way', S.stage(wreck.cmds, b, {}).length >= 3 && S.stage(mended.cmds, b, {}).length === 0, [S.stage(wreck.cmds, b, {}), S.stage(mended.cmds, b, {}), S.format(mended.cmds, b)]);
   const lead = S.leader(b);
   check('the leader is on screen already, so placing them is noted, and their name moves the player', !lead || (notes(go + 'PLACE ' + lead.name + ' ' + (ox + 2) + ',' + oy + ' up').some((m) => /twice/.test(m)) && notes(go + 'WALK ' + lead.name + ': right').length === 0), lead && lead.name);
   const other = STORY.rules('chr_', b).filter((c) => !lead || c.id !== lead.id)[0];
@@ -76,11 +88,13 @@ const text = fs.readFileSync(path.join(__dirname, 'out', 'demo148-bundle.json'),
   Kit.ai.hasKey = () => true;
   replies = [good]; let d = await S.draft({ chapter: chs[0].id, map: town.id, wish: 'x', tier: 'opus' }, b);
   check('a sound draft takes one call, at the tier asked for', d.ok && d.tries === 1 && !d.notes.length && calls.length === 1 && calls[0].tier === 'opus', d);
-  calls.length = 0; replies = [go + 'DANCE Herald', go + 'PLACE Herald as ' + look + ' ' + wall.join(',') + ' up', good]; d = await S.draft({ chapter: chs[0].id, map: town.id, wish: 'x' }, b);
-  check('a bad line, then a wall, are sent back and mended', d.ok && d.tries === 3 && d.text === good.trim() && /DANCE/.test(calls[1].messages[2].content) && /wall/.test(calls[2].messages[2].content) && /After line 2: .*Herald /.test(calls[2].messages[2].content) && calls[2].messages.length === 3, [d, calls.length]);
+  calls.length = 0; replies = [go + 'DANCE Herald', go + 'PLACE Herald as ' + look + ' ' + ox + ',' + (oy) + ' left\nCAMERA 2,2 30', good]; d = await S.draft({ chapter: chs[0].id, map: town.id, wish: 'x' }, b);
+  check('a bad line, then a lost camera, are sent back and mended', d.ok && d.tries === 3 && d.text === good.trim() && /DANCE/.test(calls[1].messages[2].content) && /camera never/.test(calls[2].messages[2].content) && /After line 2: .*Herald /.test(calls[2].messages[2].content) && calls[2].messages.length === 3, [d, calls.length]);
   calls.length = 0; replies = [go + 'DANCE Herald', go + 'DANCE Herald', go + 'DANCE Herald']; d = await S.draft({ chapter: chs[0].id, map: town.id, wish: 'x' }, b);
   check('it stops after three and says what is still wrong', !d.ok && d.tries === 3 && calls.length === 3 && d.problems.length === 1, d);
-  replies = [go + 'PLACE Herald as ' + look + ' ' + wall.join(',') + ' up', new Error('offline')]; d = await S.draft({ chapter: chs[0].id, map: town.id, wish: 'x' }, b);
+  replies = [go + 'PLACE Herald as ' + look + ' ' + wall.join(',') + ' up']; calls.length = 0; d = await S.draft({ chapter: chs[0].id, map: town.id, wish: 'x' }, b);
+  check('someone in a wall is moved without asking again', d.ok && d.tries === 1 && !d.notes.length && calls.length === 1, d);
+  replies = [go + 'CAMERA 2,2 30', new Error('offline')]; d = await S.draft({ chapter: chs[0].id, map: town.id, wish: 'x' }, b);
   check('a repair that never arrives keeps the draft', d.ok && d.notes.length === 1, d);
   check('drafting saves nothing', S.format(S.cmdsOf(b.story.records.evt_[id]), b) === 'CARD narration: ...', S.format(S.cmdsOf(b.story.records.evt_[id]), b));
 

@@ -417,7 +417,7 @@ var ENGINE_STORY = (function () {
   //   party       {chr, act 'join' or 'leave'}
   //   startBattle {trp, win [cmd], lose [cmd], escape [cmd], moments [{below, speaker, lines}]}  no lose list means a loss is game over;
 //     moments (at most three, null entries skipped) are lines the foe says the first time its health falls below that percent
-  //   moveActor   {who 'player' or npc_ or chr_ or a stand-in's name, path [dir], with [who] (they walk together), pace slow or fast}  dir: up, down, left, right; a chr_ is a stage actor made by spawn
+  //   moveActor   {who 'player' or npc_ or chr_ or a stand-in's name, path [dir], with [who] (they walk together), pace slow or fast, to [x, y] (the editor's note of where path was found to)}  dir: up, down, left, right; a chr_ is a stage actor made by spawn
   //   face        {who, dir}
   //   spawn       {chr or a stand-in's name, look (a role), ghost, at [x, y], dir}                     puts a character on the current map for a scene, drawn with their field sprite
   //   despawn     {chr}                                     takes a spawned character away

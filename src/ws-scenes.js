@@ -16,7 +16,7 @@
     'SAY Agustin: Hello. / We leave at dawn.', 'NARRATE: The wind rises.', 'FADE out 30     FLASH red 24     SHAKE 2 50     WAIT 60',
     'MUSIC town     MUSIC STOP     SFX sfx_id     RUN Another Scene',
     'GOTO Duskfield 17,12 down     PLACE Bianca 18,12 down     PLACE Herald as guard 10,4 down     PLACE Old Friend as elder ghost 9,4 down',
-    'WALK Player + Bianca slow: down 4 left 2     WALK Herald fast: up 6     FACE Bianca left     REMOVE Herald',
+    'WALK Player + Bianca slow: down 4 left 2     WALK Herald fast: to 12,8     FACE Bianca left     REMOVE Herald',
     'CAMERA 14,8 90     CAMERA BACK 60     BOARD ship     LEAVE ship'
   ];
 
