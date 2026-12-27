@@ -417,9 +417,9 @@ var ENGINE_STORY = (function () {
   //   party       {chr, act 'join' or 'leave'}
   //   startBattle {trp, win [cmd], lose [cmd], escape [cmd], moments [{below, speaker, lines}]}  no lose list means a loss is game over;
 //     moments (at most three, null entries skipped) are lines the foe says the first time its health falls below that percent
-  //   moveActor   {who 'player' or npc_ or chr_, path [dir]}  dir: up, down, left, right; a chr_ is a stage actor made by spawn
+  //   moveActor   {who 'player' or npc_ or chr_ or a stand-in's name, path [dir], with [who] (they walk together), pace slow or fast}  dir: up, down, left, right; a chr_ is a stage actor made by spawn
   //   face        {who, dir}
-  //   spawn       {chr, at [x, y], dir}                     puts a character on the current map for a scene, drawn with their field sprite
+  //   spawn       {chr or a stand-in's name, look (a role), ghost, at [x, y], dir}                     puts a character on the current map for a scene, drawn with their field sprite
   //   despawn     {chr}                                     takes a spawned character away
   //   pan         {at [x, y], frames}                       the camera glides to a cell and stays there, 1 to 600 frames
   //   panBack     {frames}                                  the camera glides back to the player
@@ -462,6 +462,8 @@ var ENGINE_STORY = (function () {
       }
     }
   }
+  // A stand-in: someone a scene places by a plain name, with no record of their own (a messenger, a spirit, the villain).
+  function standIn(v) { return typeof v === 'string' && v.trim() !== '' && v !== 'player' && !/^[a-z]{3}_/.test(v); }
   function needRef(c, field, prefixes, idx, pt, out, optional) {
     var v = c[field];
     if (v === undefined || v === null || v === '') { if (!optional) problem(out, pt + '.' + field, 'error', 'missing', c.op + ' needs ' + field + '.'); return false; }
@@ -548,17 +550,25 @@ var ENGINE_STORY = (function () {
         }
         break;
       case 'moveActor': case 'face':
-        if (c.who !== 'player') needRef(c, 'who', ['npc_', 'chr_'], idx, pt, out);
+        if (c.who !== 'player' && !standIn(c.who)) needRef(c, 'who', ['npc_', 'chr_'], idx, pt, out);
+        if (c.op === 'moveActor' && c.with !== undefined) {
+          if (!Array.isArray(c.with)) problem(out, pt + '.with', 'error', 'type', 'with is a list of the others who walk the same path.');
+          else c.with.forEach(function (w, wi) { if (w !== 'player' && !standIn(w)) needRef({ who: w }, 'who', ['npc_', 'chr_'], idx, pt + '.with[' + wi + ']', out); });
+        }
+        if (c.op === 'moveActor' && c.pace !== undefined && c.pace !== 'slow' && c.pace !== 'fast') problem(out, pt + '.pace', 'error', 'enum', 'pace is slow or fast.');
         if (c.op === 'face' && !DIRS[c.dir]) problem(out, pt + '.dir', 'error', 'enum', 'dir is up, down, left, or right.');
         if (c.op === 'moveActor' && (!Array.isArray(c.path) || !c.path.length || !c.path.every(function (d) { return !!DIRS[d]; }))) problem(out, pt + '.path', 'error', 'missing', 'moveActor needs path, a list of up, down, left, and right.');
         break;
       case 'spawn':
-        needRef(c, 'chr', ['chr_'], idx, pt, out);
+        if (standIn(c.chr)) { if (typeof c.look !== 'string' || !c.look.trim()) problem(out, pt + '.look', 'error', 'missing', 'A stand-in with only a name needs look, the role whose sprite they wear.'); }
+        else needRef(c, 'chr', ['chr_'], idx, pt, out);
+        if (c.look !== undefined && typeof c.look !== 'string') problem(out, pt + '.look', 'error', 'type', 'look is a role name, such as guard or elder.');
+        if (c.ghost !== undefined && typeof c.ghost !== 'boolean') problem(out, pt + '.ghost', 'error', 'type', 'ghost is true or false.');
         if (!(Array.isArray(c.at) && c.at.length === 2 && intOr(c.at[0], -1) >= 0 && intOr(c.at[1], -1) >= 0)) problem(out, pt + '.at', 'error', 'type', 'spawn needs at, a cell [x, y].');
         if (c.dir !== undefined && !DIRS[c.dir]) problem(out, pt + '.dir', 'error', 'enum', 'dir is up, down, left, or right.');
         break;
       case 'despawn':
-        needRef(c, 'chr', ['chr_'], idx, pt, out);
+        if (!standIn(c.chr)) needRef(c, 'chr', ['chr_'], idx, pt, out);
         break;
       case 'pan':
         if (!(Array.isArray(c.at) && c.at.length === 2 && intOr(c.at[0], -1) >= 0 && intOr(c.at[1], -1) >= 0)) problem(out, pt + '.at', 'error', 'type', 'pan needs at, a cell [x, y].');
