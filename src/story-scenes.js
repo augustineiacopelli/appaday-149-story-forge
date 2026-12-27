@@ -82,7 +82,8 @@
   // ---------------------------------------------------------------- screenplay to commands
   function lines2(s) { return String(s).split(/\s*\/\s*/).map(trim).filter(Boolean); }
   // parse(text, b) -> {cmds, problems [{line, message}]}
-  S.parse = function (text, b) {
+  // o.mend lets a WALK to a cell no one can reach end as near as they can get, instead of being refused.
+  S.parse = function (text, b, o) {
     b = b || cur();
     var cmds = [], at = [], problems = [], rows = String(text || '').split(/\r?\n/);
     rows.forEach(function (raw, i) {
@@ -167,7 +168,7 @@
       while (at.length < cmds.length) at.push(i + 1);
     });
     if (cmds.some(function (c) { return c.op === 'moveActor' && c.to; })) {
-      var d = S.direct(cmds, at, b, false);
+      var d = S.direct(cmds, at, b, !!(o && o.mend));
       return { cmds: d.cmds, lines: d.lines, problems: problems.concat(d.problems) };
     }
     return { cmds: cmds, lines: at, problems: problems };
@@ -639,7 +640,9 @@
       try { out = await Kit.claude({ tier: o.tier || (b.story.settings && b.story.settings.draftTier) || 'sonnet', system: p.system, messages: messages, maxTokens: 4000 }); }
       catch (e) { if (best) break; throw e; }  // a repair that fails to arrive still leaves the draft it was repairing
       tries++;
-      var text = S.cleanReply(out.text), r = S.parse(text, b), trace = [], notes = r.problems.length ? [] : S.stage(r.cmds, b, { chapter: o.chapter, lines: r.lines, trace: trace }).map(function (n) { return n.message; });
+      var text = S.cleanReply(out.text), r = S.parse(text, b), near = r.problems.length ? S.parse(text, b, { mend: true }) : null;
+      if (near && !near.problems.length) { text = S.format(near.cmds, b); r = S.parse(text, b); }
+      var trace = [], notes = r.problems.length ? [] : S.stage(r.cmds, b, { chapter: o.chapter, lines: r.lines, trace: trace }).map(function (n) { return n.message; });
       // What is only a matter of cells is mended here: someone in a wall steps to the nearest open cell, a walk that hits
       // something finds its way around. Claude is asked again only for what is left.
       if (!r.problems.length && notes.length) {

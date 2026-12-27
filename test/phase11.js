@@ -94,6 +94,8 @@ const text = fs.readFileSync(path.join(__dirname, 'out', 'demo148-bundle.json'),
   check('it stops after three and says what is still wrong', !d.ok && d.tries === 3 && calls.length === 3 && d.problems.length === 1, d);
   replies = [go + 'PLACE Herald as ' + look + ' ' + wall.join(',') + ' up']; calls.length = 0; d = await S.draft({ chapter: chs[0].id, map: town.id, wish: 'x' }, b);
   check('someone in a wall is moved without asking again', d.ok && d.tries === 1 && !d.notes.length && calls.length === 1, d);
+  replies = [go + 'PLACE Herald as ' + look + ' ' + (ox + 2) + ',' + oy + ' left\nWALK Player: to ' + wall.join(',')]; calls.length = 0; d = await S.draft({ chapter: chs[0].id, map: town.id, wish: 'x' }, b);
+  check('a walk to a cell no one can reach is settled without asking again', d.ok && calls.length === 1 && !d.problems.length && !d.notes.length, d);
   replies = [go + 'CAMERA 2,2 30', new Error('offline')]; d = await S.draft({ chapter: chs[0].id, map: town.id, wish: 'x' }, b);
   check('a repair that never arrives keeps the draft', d.ok && d.notes.length === 1, d);
   check('drafting saves nothing', S.format(S.cmdsOf(b.story.records.evt_[id]), b) === 'CARD narration: ...', S.format(S.cmdsOf(b.story.records.evt_[id]), b));
