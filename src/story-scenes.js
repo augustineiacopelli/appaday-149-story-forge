@@ -450,7 +450,7 @@
   // text a person types and walked by the same staging check, and what either finds goes back to Claude, twice at most.
   // Nothing is saved: the caller gets the words and decides.
   S.GUIDE = [
-    'CARD narration: words | smaller line      a full screen card. Styles: narration, title, chapter, end. A number after the style holds it that many frames; 0 waits for a key.',
+    'CARD narration: words | smaller line      a full screen card. Styles: narration, title, chapter, end. A number after the style holds it that many frames; 0 waits for a key. Write \\n for a new line.',
     'SAY <name>: words / second line      a text box. Up to 3 short lines a box.',
     'NARRATE: words      a text box with no speaker.',
     'FADE out 30  or  FADE in 30      to and from black.',
@@ -502,13 +502,14 @@
     });
     var seen = {}, sheets = [], parsed = o.text ? S.parse(o.text, b).cmds : [], used = parsed.filter(function (c) { return c.op === 'changeMap'; });
     (o.map ? [{ map: o.map }] : []).concat(used).forEach(function (c) { if (seen[c.map] || sheets.length >= 3) return; seen[c.map] = 1; var cell = c.at || (used.filter(function (u) { return u.map === c.map; })[0] || {}).at, t = mapSheet(c.map, o.chapter, cell, b); if (t) sheets.push(t); });
+    var res = b.charter && b.charter.specs || {}, reach = Math.max(6, Math.floor((Number(res.resolution && res.resolution.w) || 256) / (Number(res.tileSize) || 16) / 2) - 1);
     var system = [
       'You stage cutscenes for a 16 bit style JRPG. You write a screenplay, one command to a line, in exactly this language:', S.GUIDE,
       'Rules:',
       '1. Begin with FADE out 20, then GOTO the map, PLACE everyone who should be seen, then FADE in 40. End with the camera on the player and the screen lit.',
       '2. Read the map rows letter by letter. Every PLACE, every GOTO and every cell of every WALK must be open ground (.), never #, ~, E or n, and never a cell where someone already stands. Work out each cell before writing it.',
       '3. Use only the maps, characters and looks listed. Someone who has not joined yet cannot appear. Anyone with no record of their own is a stand-in with a look.',
-      '4. Keep people within about 7 cells across and 6 cells up or down of what the camera looks at, or they are off the screen.',
+      '4. Keep people within ' + reach + ' cells left or right and 6 cells above what the camera looks at (the player, unless a CAMERA line moved it), and no more than 3 cells below it, because the text box covers the bottom of the screen. Someone who should arrive later can wait farther off and WALK in.',
       '5. Show rather than tell: movement, turns, pauses and the camera carry the moment, and people speak briefly, in character. Aim for 15 to 40 lines.',
       '6. Follow the Charter summary: canon, names, tone. Do not add plot the request does not ask for. Faith is written with respect.',
       '7. No dashes or hyphens as punctuation. Plain ASCII.',
