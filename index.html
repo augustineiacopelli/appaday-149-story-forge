@@ -10162,6 +10162,11 @@ var ENGINE_STORY = (function () {
       return null;
     }
     var WHAT = { wall: 'a wall or furniture', water: 'water', out: 'off the map', exit: 'a way out' };
+    // o.trace, a list, gathers where everyone stands after each step that moves someone.
+    function mark(i) {
+      if (!Array.isArray(o.trace)) return;
+      o.trace.push('After line ' + (o.lines ? o.lines[i] : i + 1) + ': ' + (me ? [nm('player') + ' (the player) ' + me.join(',')] : []).concat(Object.keys(cast).map(function (k) { return nm(k) + ' ' + cast[k].join(','); })).join('; '));
+    }
     (Array.isArray(cmds) ? cmds : []).forEach(function (c, i) {
       if (!U.isObj(c)) return;
       switch (c.op) {
@@ -10188,6 +10193,7 @@ var ENGINE_STORY = (function () {
             var s1 = standing(c.at[0], c.at[1], [c.chr]); if (s1) say(i, nm(c.chr) + ' is placed where ' + nm(s1) + ' stands, at ' + c.at.join(',') + '.');
           }
           cast[c.chr] = Array.isArray(c.at) ? c.at.slice() : [0, 0];
+          if (!(cmds[i + 1] && cmds[i + 1].op === 'spawn')) mark(i);
           break;
         }
         case 'despawn': if (!cast[c.chr]) say(i, nm(c.chr) + ' was never placed, so there is no one to remove.'); delete cast[c.chr]; break;
@@ -10206,6 +10212,7 @@ var ENGINE_STORY = (function () {
             });
             f.set(p);
           });
+          mark(i);
           break;
         }
         case 'pan': cam = true; if (G0 && Array.isArray(c.at) && G0.at(c.at[0], c.at[1]) === 'out') say(i, 'the camera goes off the map at ' + c.at.join(',') + '.'); break;
@@ -10290,9 +10297,10 @@ var ENGINE_STORY = (function () {
       '2. Read the map rows letter by letter. Every PLACE, every GOTO and every cell of every WALK must be open ground (.), never #, ~, E or n, and never a cell where someone already stands. Work out each cell before writing it.',
       '3. Use only the maps, characters and looks listed. Someone who has not joined yet cannot appear. Anyone with no record of their own is a stand-in with a look.',
       '4. Keep people within ' + reach + ' cells left or right and 6 cells above what the camera looks at (the player, unless a CAMERA line moved it), and no more than 3 cells below it, because the text box covers the bottom of the screen. Someone who should arrive later can wait farther off and WALK in.',
-      '5. Show rather than tell: movement, turns, pauses and the camera carry the moment, and people speak briefly, in character. Aim for 15 to 40 lines.',
-      '6. Follow the Charter summary: canon, names, tone. Do not add plot the request does not ask for. Faith is written with respect.',
-      '7. No dashes or hyphens as punctuation. Plain ASCII.',
+      '5. People do not walk through each other. A party moves in formation: put everyone in one WALK joined with +, on one path that is open for each of them, and they keep their places. Move someone alone only to a cell you have checked is empty, by a way that is empty.',
+      '6. Show rather than tell: movement, turns, pauses and the camera carry the moment, and people speak briefly, in character. Aim for 15 to 40 lines.',
+      '7. Follow the Charter summary: canon, names, tone. Do not add plot the request does not ask for. Faith is written with respect.',
+      '8. No dashes or hyphens as punctuation. Plain ASCII.',
       'Reply with the screenplay alone. No explanation and no code fence. A line starting with # is a note, allowed sparingly.'
     ].join('\n');
     var user = [
@@ -10322,11 +10330,11 @@ var ENGINE_STORY = (function () {
       try { out = await Kit.claude({ tier: o.tier || (b.story.settings && b.story.settings.draftTier) || 'sonnet', system: p.system, messages: messages, maxTokens: 4000 }); }
       catch (e) { if (best) break; throw e; }  // a repair that fails to arrive still leaves the draft it was repairing
       tries++;
-      var text = S.cleanReply(out.text), r = S.parse(text, b), notes = r.problems.length ? [] : S.stage(r.cmds, b, { chapter: o.chapter, lines: r.lines }).map(function (n) { return n.message; });
+      var text = S.cleanReply(out.text), r = S.parse(text, b), trace = [], notes = r.problems.length ? [] : S.stage(r.cmds, b, { chapter: o.chapter, lines: r.lines, trace: trace }).map(function (n) { return n.message; });
       var got = { ok: !r.problems.length && r.cmds.length > 0, text: text, problems: r.problems.map(function (x) { return x.message; }), notes: notes };
       if (!best || (got.ok && !best.ok) || (got.ok === best.ok && got.problems.length + got.notes.length < best.problems.length + best.notes.length)) best = got;
       if (got.ok && !notes.length) break;
-      messages = messages.slice(0, 1).concat([{ role: 'assistant', content: text || '(nothing)' }, { role: 'user', content: 'The checker found these faults. Line numbers count the lines of your reply.\n' + (got.problems.concat(notes).join('\n') || 'The reply held no commands.') + '\nFix every one, keep the rest, and reply with the whole corrected screenplay and nothing else.' }]);
+      messages = messages.slice(0, 1).concat([{ role: 'assistant', content: text || '(nothing)' }, { role: 'user', content: 'The checker found these faults. Line numbers count the lines of your reply.\n' + (got.problems.concat(notes).join('\n') || 'The reply held no commands.') + (notes.length && trace.length ? '\n\nWhere everyone stands as you wrote it, x,y:\n' + trace.join('\n') + '\n' : '') + '\nFix every one, keep the rest, and reply with the whole corrected screenplay and nothing else.' }]);
     }
     best.tries = tries;
     return best;

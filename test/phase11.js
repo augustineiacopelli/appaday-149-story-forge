@@ -77,7 +77,7 @@ const text = fs.readFileSync(path.join(__dirname, 'out', 'demo148-bundle.json'),
   replies = [good]; let d = await S.draft({ chapter: chs[0].id, map: town.id, wish: 'x', tier: 'opus' }, b);
   check('a sound draft takes one call, at the tier asked for', d.ok && d.tries === 1 && !d.notes.length && calls.length === 1 && calls[0].tier === 'opus', d);
   calls.length = 0; replies = [go + 'DANCE Herald', go + 'PLACE Herald as ' + look + ' ' + wall.join(',') + ' up', good]; d = await S.draft({ chapter: chs[0].id, map: town.id, wish: 'x' }, b);
-  check('a bad line, then a wall, are sent back and mended', d.ok && d.tries === 3 && d.text === good.trim() && /DANCE/.test(calls[1].messages[2].content) && /wall/.test(calls[2].messages[2].content) && calls[2].messages.length === 3, [d, calls.length]);
+  check('a bad line, then a wall, are sent back and mended', d.ok && d.tries === 3 && d.text === good.trim() && /DANCE/.test(calls[1].messages[2].content) && /wall/.test(calls[2].messages[2].content) && /After line 2: .*Herald /.test(calls[2].messages[2].content) && calls[2].messages.length === 3, [d, calls.length]);
   calls.length = 0; replies = [go + 'DANCE Herald', go + 'DANCE Herald', go + 'DANCE Herald']; d = await S.draft({ chapter: chs[0].id, map: town.id, wish: 'x' }, b);
   check('it stops after three and says what is still wrong', !d.ok && d.tries === 3 && calls.length === 3 && d.problems.length === 1, d);
   replies = [go + 'PLACE Herald as ' + look + ' ' + wall.join(',') + ' up', new Error('offline')]; d = await S.draft({ chapter: chs[0].id, map: town.id, wish: 'x' }, b);
