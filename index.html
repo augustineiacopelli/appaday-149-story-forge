@@ -13901,7 +13901,10 @@ var ENGINE_STORY = (function () {
     host.appendChild(title);
     var groups = {};
     list.forEach(function (r) { (groups[r.scene || 'custom'] = groups[r.scene || 'custom'] || []).push(r); });
-    E.SCENES.forEach(function (k) {
+    // The author's own scenes come first, in chapter order; the generated cards and boss moments follow.
+    var ord = {}; STORY.chapters(b).forEach(function (c, i) { ord[c.id] = i; });
+    if (groups.custom) groups.custom.sort(function (x, y) { return (ord[x.chapter] === undefined ? 999 : ord[x.chapter]) - (ord[y.chapter] === undefined ? 999 : ord[y.chapter]); });
+    ['custom'].concat(E.SCENES.filter(function (k) { return k !== 'custom'; })).forEach(function (k) {
       if (!groups[k]) return;
       var p = el('section', 'panel fg-card');
       p.appendChild(el('h3', 'section-h', SLOT_LABEL[k]));
