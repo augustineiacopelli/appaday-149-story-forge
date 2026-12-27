@@ -133,6 +133,32 @@
       setTimeout(tick, 0);
     });
   };
+  // Only the golden path, for starting a test: the same search, over as soon as one playthrough has entered every chapter,
+  // finished every main quest and reached an ending. It proves nothing else (no softlock, no side quest), so it fills no memo
+  // and no card reads it. Resolves {steps, ending} or null; onProgress({fraction, reached, total, elapsed}).
+  C.pathAsync = function (b, onProgress) {
+    b = b || cur();
+    return new Promise(function (resolve, reject) {
+      var su, w, t0 = Date.now();
+      try {
+        su = walkSetup(b);
+        su.opts.targets = { chapters: su.opts.targets.chapters, quests: su.opts.goal, endings: [] }; su.opts.extra = 0;
+        w = ES.walk.start(su.idx, { sites: su.world.sites, events: su.world.events, npcs: su.world.npcs }, su.opts);
+      } catch (e) { reject(e); return; }
+      function tick() {
+        try {
+          var until = Date.now() + 60, over = false;
+          while (!over && Date.now() < until) over = w.advance(2);
+          var p = w.progress();
+          if (onProgress) try { onProgress({ fraction: over ? 1 : p.total ? p.reached / p.total : 0, reached: p.reached, total: p.total, elapsed: Date.now() - t0 }); } catch (e2) {}
+          if (!over) { setTimeout(tick, 0); return; }
+          var R = w.finish(), g = R.golden;
+          resolve(g && R.goldenFull ? { ending: g.ending, steps: (g.path || []).filter(function (s) { return U.isObj(s) && s.by !== 'newGame'; }).map(function (s) { return U.clone(s); }) } : null);
+        } catch (e3) { reject(e3); }
+      }
+      setTimeout(tick, 0);
+    });
+  };
   function span(ms) {
     var t = Math.max(0, Math.round(ms / 1000));
     return t < 60 ? plural(t, 'second') : Math.floor(t / 60) + ' min ' + (t % 60) + ' s';
