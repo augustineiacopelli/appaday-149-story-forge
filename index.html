@@ -9585,9 +9585,13 @@ var ENGINE_STORY = (function () {
     b = b || cur();
     var R = b && b.story && b.story.records.evt_, rec = R && R[id];
     if (!rec) return { ok: false, message: 'That event does not exist.' };
-    var users = E.usedBy(id, b), scaf = b.story.scaffold;
+    var users = E.usedBy(id, b), scaf = b.story.scaffold, FL = b.story.records.flg_;
     delete R[id];
-    Object.keys(scaf).forEach(function (k) { if (scaf[k] === id && k.indexOf('evt|') === 0) delete scaf[k]; });
+    Object.keys(scaf).forEach(function (k) {
+      if (scaf[k] === id && k.indexOf('evt|') === 0) delete scaf[k];
+      // The save slot for its once pages goes with it, or the slot would point at nothing and hold up a build.
+      if (k === 'flg|once|' + id) { var fid = scaf[k]; if (FL[fid] && FL[fid].origin === 'generated') delete FL[fid]; delete scaf[k]; }
+    });
     touch(b);
     return { ok: true, usedBy: users };
   };
