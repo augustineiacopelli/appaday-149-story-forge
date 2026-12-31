@@ -201,6 +201,13 @@ async function prepared(text) {
     check('a hand made event gets a minted ID, origin user, kind custom, and one empty page', added.ok && added.record.origin === 'user' && added.record.kind === 'custom' && added.record.pages.length === 1 && /^evt_/.test(added.record.id) && added.record.key === 'user|' + added.record.id);
     const rep4 = E.scaffold(b);
     check('a rebuild keeps the hand made event', !!b.story.records.evt_[added.record.id] && rep4.removed.indexOf(added.record.id) < 0);
+    const gone = E.add({ name: 'Once only', trigger: 'step', map: op.map || Object.keys(b.world.records.map_)[0], at: [2, 4], chapter: 'chp_the_lowlands_auem' });
+    E.updatePage(gone.record.id, 0, { once: true, cmds: [{ op: 'gil', by: 1 }] }, b);
+    STORY.flags.sync(b);
+    const slotKey = 'flg|once|' + gone.record.id, slotId = STORY.flags.idFor(slotKey), had = !!b.story.records.flg_[slotId] && b.story.scaffold[slotKey] === slotId;
+    E.remove(gone.record.id, b);
+    const txt = JSON.stringify(b.story);
+    check('deleting an event takes the save slot of its once pages with it, so nothing points at the deleted event', had && !b.story.records.flg_[slotId] && !(slotKey in b.story.scaffold) && txt.indexOf(gone.record.id) < 0, { had, left: txt.indexOf(gone.record.id) });
     // The command tree.
     const T = E.tree, l0 = [{ op: 'if', cond: { op: 'true' }, then: [{ op: 'wait', frames: 5 }] }, { op: 'startBattle', trp: 'x', win: [] }];
     const t1 = T.insert(l0, [0, 'else'], null, { op: 'wait', frames: 9 });
