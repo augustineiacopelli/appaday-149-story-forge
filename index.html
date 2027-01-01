@@ -10431,7 +10431,7 @@ var ENGINE_STORY = (function () {
       'Rules:',
       '1. Begin with FADE out 20, then GOTO the map, PLACE everyone who should be seen, then FADE in 40. End with the camera on the player and the screen lit.',
       '2. Every cell you name for PLACE, GOTO and WALK to must be open ground (.) on the map rows, never #, ~, E or n, and never where someone already stands. Prefer WALK with to over counted steps.',
-      '3. Use only the maps, characters and looks listed. Someone who has not joined yet cannot appear. Anyone with no record of their own is a stand-in with a look.',
+      '3. Use only the maps, characters and looks listed. Someone who has not joined yet cannot appear. Nobody but the first two party members is sure to have been found: put WITH <name>: before every line that places, moves or gives words to anyone else who can join, so the scene still makes sense without them. Anyone with no record of their own is a stand-in with a look.',
       '4. Keep people within ' + reach + ' cells left or right and 6 cells above what the camera looks at (the player, unless a CAMERA line moved it), and no more than 3 cells below it, because the text box covers the bottom of the screen. Someone who should arrive later can wait farther off and WALK in.',
       '5. People do not walk through each other. A party moves in formation: put everyone in one WALK joined with +, on and they keep their places.',
       '6. Show rather than tell: movement, turns, pauses and the camera carry the moment, and people speak briefly, in character. Aim for 15 to 40 lines.',
