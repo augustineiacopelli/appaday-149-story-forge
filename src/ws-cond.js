@@ -14,9 +14,9 @@
   var CMP_ORDER = ['gte', 'gt', 'eq', 'ne', 'lte', 'lt'];
   var CMP_LABEL = { gte: 'at least', gt: 'more than', eq: 'exactly', ne: 'not equal to', lte: 'at most', lt: 'fewer than' };
   var IS_LABEL = { at: 'is at stage', reached: 'has reached stage', failed: 'has failed', started: 'has started', done: 'is complete' };
-  var LEAF_LABEL = { flag: 'A flag', item: 'An item', chapter: 'The chapter', quest: 'A quest', 'true': 'Always' };
-  var TYPE_ORDER = ['all', 'any', 'not', 'flag', 'item', 'chapter', 'quest', 'true'];
-  var TYPE_LABEL = { all: 'All of these', any: 'Any of these', not: 'None of this', flag: 'A flag', item: 'An item', chapter: 'The chapter', quest: 'A quest', 'true': 'Always' };
+  var LEAF_LABEL = { flag: 'A flag', item: 'An item', party: 'Who is in the party', chapter: 'The chapter', quest: 'A quest', 'true': 'Always' };
+  var TYPE_ORDER = ['all', 'any', 'not', 'flag', 'item', 'party', 'chapter', 'quest', 'true'];
+  var TYPE_LABEL = { all: 'All of these', any: 'Any of these', not: 'None of this', flag: 'A flag', item: 'An item', party: 'Who is in the party', chapter: 'The chapter', quest: 'A quest', 'true': 'Always' };
 
   function select(options, value, label, onChange) {
     var s = el('select', 'inp cu-sel'); s.setAttribute('aria-label', label);
@@ -46,6 +46,7 @@
       case 'flag': return { op: 'flag', flg: '', cmp: 'gte', value: 1 };
       case 'item': return { op: 'item', itm: '', cmp: 'gte', value: 1 };
       case 'chapter': { var c = STORY.chapters()[0]; return { op: 'chapter', chp: c ? c.id : '', cmp: 'gte' }; }
+      case 'party': return { op: 'party', chr: '' };
       case 'quest': return { op: 'quest', qst: '', is: 'done' };
       default: return { op: 'true' };
     }
@@ -69,6 +70,9 @@
       row.appendChild(el('span', 'cu-word', 'chapter is'));
       row.appendChild(select(CMP_ORDER.map(function (k) { return [k, CMP_LABEL[k]]; }), n.cmp || 'gte', 'Comparison', function (v) { n.cmp = v; set(n); }));
       row.appendChild(select(STORY.chapters().map(function (c) { return [c.id, c.name || c.id]; }).concat(n.chp && !STORY.chapters().some(function (c) { return c.id === n.chp; }) ? [[n.chp, n.chp + ' (missing)']] : []), n.chp || '', 'Chapter', function (v) { n.chp = v; set(n); }));
+    } else if (n.op === 'party') {
+      row.appendChild(pickButton('Character', n.chr, 'Choose a character', function (v) { n.chr = v; set(n); }, 'chr_', 'Character to look for'));
+      row.appendChild(el('span', 'cu-word', 'is in the party'));
     } else if (n.op === 'quest') {
       row.appendChild(pickButton('Quest', n.qst, 'Choose a quest', function (v) { n.qst = v; if (n.is !== 'at' && n.is !== 'reached') delete n.stage; set(n); }, 'qst_', 'Quest to test'));
       row.appendChild(select(ES.cond.QUEST_IS.map(function (k) { return [k, IS_LABEL[k] || k]; }), n.is || 'done', 'Quest state', function (v) { n.is = v; if (v === 'at' || v === 'reached') { if (!n.stage) n.stage = firstStage(n.qst); } else delete n.stage; set(n); }));

@@ -49,7 +49,7 @@ const has = (list, code, pathPart) => list.some((p) => p.code === code && (!path
   check('the API is all there: ' + api.length + ' functions', !missing.length, missing);
   const frozen = ['index', 'state', 'cond', 'cmd', 'pages', 'run', 'quests', 'save'].every((k) => Object.isFrozen(ES[k])) && Object.isFrozen(ES.cmd.OPS) && Object.isFrozen(ES.save.LIMITS);
   check('every section is deep frozen, version 1.0.0', frozen && ES.version === '1.0.0');
-  check('the closed vocabularies: 8 condition ops, 24 commands, 7 triggers', ES.cond.OPS.length === 8 && ES.cmd.OPS.length === 24 && ES.pages.TRIGGERS.length === 7 &&
+  check('the closed vocabularies: 9 condition ops, 24 commands, 7 triggers', ES.cond.OPS.length === 9 && ES.cmd.OPS.length === 24 && ES.pages.TRIGGERS.length === 7 &&
     J(ES.cmd.OPS) === J(['addFlag', 'callEvent', 'changeMap', 'choice', 'ending', 'face', 'fade', 'gil', 'giveItem', 'if', 'moveActor', 'music', 'party', 'questStage', 'setFlag', 'sfx', 'startBattle', 'takeItem', 'text', 'vehicle', 'wait', 'card', 'flash', 'shake']), [ES.cond.OPS, ES.cmd.OPS, ES.pages.TRIGGERS]);
 
   // ---------------------------------------------------------------- 2. index and state

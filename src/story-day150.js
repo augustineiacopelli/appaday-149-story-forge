@@ -84,7 +84,7 @@
         replay: 'ENGINE_STORY.host.replay(game, steps) plays golden.steps or any endings[].steps and checks each one'
       },
       newGame: { chapter: fresh.chapter, openFlags: idx.start.slice(), startGates: g && Array.isArray(g.start) ? g.start.slice() : [], gil: 0, party: [], items: {} },
-      opening: { steps: boot.steps, chapter: boot.state.chapter, hash: H.hash(boot.state), firstMoves: H.moves(game, boot.state), faults: boot.faults.length },
+      opening: { steps: boot.steps, chapter: boot.state.chapter, hash: H.hash(boot.state, game), firstMoves: H.moves(game, boot.state), faults: boot.faults.length },
       start: { overworld: ow ? ow.id : null, chapter: boot.state.chapter },
       triggers: U.clone(D.TRIGGERS),
       saves: {

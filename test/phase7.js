@@ -67,7 +67,7 @@ const status = (res, key) => (res.cards.find((c) => c.key === key) || {}).status
   const ES = engine();
   check('ENGINE_STORY.walk exists, frozen, with run, hash, abstract, and the cap of 50000; the engine is still version 1.0.0', !!ES.walk && Object.isFrozen(ES.walk) && typeof ES.walk.run === 'function' && ES.walk.CAP === 50000 && ES.version === '1.0.0');
   check('structural IDs and digests are unchanged by the faster hashing (known values from Phase 0)', ES.ids.structural('flg_', 'flg|gate|chapter:chp_the_lowlands_auem') === 'flg_flg_gate_chapter_chp_the_lowlands_auem_j0bo' && ES.util.digest('abc') === ES.util.digest(['abc']) && /^[0-9a-f]{16}$/.test(ES.walk.hash('x')));
-  check('the abstract state clears gil and party (no condition can read them) and keeps everything else', (() => { const a = ES.walk.abstract({ flags: { f: 1 }, items: { i: 2 }, gil: 900, party: ['chr_a'], quests: {}, chapter: 'c', seen: {}, ending: null, run: null }); return a.gil === 0 && a.party.length === 0 && a.flags.f === 1 && a.items.i === 2; })());
+  check('the abstract state clears gil (no condition can read it) and any party member no condition asks about and keeps everything else', (() => { const a = ES.walk.abstract({ flags: { f: 1 }, items: { i: 2 }, gil: 900, party: ['chr_a'], quests: {}, chapter: 'c', seen: {}, ending: null, run: null }); return a.gil === 0 && a.party.length === 0 && a.flags.f === 1 && a.items.i === 2; })());
 
   // ---------------------------------------------------------------- 2. The walk alone, over the hand authored story.
   {

@@ -89,6 +89,9 @@
     rows.forEach(function (raw, i) {
       var ln = trim(raw);
       if (!ln || ln.charAt(0) === '#') return;
+      // WITH Bianca: or WITHOUT Bianca: before any line plays it only when she is, or is not, in the party.
+      var wi = /^(WITH|WITHOUT)\s+([^:]+?)\s*:\s*(\S.*)$/i.exec(ln), had = cmds.length, who = null;
+      if (wi) { who = wi[2].split(/\s*,\s*/).filter(Boolean).map(function (x) { return castId(x, b); }); ln = trim(wi[3]); }
       var m = /^([A-Za-z]+)\b\s*(.*)$/.exec(ln), op = m ? m[1].toUpperCase() : '', rest = m ? m[2] : '';
       function bad(msg) { problems.push({ line: i + 1, message: 'Line ' + (i + 1) + ': ' + msg }); }
       var nums = function (s) { return (s.match(/-?\d+/g) || []).map(Number); };
@@ -165,6 +168,11 @@
         case 'RUN': { if (!trim(rest)) { bad('RUN needs an event ID.'); break; } cmds.push({ op: 'callEvent', evt: runTarget(trim(rest), b) }); break; }
         default: bad('"' + ln.split(/\s+/)[0] + '" is not a screenplay command. Use CARD, SAY, NARRATE, FADE, FLASH, SHAKE, WAIT, MUSIC, SFX, PLACE, REMOVE, WALK, FACE, CAMERA, BOARD, LEAVE, GOTO, or RUN.');
       }
+      if (wi) {
+        var lost = who.filter(function (x) { return !/^chr_/.test(x); });
+        if (lost.length || !who.length) bad('No character is called ' + (lost[0] || trim(wi[2])) + '. ' + wi[1].toUpperCase() + ' names someone who can join the party.');
+        else for (var q = had; q < cmds.length; q++) cmds[q][wi[1].toUpperCase() === 'WITH' ? 'ifIn' : 'ifOut'] = who.length > 1 ? who.slice() : who[0];
+      }
       while (at.length < cmds.length) at.push(i + 1);
     });
     if (cmds.some(function (c) { return c.op === 'moveActor' && c.to; })) {
@@ -184,6 +192,11 @@
     b = b || cur();
     return (Array.isArray(cmds) ? cmds : []).map(function (c) {
       if (!U.isObj(c)) return '# unreadable command';
+      var line = formatOne(c, b);
+      return line.charAt(0) === '#' ? line : c.ifIn || c.ifOut ? (c.ifIn ? 'WITH ' : 'WITHOUT ') + [].concat(c.ifIn || c.ifOut).map(function (x) { return speakerName(x, b); }).join(', ') + ': ' + line : line;
+    }).join('\n');
+  };
+  function formatOne(c, b) {
       switch (c.op) {
         case 'card': {
           var st = c.style || 'narration', hold = c.hold === undefined ? STYLE_HOLD[st] : c.hold, head = 'CARD ' + st + (hold !== STYLE_HOLD[st] ? ' ' + hold : '') + (c.bgd ? ' bg=' + c.bgd : '');
@@ -207,8 +220,7 @@
         case 'callEvent': { var r = cur() && cur().story.records.evt_[c.evt]; return 'RUN ' + (r ? r.name : c.evt); }
       }
       return '# ' + (E.cmdText ? E.cmdText(c) : c.op) + ' (edit this in the Events tab)';
-    }).join('\n');
-  };
+  }
 
   // ---------------------------------------------------------------- saving
   // Writes a scene's screenplay: parse it, refuse on a problem, then replace the scene's one page of commands.
@@ -556,6 +568,7 @@
     'PLACE <character> x,y left      puts a character on the map.',
     'PLACE <any name> as <look> x,y down      puts a stand-in on the map, wearing a role. Add ghost after the look to make them see through: PLACE Old Friend as guard ghost 10,12 down.',
     'REMOVE <name>      takes them away.',
+    'WITH <character>: <any line above or below>      plays that line only when they have joined the party. WITHOUT <character>: plays it only when they have not. Name several with commas: WITH plays for any of them, WITHOUT only when none of them is there. Use it for anyone the player may never have met: WITH Pico: PLACE Pico 4,7 up, then WITH Pico: SAY Pico: Here!',
     'WALK <name>: to x,y      walks them to a cell. The way around walls and people is found for you. WALK Bianca + Anya: to 12,8 moves people together: the first goes to the cell and the rest keep their places beside them. WALK Bianca slow: to 12,8 changes the pace (slow or fast).',
     'WALK <name>: up 3 left 2      the same, step by step, for small movements. One step is one cell.',
     'FACE <name> right',
@@ -605,7 +618,7 @@
       'Rules:',
       '1. Begin with FADE out 20, then GOTO the map, PLACE everyone who should be seen, then FADE in 40. End with the camera on the player and the screen lit.',
       '2. Every cell you name for PLACE, GOTO and WALK to must be open ground (.) on the map rows, never #, ~, E or n, and never where someone already stands. Prefer WALK with to over counted steps.',
-      '3. Use only the maps, characters and looks listed. Someone who has not joined yet cannot appear. Anyone with no record of their own is a stand-in with a look.',
+      '3. Use only the maps, characters and looks listed. Someone who has not joined yet cannot appear. Nobody but the first two party members is sure to have been found: put WITH <name>: before every line that places, moves or gives words to anyone else who can join, so the scene still makes sense without them. Anyone with no record of their own is a stand-in with a look.',
       '4. Keep people within ' + reach + ' cells left or right and 6 cells above what the camera looks at (the player, unless a CAMERA line moved it), and no more than 3 cells below it, because the text box covers the bottom of the screen. Someone who should arrive later can wait farther off and WALK in.',
       '5. People do not walk through each other. A party moves in formation: put everyone in one WALK joined with +, on and they keep their places.',
       '6. Show rather than tell: movement, turns, pauses and the camera carry the moment, and people speak briefly, in character. Aim for 15 to 40 lines.',

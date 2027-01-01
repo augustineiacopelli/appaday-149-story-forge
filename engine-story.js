@@ -253,8 +253,9 @@ var ENGINE_STORY = (function () {
   //   {op: 'chapter', chp, cmp}     the current chapter's Charter position compared with chp's (default gte)
   //   {op: 'quest', qst, is, stage} is 'at' (current stage equals), 'reached' (current stage is stage or later, and the
   //                                 quest has not failed), 'failed', 'started', or 'done' (at the last stage, not failed)
+  //   {op: 'party', chr}            chr_ is in the party now (fighting or in reserve)
   var CMP = { eq: 1, ne: 1, gt: 1, gte: 1, lt: 1, lte: 1 };
-  var COND_OPS = ['all', 'any', 'chapter', 'flag', 'item', 'not', 'quest', 'true'];
+  var COND_OPS = ['all', 'any', 'chapter', 'flag', 'item', 'not', 'party', 'quest', 'true'];
   var QUEST_IS = { at: 1, done: 1, failed: 1, reached: 1, started: 1 };
   var MAX_DEPTH = 32;
   function compare(a, cmp, b) {
@@ -268,6 +269,8 @@ var ENGINE_STORY = (function () {
     }
   }
   function questInfo(state, qst) { var q = state && state.quests ? state.quests[qst] : null; return isObj(q) ? q : { stage: null, failed: false, closed: [] }; }
+  function inParty(state, chr) { return typeof chr === 'string' && !!state && Array.isArray(state.party) && state.party.indexOf(chr) >= 0; }
+  function anyIn(state, who) { return Array.isArray(who) ? who.some(function (c) { return inParty(state, c); }) : inParty(state, who); }
   function evalTree(t, state, idx, depth) {
     if (t === null || t === undefined) return true;
     if (!isObj(t) || (depth || 0) > MAX_DEPTH) return false;
@@ -290,6 +293,7 @@ var ENGINE_STORY = (function () {
         var c = state && state.chapter != null ? idx.chapterAt[state.chapter] : -1;
         return compare(c === undefined ? -1 : c, t.cmp, idx.chapterAt[t.chp]);
       }
+      case 'party': return inParty(state, t.chr);
       case 'quest': {
         if (typeof t.qst !== 'string') return false;
         var q = questInfo(state, t.qst), def = idx ? idx.quests[t.qst] : null;
@@ -368,6 +372,9 @@ var ENGINE_STORY = (function () {
         if (!refOk(idx, 'chp_', t.chp)) problem(out, path + '.chp', 'error', 'ref', 'chapter needs chp, a chapter of this Charter.');
         if (t.cmp !== undefined && !CMP[t.cmp]) problem(out, path + '.cmp', 'error', 'cmp', 'cmp must be eq, ne, gt, gte, lt, or lte.');
         break;
+      case 'party':
+        if (!refOk(idx, 'chr_', t.chr)) problem(out, path + '.chr', 'error', 'ref', 'party needs chr, a character of this game.');
+        break;
       case 'quest': {
         if (!refOk(idx, 'qst_', t.qst)) { problem(out, path + '.qst', 'error', 'ref', 'quest needs qst, a quest in this story.'); break; }
         if (!QUEST_IS[t.is]) { problem(out, path + '.is', 'error', 'is', 'is must be at, reached, failed, started, or done.'); break; }
@@ -402,6 +409,7 @@ var ENGINE_STORY = (function () {
   };
 
   // ---------------------------------------------------------------- commands (Phase 1)
+  // Any command may carry ifIn or ifOut, a chr_ or a list of them: it is skipped unless any of them is in the party, or none is.
   // A command list is an array of {op, ...} objects. The vocabulary is closed and nested, with no goto: control flow is
   // only if, choice, and a battle's win, lose, and escape lists, so every list a run can reach is a fixed path in the
   // tree. That is what makes static checking and Phase 7's reachability walk tractable.
@@ -479,6 +487,12 @@ var ENGINE_STORY = (function () {
   function lintOne(c, idx, pt, out, depth, ctx) {
     if (!isObj(c)) { problem(out, pt, 'error', 'not-object', 'A command must be an object with an op.'); return; }
     noIdField(c, pt, out);
+    ['ifIn', 'ifOut'].forEach(function (k) {
+      if (c[k] === undefined) return;
+      if (!Array.isArray(c[k])) { needRef(c, k, ['chr_'], idx, pt, out); return; }
+      if (!c[k].length) problem(out, pt + '.' + k, 'error', 'missing', k + ' names at least one character.');
+      c[k].forEach(function (x, j) { needRef({ who: x }, 'who', ['chr_'], idx, pt + '.' + k + '[' + j + ']', out); });
+    });
     switch (c.op) {
       case 'text':
         if (!Array.isArray(c.lines) || !c.lines.length || !c.lines.every(function (l) { return typeof l === 'string'; })) problem(out, pt + '.lines', 'error', 'missing', 'text needs lines, a list of strings.');
@@ -799,6 +813,8 @@ var ENGINE_STORY = (function () {
       var c = list[top.i], here = top.path.concat([top.i]);
       top.i++;
       if (!isObj(c)) continue;
+      if (c.ifIn !== undefined && !anyIn(st, c.ifIn)) continue;
+      if (c.ifOut !== undefined && anyIn(st, c.ifOut)) continue;
       switch (c.op) {
         case 'if': {
           var br = evalCond(c.cond, st, idx) ? 'then' : 'else';
@@ -1626,31 +1642,45 @@ var ENGINE_STORY = (function () {
   // standing on. A forced autorun that leaves the state exactly as it was would run forever, and is reported.
   // Choices fork on every visible option; battles fork on win, and on lose and escape when the battle has those lists. A
   // loss without a lose list is game over: the player reloads, so it leads nowhere and is only counted.
-  // DECISION, the abstract state: the engine state with gil and party cleared, because no condition can read either, so
-  // two states that differ only there behave the same forever. Everything else is kept exactly, flags included.
+  // DECISION, the abstract state: the engine state with gil cleared, because no condition can read it, and with the party
+  // cut down to the characters some condition asks about (sorted, since order is never read), so two states that differ
+  // only in the rest behave the same forever. Everything else is kept exactly, flags included.
   // States are keyed by a 64 bit hash of their canonical JSON (FNV-1a and xmur3 side by side), because a 32 bit hash
   // would likely collide somewhere in 50000 states. The search is best first (see advance), so the path found to anything is not always
   // a shortest one, but the golden path is the shallowest found. Reaching the cap stops the search and is reported; it is never a silent pass.
   var WALK_CAP = 50000, WALK_EXTRA = 2000, WALK_STALL = 6000, WALK_FORKS = 4096, WALK_CHAIN = 64, WALK_STEPS = 20000, WALK_REPORT = 5;
   var VOLUNTARY = { autorun: 1, mapEnter: 1, step: 1 };
-  // Commands that cannot change an abstract state (gil and party are not part of it). A list made only of these, nested
+  // Commands that cannot change an abstract state (gil is not part of it; a party command is checked on its own). A list made only of these, nested
   // through if and choice, is inert: running it ends exactly where it began, so the walk counts it without playing it.
-  var INERT_OPS = { face: 1, fade: 1, gil: 1, moveActor: 1, music: 1, party: 1, sfx: 1, text: 1, vehicle: 1, wait: 1, changeMap: 1, card: 1, flash: 1, shake: 1, spawn: 1, despawn: 1, pan: 1, panBack: 1 };
-  function inertList(list, depth) {
+  var INERT_OPS = { face: 1, fade: 1, gil: 1, moveActor: 1, music: 1, sfx: 1, text: 1, vehicle: 1, wait: 1, changeMap: 1, card: 1, flash: 1, shake: 1, spawn: 1, despawn: 1, pan: 1, panBack: 1 };
+  function inertList(list, depth, asked) {
     if (!Array.isArray(list)) return true;
     if (depth > MAX_NEST + 1) return false;
     for (var i = 0; i < list.length; i++) {
       var c = list[i];
       if (!isObj(c)) continue;
       if (INERT_OPS[c.op]) continue;
-      if (c.op === 'if') { if (!inertList(c.then, depth + 1) || !inertList(c['else'], depth + 1)) return false; continue; }
-      if (c.op === 'choice') { if (Array.isArray(c.options)) for (var o = 0; o < c.options.length; o++) if (isObj(c.options[o]) && !inertList(c.options[o].cmds, depth + 1)) return false; continue; }
+      if (c.op === 'party') { if (asked && asked[c.chr]) return false; continue; }
+      if (c.op === 'if') { if (!inertList(c.then, depth + 1, asked) || !inertList(c['else'], depth + 1, asked)) return false; continue; }
+      if (c.op === 'choice') { if (Array.isArray(c.options)) for (var o = 0; o < c.options.length; o++) if (isObj(c.options[o]) && !inertList(c.options[o].cmds, depth + 1, asked)) return false; continue; }
       return false;
     }
     return true;
   }
   function hash64(s) { return digest(s).slice(0, 8) + ('0000000' + (xmur3(s)() >>> 0).toString(16)).slice(-8); }
-  function abstractOf(st) { var a = copy(st); a.gil = 0; a.party = []; a.run = null; return a; }
+  function abstractFor(st, asked) { var a = copy(st); a.gil = 0; a.party = (Array.isArray(st.party) ? st.party : []).filter(function (c) { return asked[c]; }).sort(); a.run = null; return a; }
+  // The characters any condition or any ifIn or ifOut asks about.
+  function partyAsked(idx) {
+    var out = {};
+    (function look(n, d) {
+      if (!n || typeof n !== 'object' || d > 64) return;
+      if (Array.isArray(n)) { n.forEach(function (x) { look(x, d + 1); }); return; }
+      if (n.op === 'party' && n.act === undefined && typeof n.chr === 'string') out[n.chr] = 1;
+      if ((n.ifIn || n.ifOut) && !INERT_OPS[n.op]) [].concat(n.ifIn || [], n.ifOut || []).forEach(function (c) { if (typeof c === 'string') out[c] = 1; });
+      keys(n).forEach(function (k) { look(n[k], d + 1); });
+    })([idx.events, idx.dialogues, idx.npcDialogue, idx.quests], 0);
+    return out;
+  }
   function siteOpen(W, site, st, idx) {
     if (typeof site !== 'string' || !site) return true;
     var s = W.sites[site];
@@ -1675,6 +1705,8 @@ var ENGINE_STORY = (function () {
     // every goal quest and reached an ending, the search goes on for opts.extra more states (default 2000) and stops.
     var targets = isObj(opts.targets) ? opts.targets : null, extra = Math.max(0, intOr(opts.extra, WALK_EXTRA)), stall = Math.max(1, intOr(opts.stall, WALK_STALL));
     var pidx = dlPlayIndex(idx);
+    var asked = partyAsked(idx);
+    function abstractOf(st) { return abstractFor(st, asked); }
     // The events by role, each list in the order the host checks them.
     var voluntary = [], chapterStart = [], battleEnd = [], autoruns = [], talkBy = {}, npcSet = {};
     each(idx.events, function (e, id) {
@@ -1695,7 +1727,7 @@ var ENGINE_STORY = (function () {
     var inertMemo = {};
     function inertPage(evt, page) {
       var k = 'e|' + seenKey(evt, page);
-      if (inertMemo[k] === undefined) { var e = idx.events[evt], p = e && e.pages[page]; inertMemo[k] = !!p && e.trigger !== 'autorun' && !p.once && inertList(p.cmds, 0) ? 1 : 0; }
+      if (inertMemo[k] === undefined) { var e = idx.events[evt], p = e && e.pages[page]; inertMemo[k] = !!p && e.trigger !== 'autorun' && !p.once && inertList(p.cmds, 0, asked) ? 1 : 0; }
       return inertMemo[k] === 1;
     }
     // A conversation from its entry node: the nodes it can reach through any next or choice, and whether every one of
@@ -1707,7 +1739,7 @@ var ENGINE_STORY = (function () {
       if (dlNode(rec, entry)) { seen[entry] = 1; q.push(entry); }
       for (var h = 0; h < q.length; h++) {
         var c = dlCompile(rec, q[h]);
-        if (!c || !inertList(c.cmds, 0)) ok = false;
+        if (!c || !inertList(c.cmds, 0, asked)) ok = false;
         var nx = c ? (c.hasChoice ? c.choiceNext : [c.next]) : [];
         for (var i = 0; i < nx.length; i++) if (nx[i] && dlNode(rec, nx[i]) && !seen[nx[i]]) { seen[nx[i]] = 1; q.push(nx[i]); }
       }
@@ -2113,7 +2145,7 @@ var ENGINE_STORY = (function () {
   }
   // Runs the whole search in one go and returns its result.
   function walkRun(idx, world, opts) { var w = walkStart(idx, world, opts); w.advance(Infinity); return w.finish(); }
-  S.walk = { CAP: WALK_CAP, EXTRA: WALK_EXTRA, FORKS: WALK_FORKS, run: walkRun, start: walkStart, hash: hash64, abstract: abstractOf };
+  S.walk = { CAP: WALK_CAP, EXTRA: WALK_EXTRA, FORKS: WALK_FORKS, run: walkRun, start: walkStart, hash: hash64, abstract: function (st, asked) { return abstractFor(st, asked || {}); }, partyAsked: partyAsked };
 
   // ---------------------------------------------------------------- the host (Phase 8)
   // Everything a game needs to run this story from a Final bundle alone, with no forge page: no Kit, no STORY, no
@@ -2248,7 +2280,7 @@ var ENGINE_STORY = (function () {
     var idx = buildIndex({ records: story.records, bindings: story.bindings, npcDialogue: story.npcDialogue }, ext);
     var goal = [], qs = isObj(story.records) && isObj(story.records.qst_) ? story.records.qst_ : {};
     each(qs, function (q, id) { if (isObj(q) && q.kind === 'main' && isArray(q.stages) && q.stages.length && idx.quests[id]) goal.push(id); });
-    return { version: S.version, idx: idx, pidx: dlPlayIndex(idx), ext: ext, world: W, goal: goal, roles: hostRoles(idx, W) };
+    return { version: S.version, idx: idx, pidx: dlPlayIndex(idx), ext: ext, world: W, goal: goal, roles: hostRoles(idx, W), asked: partyAsked(idx) };
   }
   function hostMapOf(game, mv) {
     if (mv.npc) return npcInfo(game.world, mv.npc).map || null;
@@ -2338,11 +2370,11 @@ var ENGINE_STORY = (function () {
       if (!next) return st;
       var ctx = { by: kind, evt: next }, rec = { choices: [], battles: [] };
       if (hostCall(hooks, 'begin', copy(ctx)) === false) { out.error = { code: 'stopped', message: 'The host stopped before ' + next + '.' }; return st; }
-      var h0 = hash64(canon(abstractOf(st))), o = hostDrive(game, start(st, next, pidx), false, hooks, ctx, rec, out.faults);
+      var h0 = hash64(canon(abstractFor(st, game.asked))), o = hostDrive(game, start(st, next, pidx), false, hooks, ctx, rec, out.faults);
       if (o.error) { out.error = o.error; return o.state || st; }
       out.steps.push(hostStep(ctx, rec));
       if (o.gameover) { out.gameover = true; return o.state; }
-      if (kind === 'autorun' && hash64(canon(abstractOf(o.state))) === h0) { out.error = { code: 'autorun-loop', message: 'Autorun ' + next + ' passes again as soon as it ends and changes nothing.' }; return st; }
+      if (kind === 'autorun' && hash64(canon(abstractFor(o.state, game.asked))) === h0) { out.error = { code: 'autorun-loop', message: 'Autorun ' + next + ' passes again as soon as it ends and changes nothing.' }; return st; }
       st = o.state; battles = hostWon(rec); depth++;
     }
   }
@@ -2414,10 +2446,11 @@ var ENGINE_STORY = (function () {
     }
     // Comparing what ran with the path itself checks the recorded choices and battles too, not just the starts.
     if (!fail && canon(seen) !== canon(list)) fail = { code: 'record', at: cur, message: 'The game ran the path\'s steps but recorded different choices or battles.' };
-    return { ok: !fail, state: st, ending: st && st.ending ? st.ending : null, hash: st ? hash64(canon(abstractOf(st))) : null, played: cur, steps: list.length, error: fail, faults: faults };
+    return { ok: !fail, state: st, ending: st && st.ending ? st.ending : null, hash: st ? hash64(canon(abstractFor(st, game.asked))) : null, played: cur, steps: list.length, error: fail, faults: faults };
   }
   S.host = { ext: hostExt, world: hostWorld, load: hostLoad, newGame: hostNew, moves: hostMoves, play: hostPlay, replay: hostReplay,
-    hash: function (st) { return hash64(canon(abstractOf(st))); } };
+    // Give the game too, so that the party members some condition asks about count.
+    hash: function (st, game) { return hash64(canon(abstractFor(st, game ? game.asked : {}))); } };
 
   // ---------------------------------------------------------------- later phases insert sections above this line
   function freeze(o) { Object.freeze(o); keys(o).forEach(function (k) { var v = o[k]; if (v && (typeof v === 'object' || typeof v === 'function') && !Object.isFrozen(v)) freeze(v); }); return o; }

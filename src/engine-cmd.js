@@ -1,4 +1,5 @@
   // ---------------------------------------------------------------- commands (Phase 1)
+  // Any command may carry ifIn or ifOut, a chr_ or a list of them: it is skipped unless any of them is in the party, or none is.
   // A command list is an array of {op, ...} objects. The vocabulary is closed and nested, with no goto: control flow is
   // only if, choice, and a battle's win, lose, and escape lists, so every list a run can reach is a fixed path in the
   // tree. That is what makes static checking and Phase 7's reachability walk tractable.
@@ -76,6 +77,12 @@
   function lintOne(c, idx, pt, out, depth, ctx) {
     if (!isObj(c)) { problem(out, pt, 'error', 'not-object', 'A command must be an object with an op.'); return; }
     noIdField(c, pt, out);
+    ['ifIn', 'ifOut'].forEach(function (k) {
+      if (c[k] === undefined) return;
+      if (!Array.isArray(c[k])) { needRef(c, k, ['chr_'], idx, pt, out); return; }
+      if (!c[k].length) problem(out, pt + '.' + k, 'error', 'missing', k + ' names at least one character.');
+      c[k].forEach(function (x, j) { needRef({ who: x }, 'who', ['chr_'], idx, pt + '.' + k + '[' + j + ']', out); });
+    });
     switch (c.op) {
       case 'text':
         if (!Array.isArray(c.lines) || !c.lines.length || !c.lines.every(function (l) { return typeof l === 'string'; })) problem(out, pt + '.lines', 'error', 'missing', 'text needs lines, a list of strings.');
