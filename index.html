@@ -6235,8 +6235,8 @@ var ENGINE_STORY = (function () {
     return { ok: !fail, state: st, ending: st && st.ending ? st.ending : null, hash: st ? hash64(canon(abstractFor(st, game.asked))) : null, played: cur, steps: list.length, error: fail, faults: faults };
   }
   S.host = { ext: hostExt, world: hostWorld, load: hostLoad, newGame: hostNew, moves: hostMoves, play: hostPlay, replay: hostReplay,
-    // Without a game it tells every party apart; with one, only the members some condition asks about.
-    hash: function (st, game) { var all = {}; if (!game) (st && isArray(st.party) ? st.party : []).forEach(function (c) { all[c] = 1; }); return hash64(canon(abstractFor(st, game ? game.asked : all))); } };
+    // Give the game too, so that the party members some condition asks about count.
+    hash: function (st, game) { return hash64(canon(abstractFor(st, game ? game.asked : {}))); } };
 
   // ---------------------------------------------------------------- later phases insert sections above this line
   function freeze(o) { Object.freeze(o); keys(o).forEach(function (k) { var v = o[k]; if (v && (typeof v === 'object' || typeof v === 'function') && !Object.isFrozen(v)) freeze(v); }); return o; }
@@ -11526,7 +11526,7 @@ var ENGINE_STORY = (function () {
         replay: 'ENGINE_STORY.host.replay(game, steps) plays golden.steps or any endings[].steps and checks each one'
       },
       newGame: { chapter: fresh.chapter, openFlags: idx.start.slice(), startGates: g && Array.isArray(g.start) ? g.start.slice() : [], gil: 0, party: [], items: {} },
-      opening: { steps: boot.steps, chapter: boot.state.chapter, hash: H.hash(boot.state), firstMoves: H.moves(game, boot.state), faults: boot.faults.length },
+      opening: { steps: boot.steps, chapter: boot.state.chapter, hash: H.hash(boot.state, game), firstMoves: H.moves(game, boot.state), faults: boot.faults.length },
       start: { overworld: ow ? ow.id : null, chapter: boot.state.chapter },
       triggers: U.clone(D.TRIGGERS),
       saves: {
@@ -14342,7 +14342,7 @@ var ENGINE_STORY = (function () {
   // are built from parts so this fence never finds itself.
   // FILES is the game kit, written in by build.js: every engine a game loads, in load order, with its owner, version,
   // size, and sha256 (over the file with any bundle hash line removed).
-  var ENG = STORY.engines = { FILE: 'engine-story.js', GLOBAL: 'ENGINE_STORY', FILES: [{"key":"render","file":"engine-render.js","global":"ENGINE_RENDER","owner":147,"version":"1.0.0","bytes":222623,"sha256":"4924ccdfb124bb7a7003449efa7105873e0c8a00cf27a9fd2d44003749460a69"},{"key":"audio","file":"engine-audio.js","global":"ENGINE_AUDIO","owner":147,"version":"1.0.0","bytes":52509,"sha256":"4b77f7e557628e21330c7ca742cfb6664f0fd615f33bb40a9e5b16fb6751207a"},{"key":"world","file":"engine-world.js","global":"ENGINE_WORLD","owner":148,"version":"1.0.0","bytes":174418,"sha256":"c6f5faae438167c0ae90a11fc729e644f3d48ee73736b7f3675f716158298afd"},{"key":"battle","file":"engine-battle.js","global":"ENGINE_BATTLE","owner":146,"version":"1.0.0","bytes":71812,"sha256":"8e48d2309001baf049b0d67e8440db5cfee0853f0f4b4a1da8c9501b22619d93"},{"key":"story","file":"engine-story.js","global":"ENGINE_STORY","owner":149,"version":"1.0.0","bytes":168173,"sha256":"baef06c927ae69b6ae6504c400dbe8dabe8e32bf4715b8a7078301a4fc9341d7"}] };
+  var ENG = STORY.engines = { FILE: 'engine-story.js', GLOBAL: 'ENGINE_STORY', FILES: [{"key":"render","file":"engine-render.js","global":"ENGINE_RENDER","owner":147,"version":"1.0.0","bytes":222623,"sha256":"4924ccdfb124bb7a7003449efa7105873e0c8a00cf27a9fd2d44003749460a69"},{"key":"audio","file":"engine-audio.js","global":"ENGINE_AUDIO","owner":147,"version":"1.0.0","bytes":52509,"sha256":"4b77f7e557628e21330c7ca742cfb6664f0fd615f33bb40a9e5b16fb6751207a"},{"key":"world","file":"engine-world.js","global":"ENGINE_WORLD","owner":148,"version":"1.0.0","bytes":174418,"sha256":"c6f5faae438167c0ae90a11fc729e644f3d48ee73736b7f3675f716158298afd"},{"key":"battle","file":"engine-battle.js","global":"ENGINE_BATTLE","owner":146,"version":"1.0.0","bytes":71812,"sha256":"8e48d2309001baf049b0d67e8440db5cfee0853f0f4b4a1da8c9501b22619d93"},{"key":"story","file":"engine-story.js","global":"ENGINE_STORY","owner":149,"version":"1.0.0","bytes":168047,"sha256":"172488ecbb825e806ca4da8e2dddb17c9707458bb451f736c16e81b89901fa94"}] };
   ENG.LOAD_ORDER = (ENG.FILES || []).map(function (f) { return f.file; });
   ENG.markers = function () { var f = '// === ENGINE:' + 'STORY '; return [f + 'BEGIN ===', f + 'END ===']; };
   ENG.cut = function (text) {

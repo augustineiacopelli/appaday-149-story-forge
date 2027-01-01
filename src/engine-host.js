@@ -300,5 +300,5 @@
     return { ok: !fail, state: st, ending: st && st.ending ? st.ending : null, hash: st ? hash64(canon(abstractFor(st, game.asked))) : null, played: cur, steps: list.length, error: fail, faults: faults };
   }
   S.host = { ext: hostExt, world: hostWorld, load: hostLoad, newGame: hostNew, moves: hostMoves, play: hostPlay, replay: hostReplay,
-    // Without a game it tells every party apart; with one, only the members some condition asks about.
-    hash: function (st, game) { var all = {}; if (!game) (st && isArray(st.party) ? st.party : []).forEach(function (c) { all[c] = 1; }); return hash64(canon(abstractFor(st, game ? game.asked : all))); } };
+    // Give the game too, so that the party members some condition asks about count.
+    hash: function (st, game) { return hash64(canon(abstractFor(st, game ? game.asked : {}))); } };
