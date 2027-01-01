@@ -136,6 +136,8 @@
       var c = list[top.i], here = top.path.concat([top.i]);
       top.i++;
       if (!isObj(c)) continue;
+      if (c.ifIn !== undefined && !inParty(st, c.ifIn)) continue;
+      if (c.ifOut !== undefined && inParty(st, c.ifOut)) continue;
       switch (c.op) {
         case 'if': {
           var br = evalCond(c.cond, st, idx) ? 'then' : 'else';

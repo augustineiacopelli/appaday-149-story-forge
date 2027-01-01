@@ -131,7 +131,7 @@
     var idx = buildIndex({ records: story.records, bindings: story.bindings, npcDialogue: story.npcDialogue }, ext);
     var goal = [], qs = isObj(story.records) && isObj(story.records.qst_) ? story.records.qst_ : {};
     each(qs, function (q, id) { if (isObj(q) && q.kind === 'main' && isArray(q.stages) && q.stages.length && idx.quests[id]) goal.push(id); });
-    return { version: S.version, idx: idx, pidx: dlPlayIndex(idx), ext: ext, world: W, goal: goal, roles: hostRoles(idx, W) };
+    return { version: S.version, idx: idx, pidx: dlPlayIndex(idx), ext: ext, world: W, goal: goal, roles: hostRoles(idx, W), asked: partyAsked(idx) };
   }
   function hostMapOf(game, mv) {
     if (mv.npc) return npcInfo(game.world, mv.npc).map || null;
@@ -221,11 +221,11 @@
       if (!next) return st;
       var ctx = { by: kind, evt: next }, rec = { choices: [], battles: [] };
       if (hostCall(hooks, 'begin', copy(ctx)) === false) { out.error = { code: 'stopped', message: 'The host stopped before ' + next + '.' }; return st; }
-      var h0 = hash64(canon(abstractOf(st))), o = hostDrive(game, start(st, next, pidx), false, hooks, ctx, rec, out.faults);
+      var h0 = hash64(canon(abstractFor(st, game.asked))), o = hostDrive(game, start(st, next, pidx), false, hooks, ctx, rec, out.faults);
       if (o.error) { out.error = o.error; return o.state || st; }
       out.steps.push(hostStep(ctx, rec));
       if (o.gameover) { out.gameover = true; return o.state; }
-      if (kind === 'autorun' && hash64(canon(abstractOf(o.state))) === h0) { out.error = { code: 'autorun-loop', message: 'Autorun ' + next + ' passes again as soon as it ends and changes nothing.' }; return st; }
+      if (kind === 'autorun' && hash64(canon(abstractFor(o.state, game.asked))) === h0) { out.error = { code: 'autorun-loop', message: 'Autorun ' + next + ' passes again as soon as it ends and changes nothing.' }; return st; }
       st = o.state; battles = hostWon(rec); depth++;
     }
   }
@@ -297,7 +297,8 @@
     }
     // Comparing what ran with the path itself checks the recorded choices and battles too, not just the starts.
     if (!fail && canon(seen) !== canon(list)) fail = { code: 'record', at: cur, message: 'The game ran the path\'s steps but recorded different choices or battles.' };
-    return { ok: !fail, state: st, ending: st && st.ending ? st.ending : null, hash: st ? hash64(canon(abstractOf(st))) : null, played: cur, steps: list.length, error: fail, faults: faults };
+    return { ok: !fail, state: st, ending: st && st.ending ? st.ending : null, hash: st ? hash64(canon(abstractFor(st, game.asked))) : null, played: cur, steps: list.length, error: fail, faults: faults };
   }
   S.host = { ext: hostExt, world: hostWorld, load: hostLoad, newGame: hostNew, moves: hostMoves, play: hostPlay, replay: hostReplay,
-    hash: function (st) { return hash64(canon(abstractOf(st))); } };
+    // Without a game it tells every party apart; with one, only the members some condition asks about.
+    hash: function (st, game) { var all = {}; if (!game) (st && isArray(st.party) ? st.party : []).forEach(function (c) { all[c] = 1; }); return hash64(canon(abstractFor(st, game ? game.asked : all))); } };

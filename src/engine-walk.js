@@ -16,31 +16,44 @@
   // standing on. A forced autorun that leaves the state exactly as it was would run forever, and is reported.
   // Choices fork on every visible option; battles fork on win, and on lose and escape when the battle has those lists. A
   // loss without a lose list is game over: the player reloads, so it leads nowhere and is only counted.
-  // DECISION, the abstract state: the engine state with gil and party cleared, because no condition can read either, so
-  // two states that differ only there behave the same forever. Everything else is kept exactly, flags included.
+  // DECISION, the abstract state: the engine state with gil cleared, because no condition can read it, and with the party
+  // cut down to the characters some condition asks about (sorted, since order is never read), so two states that differ
+  // only in the rest behave the same forever. Everything else is kept exactly, flags included.
   // States are keyed by a 64 bit hash of their canonical JSON (FNV-1a and xmur3 side by side), because a 32 bit hash
   // would likely collide somewhere in 50000 states. The search is best first (see advance), so the path found to anything is not always
   // a shortest one, but the golden path is the shallowest found. Reaching the cap stops the search and is reported; it is never a silent pass.
   var WALK_CAP = 50000, WALK_EXTRA = 2000, WALK_STALL = 6000, WALK_FORKS = 4096, WALK_CHAIN = 64, WALK_STEPS = 20000, WALK_REPORT = 5;
   var VOLUNTARY = { autorun: 1, mapEnter: 1, step: 1 };
-  // Commands that cannot change an abstract state (gil and party are not part of it). A list made only of these, nested
+  // Commands that cannot change an abstract state (gil is not part of it; a party command is checked on its own). A list made only of these, nested
   // through if and choice, is inert: running it ends exactly where it began, so the walk counts it without playing it.
-  var INERT_OPS = { face: 1, fade: 1, gil: 1, moveActor: 1, music: 1, party: 1, sfx: 1, text: 1, vehicle: 1, wait: 1, changeMap: 1, card: 1, flash: 1, shake: 1, spawn: 1, despawn: 1, pan: 1, panBack: 1 };
-  function inertList(list, depth) {
+  var INERT_OPS = { face: 1, fade: 1, gil: 1, moveActor: 1, music: 1, sfx: 1, text: 1, vehicle: 1, wait: 1, changeMap: 1, card: 1, flash: 1, shake: 1, spawn: 1, despawn: 1, pan: 1, panBack: 1 };
+  function inertList(list, depth, asked) {
     if (!Array.isArray(list)) return true;
     if (depth > MAX_NEST + 1) return false;
     for (var i = 0; i < list.length; i++) {
       var c = list[i];
       if (!isObj(c)) continue;
       if (INERT_OPS[c.op]) continue;
-      if (c.op === 'if') { if (!inertList(c.then, depth + 1) || !inertList(c['else'], depth + 1)) return false; continue; }
-      if (c.op === 'choice') { if (Array.isArray(c.options)) for (var o = 0; o < c.options.length; o++) if (isObj(c.options[o]) && !inertList(c.options[o].cmds, depth + 1)) return false; continue; }
+      if (c.op === 'party') { if (asked && asked[c.chr]) return false; continue; }
+      if (c.op === 'if') { if (!inertList(c.then, depth + 1, asked) || !inertList(c['else'], depth + 1, asked)) return false; continue; }
+      if (c.op === 'choice') { if (Array.isArray(c.options)) for (var o = 0; o < c.options.length; o++) if (isObj(c.options[o]) && !inertList(c.options[o].cmds, depth + 1, asked)) return false; continue; }
       return false;
     }
     return true;
   }
   function hash64(s) { return digest(s).slice(0, 8) + ('0000000' + (xmur3(s)() >>> 0).toString(16)).slice(-8); }
-  function abstractOf(st) { var a = copy(st); a.gil = 0; a.party = []; a.run = null; return a; }
+  function abstractFor(st, asked) { var a = copy(st); a.gil = 0; a.party = (Array.isArray(st.party) ? st.party : []).filter(function (c) { return asked[c]; }).sort(); a.run = null; return a; }
+  // The characters any condition or any ifIn or ifOut asks about.
+  function partyAsked(idx) {
+    var out = {};
+    (function look(n, d) {
+      if (!n || typeof n !== 'object' || d > 64) return;
+      if (Array.isArray(n)) { n.forEach(function (x) { look(x, d + 1); }); return; }
+      if (n.op === 'party' && n.act === undefined && typeof n.chr === 'string') out[n.chr] = 1;
+      keys(n).forEach(function (k) { look(n[k], d + 1); });
+    })([idx.events, idx.dialogues, idx.npcDialogue, idx.quests], 0);
+    return out;
+  }
   function siteOpen(W, site, st, idx) {
     if (typeof site !== 'string' || !site) return true;
     var s = W.sites[site];
@@ -65,6 +78,8 @@
     // every goal quest and reached an ending, the search goes on for opts.extra more states (default 2000) and stops.
     var targets = isObj(opts.targets) ? opts.targets : null, extra = Math.max(0, intOr(opts.extra, WALK_EXTRA)), stall = Math.max(1, intOr(opts.stall, WALK_STALL));
     var pidx = dlPlayIndex(idx);
+    var asked = partyAsked(idx);
+    function abstractOf(st) { return abstractFor(st, asked); }
     // The events by role, each list in the order the host checks them.
     var voluntary = [], chapterStart = [], battleEnd = [], autoruns = [], talkBy = {}, npcSet = {};
     each(idx.events, function (e, id) {
@@ -85,7 +100,7 @@
     var inertMemo = {};
     function inertPage(evt, page) {
       var k = 'e|' + seenKey(evt, page);
-      if (inertMemo[k] === undefined) { var e = idx.events[evt], p = e && e.pages[page]; inertMemo[k] = !!p && e.trigger !== 'autorun' && !p.once && inertList(p.cmds, 0) ? 1 : 0; }
+      if (inertMemo[k] === undefined) { var e = idx.events[evt], p = e && e.pages[page]; inertMemo[k] = !!p && e.trigger !== 'autorun' && !p.once && inertList(p.cmds, 0, asked) ? 1 : 0; }
       return inertMemo[k] === 1;
     }
     // A conversation from its entry node: the nodes it can reach through any next or choice, and whether every one of
@@ -97,7 +112,7 @@
       if (dlNode(rec, entry)) { seen[entry] = 1; q.push(entry); }
       for (var h = 0; h < q.length; h++) {
         var c = dlCompile(rec, q[h]);
-        if (!c || !inertList(c.cmds, 0)) ok = false;
+        if (!c || !inertList(c.cmds, 0, asked)) ok = false;
         var nx = c ? (c.hasChoice ? c.choiceNext : [c.next]) : [];
         for (var i = 0; i < nx.length; i++) if (nx[i] && dlNode(rec, nx[i]) && !seen[nx[i]]) { seen[nx[i]] = 1; q.push(nx[i]); }
       }
@@ -503,4 +518,4 @@
   }
   // Runs the whole search in one go and returns its result.
   function walkRun(idx, world, opts) { var w = walkStart(idx, world, opts); w.advance(Infinity); return w.finish(); }
-  S.walk = { CAP: WALK_CAP, EXTRA: WALK_EXTRA, FORKS: WALK_FORKS, run: walkRun, start: walkStart, hash: hash64, abstract: abstractOf };
+  S.walk = { CAP: WALK_CAP, EXTRA: WALK_EXTRA, FORKS: WALK_FORKS, run: walkRun, start: walkStart, hash: hash64, abstract: function (st, asked) { return abstractFor(st, asked || {}); }, partyAsked: partyAsked };

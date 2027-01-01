@@ -759,6 +759,7 @@
         return n + ' is ' + CMP_WORDS[c] + ' ' + v;
       }
       case 'item': return 'holding ' + CMP_WORDS[t.cmp || 'gte'] + ' ' + (t.value === undefined ? 1 : t.value) + ' of ' + nm(t.itm);
+      case 'party': return nm(t.chr) + ' is in the party';
       case 'chapter': return 'chapter is ' + CMP_WORDS[t.cmp || 'gte'] + ' ' + chapterName(t.chp, b);
       case 'quest': {
         var qn = (b.story.records.qst_[t.qst] || {}).name || t.qst;

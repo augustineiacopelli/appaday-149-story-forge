@@ -10,8 +10,9 @@
   //   {op: 'chapter', chp, cmp}     the current chapter's Charter position compared with chp's (default gte)
   //   {op: 'quest', qst, is, stage} is 'at' (current stage equals), 'reached' (current stage is stage or later, and the
   //                                 quest has not failed), 'failed', 'started', or 'done' (at the last stage, not failed)
+  //   {op: 'party', chr}            chr_ is in the party now (fighting or in reserve)
   var CMP = { eq: 1, ne: 1, gt: 1, gte: 1, lt: 1, lte: 1 };
-  var COND_OPS = ['all', 'any', 'chapter', 'flag', 'item', 'not', 'quest', 'true'];
+  var COND_OPS = ['all', 'any', 'chapter', 'flag', 'item', 'not', 'party', 'quest', 'true'];
   var QUEST_IS = { at: 1, done: 1, failed: 1, reached: 1, started: 1 };
   var MAX_DEPTH = 32;
   function compare(a, cmp, b) {
@@ -25,6 +26,7 @@
     }
   }
   function questInfo(state, qst) { var q = state && state.quests ? state.quests[qst] : null; return isObj(q) ? q : { stage: null, failed: false, closed: [] }; }
+  function inParty(state, chr) { return typeof chr === 'string' && !!state && Array.isArray(state.party) && state.party.indexOf(chr) >= 0; }
   function evalTree(t, state, idx, depth) {
     if (t === null || t === undefined) return true;
     if (!isObj(t) || (depth || 0) > MAX_DEPTH) return false;
@@ -47,6 +49,7 @@
         var c = state && state.chapter != null ? idx.chapterAt[state.chapter] : -1;
         return compare(c === undefined ? -1 : c, t.cmp, idx.chapterAt[t.chp]);
       }
+      case 'party': return inParty(state, t.chr);
       case 'quest': {
         if (typeof t.qst !== 'string') return false;
         var q = questInfo(state, t.qst), def = idx ? idx.quests[t.qst] : null;
@@ -124,6 +127,9 @@
       case 'chapter':
         if (!refOk(idx, 'chp_', t.chp)) problem(out, path + '.chp', 'error', 'ref', 'chapter needs chp, a chapter of this Charter.');
         if (t.cmp !== undefined && !CMP[t.cmp]) problem(out, path + '.cmp', 'error', 'cmp', 'cmp must be eq, ne, gt, gte, lt, or lte.');
+        break;
+      case 'party':
+        if (!refOk(idx, 'chr_', t.chr)) problem(out, path + '.chr', 'error', 'ref', 'party needs chr, a character of this game.');
         break;
       case 'quest': {
         if (!refOk(idx, 'qst_', t.qst)) { problem(out, path + '.qst', 'error', 'ref', 'quest needs qst, a quest in this story.'); break; }

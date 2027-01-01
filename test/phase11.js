@@ -29,6 +29,20 @@ const text = fs.readFileSync(path.join(__dirname, 'out', 'demo148-bundle.json'),
   check('an unknown look is refused', /no look called/i.test((S.parse('PLACE Nobody as zeppelin 3,3 down', b).problems[0] || {}).message));
   check('the engine refuses a stand-in with no look, a bad pace and a bad with', ES.cmd.lint([{ op: 'spawn', chr: 'Nobody', at: [1, 1] }, { op: 'moveActor', who: 'player', path: ['up'], pace: 'warp', with: 'x' }], idx, 'x').filter((x) => x.level === 'error').length === 3);
 
+  // ---- people who may never have joined
+  const rs = STORY.rules('chr_', b), friend = rs[1], ep = 'chr_' + friend.id.slice(4);
+  const ws = ['WITH ' + friend.name + ': PLACE ' + friend.name + ' 17,20 down', 'WITH ' + friend.name + ': SAY ' + friend.name + ': Here!', 'WITHOUT ' + friend.name + ': NARRATE: The chair is empty.', 'WAIT 10'].join('\n'), wp = S.parse(ws, b);
+  check('WITH and WITHOUT mark the line they stand before', !wp.problems.length && wp.cmds[0].ifIn === ep && wp.cmds[1].ifIn === ep && wp.cmds[2].ifOut === ep && !wp.cmds[3].ifIn, wp);
+  check('they round trip through the words', S.format(wp.cmds, b) === ws, S.format(wp.cmds, b));
+  check('WITH someone who cannot join is refused', /can join the party/.test((S.parse('WITH Nobody: WAIT 10', b).problems[0] || {}).message));
+  check('they lint clean, and a wrong one does not', !ES.cmd.lint(wp.cmds, idx, 'x').some((x) => x.level === 'error') && ES.cmd.lint([{ op: 'wait', frames: 10, ifIn: 'chr_nobody_zz99' }], idx, 'x').some((x) => x.level === 'error'));
+  const gi = Object.assign({}, idx, { events: Object.assign({}, idx.events, { evt_zz_party: { id: 'evt_zz_party', trigger: 'call', pages: [{ cmds: wp.cmds }] } }) });
+  const ran = (party) => ES.run.play(Object.assign({}, ES.state.create(gi, {}), { party }), 'evt_zz_party', gi).effects.map((e) => e.kind).join();
+  check('a scene plays the lines for who is there', /^spawn,text,wait/.test(ran([ep])) && /^text,wait/.test(ran([])), [ran([ep]), ran([])]);
+  check('the engine has a party condition', ES.cond.eval({ op: 'party', chr: ep }, { party: [ep] }, idx) === true && ES.cond.eval({ op: 'party', chr: ep }, { party: [] }, idx) === false && ES.cond.lint({ op: 'party', chr: 'chr_nobody_zz99' }, idx, 'x').some((x) => x.level === 'error'));
+  check('it is worded plainly', STORY.events.condText({ op: 'party', chr: ep }) === friend.name + ' is in the party', STORY.events.condText({ op: 'party', chr: ep }));
+  check('only characters a condition asks about tell two states apart', ES.walk.abstract({ party: ['chr_b', 'chr_a'], gil: 5 }, { chr_a: 1 }).party.join() === 'chr_a' && ES.walk.partyAsked({ events: { e: { pages: [{ cmds: [{ op: 'if', cond: { op: 'party', chr: 'chr_q' } }, { op: 'party', chr: 'chr_r', act: 'join' }] }] } } }).chr_q === 1);
+
   // ---- ground
   const g = S.ground(town.id, b), grid = S.grid(town.id, b);
   check('the ground of a town is rebuilt at its own size', g && g.w === town.w && g.h === town.h && grid.rows.length === town.h && grid.rows[0].length === town.w, g && [g.w, g.h]);
