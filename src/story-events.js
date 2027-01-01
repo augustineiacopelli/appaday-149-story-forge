@@ -697,7 +697,7 @@
   // A command as one plain sentence, for the editor and the playtester.
   E.cmdText = function (c) {
     if (!U.isObj(c)) return 'Unreadable command';
-    if (c.ifIn || c.ifOut) { var bare = {}; Object.keys(c).forEach(function (k) { if (k !== 'ifIn' && k !== 'ifOut') bare[k] = c[k]; }); return (c.ifIn ? 'With ' + nameOf(c.ifIn, c.ifIn) : 'Without ' + nameOf(c.ifOut, c.ifOut)) + ': ' + E.cmdText(bare); }
+    if (c.ifIn || c.ifOut) { var bare = {}; Object.keys(c).forEach(function (k) { if (k !== 'ifIn' && k !== 'ifOut') bare[k] = c[k]; }); return (c.ifIn ? 'With ' : 'Without ') + [].concat(c.ifIn || c.ifOut).map(function (x) { return nameOf(x, x); }).join(' or ') + ': ' + E.cmdText(bare); }
     switch (c.op) {
       case 'text': return (c.speaker ? nameOf(c.speaker, c.speaker) + ': ' : 'Narration: ') + cut((Array.isArray(c.lines) ? c.lines : []).join(' '), 90);
       case 'choice': return 'Choice' + (c.prompt ? ' (' + cut(c.prompt, 40) + ')' : '') + ': ' + (Array.isArray(c.options) ? c.options.map(function (o) { return U.isObj(o) ? o.text : '?'; }).join(' / ') : '');

@@ -4062,6 +4062,7 @@ var ENGINE_STORY = (function () {
   }
   function questInfo(state, qst) { var q = state && state.quests ? state.quests[qst] : null; return isObj(q) ? q : { stage: null, failed: false, closed: [] }; }
   function inParty(state, chr) { return typeof chr === 'string' && !!state && Array.isArray(state.party) && state.party.indexOf(chr) >= 0; }
+  function anyIn(state, who) { return Array.isArray(who) ? who.some(function (c) { return inParty(state, c); }) : inParty(state, who); }
   function evalTree(t, state, idx, depth) {
     if (t === null || t === undefined) return true;
     if (!isObj(t) || (depth || 0) > MAX_DEPTH) return false;
@@ -4200,7 +4201,7 @@ var ENGINE_STORY = (function () {
   };
 
   // ---------------------------------------------------------------- commands (Phase 1)
-  // Any command may carry ifIn or ifOut, a chr_: it is skipped unless that character is in the party, or is not.
+  // Any command may carry ifIn or ifOut, a chr_ or a list of them: it is skipped unless any of them is in the party, or none is.
   // A command list is an array of {op, ...} objects. The vocabulary is closed and nested, with no goto: control flow is
   // only if, choice, and a battle's win, lose, and escape lists, so every list a run can reach is a fixed path in the
   // tree. That is what makes static checking and Phase 7's reachability walk tractable.
@@ -4278,8 +4279,12 @@ var ENGINE_STORY = (function () {
   function lintOne(c, idx, pt, out, depth, ctx) {
     if (!isObj(c)) { problem(out, pt, 'error', 'not-object', 'A command must be an object with an op.'); return; }
     noIdField(c, pt, out);
-    if (c.ifIn !== undefined) needRef(c, 'ifIn', ['chr_'], idx, pt, out);
-    if (c.ifOut !== undefined) needRef(c, 'ifOut', ['chr_'], idx, pt, out);
+    ['ifIn', 'ifOut'].forEach(function (k) {
+      if (c[k] === undefined) return;
+      if (!Array.isArray(c[k])) { needRef(c, k, ['chr_'], idx, pt, out); return; }
+      if (!c[k].length) problem(out, pt + '.' + k, 'error', 'missing', k + ' names at least one character.');
+      c[k].forEach(function (x, j) { needRef({ who: x }, 'who', ['chr_'], idx, pt + '.' + k + '[' + j + ']', out); });
+    });
     switch (c.op) {
       case 'text':
         if (!Array.isArray(c.lines) || !c.lines.length || !c.lines.every(function (l) { return typeof l === 'string'; })) problem(out, pt + '.lines', 'error', 'missing', 'text needs lines, a list of strings.');
@@ -4600,8 +4605,8 @@ var ENGINE_STORY = (function () {
       var c = list[top.i], here = top.path.concat([top.i]);
       top.i++;
       if (!isObj(c)) continue;
-      if (c.ifIn !== undefined && !inParty(st, c.ifIn)) continue;
-      if (c.ifOut !== undefined && inParty(st, c.ifOut)) continue;
+      if (c.ifIn !== undefined && !anyIn(st, c.ifIn)) continue;
+      if (c.ifOut !== undefined && anyIn(st, c.ifOut)) continue;
       switch (c.op) {
         case 'if': {
           var br = evalCond(c.cond, st, idx) ? 'then' : 'else';
@@ -5463,6 +5468,7 @@ var ENGINE_STORY = (function () {
       if (!n || typeof n !== 'object' || d > 64) return;
       if (Array.isArray(n)) { n.forEach(function (x) { look(x, d + 1); }); return; }
       if (n.op === 'party' && n.act === undefined && typeof n.chr === 'string') out[n.chr] = 1;
+      if ((n.ifIn || n.ifOut) && !INERT_OPS[n.op]) [].concat(n.ifIn || [], n.ifOut || []).forEach(function (c) { if (typeof c === 'string') out[c] = 1; });
       keys(n).forEach(function (k) { look(n[k], d + 1); });
     })([idx.events, idx.dialogues, idx.npcDialogue, idx.quests], 0);
     return out;
@@ -9530,7 +9536,7 @@ var ENGINE_STORY = (function () {
   // A command as one plain sentence, for the editor and the playtester.
   E.cmdText = function (c) {
     if (!U.isObj(c)) return 'Unreadable command';
-    if (c.ifIn || c.ifOut) { var bare = {}; Object.keys(c).forEach(function (k) { if (k !== 'ifIn' && k !== 'ifOut') bare[k] = c[k]; }); return (c.ifIn ? 'With ' + nameOf(c.ifIn, c.ifIn) : 'Without ' + nameOf(c.ifOut, c.ifOut)) + ': ' + E.cmdText(bare); }
+    if (c.ifIn || c.ifOut) { var bare = {}; Object.keys(c).forEach(function (k) { if (k !== 'ifIn' && k !== 'ifOut') bare[k] = c[k]; }); return (c.ifIn ? 'With ' : 'Without ') + [].concat(c.ifIn || c.ifOut).map(function (x) { return nameOf(x, x); }).join(' or ') + ': ' + E.cmdText(bare); }
     switch (c.op) {
       case 'text': return (c.speaker ? nameOf(c.speaker, c.speaker) + ': ' : 'Narration: ') + cut((Array.isArray(c.lines) ? c.lines : []).join(' '), 90);
       case 'choice': return 'Choice' + (c.prompt ? ' (' + cut(c.prompt, 40) + ')' : '') + ': ' + (Array.isArray(c.options) ? c.options.map(function (o) { return U.isObj(o) ? o.text : '?'; }).join(' / ') : '');
@@ -9905,7 +9911,7 @@ var ENGINE_STORY = (function () {
       if (!ln || ln.charAt(0) === '#') return;
       // WITH Bianca: or WITHOUT Bianca: before any line plays it only when she is, or is not, in the party.
       var wi = /^(WITH|WITHOUT)\s+([^:]+?)\s*:\s*(\S.*)$/i.exec(ln), had = cmds.length, who = null;
-      if (wi) { who = castId(wi[2], b); ln = trim(wi[3]); }
+      if (wi) { who = wi[2].split(/\s*,\s*/).filter(Boolean).map(function (x) { return castId(x, b); }); ln = trim(wi[3]); }
       var m = /^([A-Za-z]+)\b\s*(.*)$/.exec(ln), op = m ? m[1].toUpperCase() : '', rest = m ? m[2] : '';
       function bad(msg) { problems.push({ line: i + 1, message: 'Line ' + (i + 1) + ': ' + msg }); }
       var nums = function (s) { return (s.match(/-?\d+/g) || []).map(Number); };
@@ -9983,8 +9989,9 @@ var ENGINE_STORY = (function () {
         default: bad('"' + ln.split(/\s+/)[0] + '" is not a screenplay command. Use CARD, SAY, NARRATE, FADE, FLASH, SHAKE, WAIT, MUSIC, SFX, PLACE, REMOVE, WALK, FACE, CAMERA, BOARD, LEAVE, GOTO, or RUN.');
       }
       if (wi) {
-        if (!/^chr_/.test(who)) bad('No character is called ' + trim(wi[2]) + '. ' + wi[1].toUpperCase() + ' names someone who can join the party.');
-        else for (var q = had; q < cmds.length; q++) cmds[q][wi[1].toUpperCase() === 'WITH' ? 'ifIn' : 'ifOut'] = who;
+        var lost = who.filter(function (x) { return !/^chr_/.test(x); });
+        if (lost.length || !who.length) bad('No character is called ' + (lost[0] || trim(wi[2])) + '. ' + wi[1].toUpperCase() + ' names someone who can join the party.');
+        else for (var q = had; q < cmds.length; q++) cmds[q][wi[1].toUpperCase() === 'WITH' ? 'ifIn' : 'ifOut'] = who.length > 1 ? who.slice() : who[0];
       }
       while (at.length < cmds.length) at.push(i + 1);
     });
@@ -10006,7 +10013,7 @@ var ENGINE_STORY = (function () {
     return (Array.isArray(cmds) ? cmds : []).map(function (c) {
       if (!U.isObj(c)) return '# unreadable command';
       var line = formatOne(c, b);
-      return line.charAt(0) === '#' ? line : c.ifIn ? 'WITH ' + speakerName(c.ifIn, b) + ': ' + line : c.ifOut ? 'WITHOUT ' + speakerName(c.ifOut, b) + ': ' + line : line;
+      return line.charAt(0) === '#' ? line : c.ifIn || c.ifOut ? (c.ifIn ? 'WITH ' : 'WITHOUT ') + [].concat(c.ifIn || c.ifOut).map(function (x) { return speakerName(x, b); }).join(', ') + ': ' + line : line;
     }).join('\n');
   };
   function formatOne(c, b) {
@@ -10381,7 +10388,7 @@ var ENGINE_STORY = (function () {
     'PLACE <character> x,y left      puts a character on the map.',
     'PLACE <any name> as <look> x,y down      puts a stand-in on the map, wearing a role. Add ghost after the look to make them see through: PLACE Old Friend as guard ghost 10,12 down.',
     'REMOVE <name>      takes them away.',
-    'WITH <character>: <any line above or below>      plays that line only when they have joined the party. WITHOUT <character>: plays it only when they have not. Use it for anyone the player may never have met: WITH Pico: PLACE Pico 4,7 up, then WITH Pico: SAY Pico: Here!',
+    'WITH <character>: <any line above or below>      plays that line only when they have joined the party. WITHOUT <character>: plays it only when they have not. Name several with commas: WITH plays for any of them, WITHOUT only when none of them is there. Use it for anyone the player may never have met: WITH Pico: PLACE Pico 4,7 up, then WITH Pico: SAY Pico: Here!',
     'WALK <name>: to x,y      walks them to a cell. The way around walls and people is found for you. WALK Bianca + Anya: to 12,8 moves people together: the first goes to the cell and the rest keep their places beside them. WALK Bianca slow: to 12,8 changes the pace (slow or fast).',
     'WALK <name>: up 3 left 2      the same, step by step, for small movements. One step is one cell.',
     'FACE <name> right',
@@ -14342,7 +14349,7 @@ var ENGINE_STORY = (function () {
   // are built from parts so this fence never finds itself.
   // FILES is the game kit, written in by build.js: every engine a game loads, in load order, with its owner, version,
   // size, and sha256 (over the file with any bundle hash line removed).
-  var ENG = STORY.engines = { FILE: 'engine-story.js', GLOBAL: 'ENGINE_STORY', FILES: [{"key":"render","file":"engine-render.js","global":"ENGINE_RENDER","owner":147,"version":"1.0.0","bytes":222623,"sha256":"4924ccdfb124bb7a7003449efa7105873e0c8a00cf27a9fd2d44003749460a69"},{"key":"audio","file":"engine-audio.js","global":"ENGINE_AUDIO","owner":147,"version":"1.0.0","bytes":52509,"sha256":"4b77f7e557628e21330c7ca742cfb6664f0fd615f33bb40a9e5b16fb6751207a"},{"key":"world","file":"engine-world.js","global":"ENGINE_WORLD","owner":148,"version":"1.0.0","bytes":174418,"sha256":"c6f5faae438167c0ae90a11fc729e644f3d48ee73736b7f3675f716158298afd"},{"key":"battle","file":"engine-battle.js","global":"ENGINE_BATTLE","owner":146,"version":"1.0.0","bytes":71812,"sha256":"8e48d2309001baf049b0d67e8440db5cfee0853f0f4b4a1da8c9501b22619d93"},{"key":"story","file":"engine-story.js","global":"ENGINE_STORY","owner":149,"version":"1.0.0","bytes":168047,"sha256":"172488ecbb825e806ca4da8e2dddb17c9707458bb451f736c16e81b89901fa94"}] };
+  var ENG = STORY.engines = { FILE: 'engine-story.js', GLOBAL: 'ENGINE_STORY', FILES: [{"key":"render","file":"engine-render.js","global":"ENGINE_RENDER","owner":147,"version":"1.0.0","bytes":222623,"sha256":"4924ccdfb124bb7a7003449efa7105873e0c8a00cf27a9fd2d44003749460a69"},{"key":"audio","file":"engine-audio.js","global":"ENGINE_AUDIO","owner":147,"version":"1.0.0","bytes":52509,"sha256":"4b77f7e557628e21330c7ca742cfb6664f0fd615f33bb40a9e5b16fb6751207a"},{"key":"world","file":"engine-world.js","global":"ENGINE_WORLD","owner":148,"version":"1.0.0","bytes":174418,"sha256":"c6f5faae438167c0ae90a11fc729e644f3d48ee73736b7f3675f716158298afd"},{"key":"battle","file":"engine-battle.js","global":"ENGINE_BATTLE","owner":146,"version":"1.0.0","bytes":71812,"sha256":"8e48d2309001baf049b0d67e8440db5cfee0853f0f4b4a1da8c9501b22619d93"},{"key":"story","file":"engine-story.js","global":"ENGINE_STORY","owner":149,"version":"1.0.0","bytes":168605,"sha256":"6e001a8278e5f7af4aeeb6933c082d5cc5f4b391b18150c31093417f825eb7f3"}] };
   ENG.LOAD_ORDER = (ENG.FILES || []).map(function (f) { return f.file; });
   ENG.markers = function () { var f = '// === ENGINE:' + 'STORY '; return [f + 'BEGIN ===', f + 'END ===']; };
   ENG.cut = function (text) {

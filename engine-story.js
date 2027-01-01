@@ -270,6 +270,7 @@ var ENGINE_STORY = (function () {
   }
   function questInfo(state, qst) { var q = state && state.quests ? state.quests[qst] : null; return isObj(q) ? q : { stage: null, failed: false, closed: [] }; }
   function inParty(state, chr) { return typeof chr === 'string' && !!state && Array.isArray(state.party) && state.party.indexOf(chr) >= 0; }
+  function anyIn(state, who) { return Array.isArray(who) ? who.some(function (c) { return inParty(state, c); }) : inParty(state, who); }
   function evalTree(t, state, idx, depth) {
     if (t === null || t === undefined) return true;
     if (!isObj(t) || (depth || 0) > MAX_DEPTH) return false;
@@ -408,7 +409,7 @@ var ENGINE_STORY = (function () {
   };
 
   // ---------------------------------------------------------------- commands (Phase 1)
-  // Any command may carry ifIn or ifOut, a chr_: it is skipped unless that character is in the party, or is not.
+  // Any command may carry ifIn or ifOut, a chr_ or a list of them: it is skipped unless any of them is in the party, or none is.
   // A command list is an array of {op, ...} objects. The vocabulary is closed and nested, with no goto: control flow is
   // only if, choice, and a battle's win, lose, and escape lists, so every list a run can reach is a fixed path in the
   // tree. That is what makes static checking and Phase 7's reachability walk tractable.
@@ -486,8 +487,12 @@ var ENGINE_STORY = (function () {
   function lintOne(c, idx, pt, out, depth, ctx) {
     if (!isObj(c)) { problem(out, pt, 'error', 'not-object', 'A command must be an object with an op.'); return; }
     noIdField(c, pt, out);
-    if (c.ifIn !== undefined) needRef(c, 'ifIn', ['chr_'], idx, pt, out);
-    if (c.ifOut !== undefined) needRef(c, 'ifOut', ['chr_'], idx, pt, out);
+    ['ifIn', 'ifOut'].forEach(function (k) {
+      if (c[k] === undefined) return;
+      if (!Array.isArray(c[k])) { needRef(c, k, ['chr_'], idx, pt, out); return; }
+      if (!c[k].length) problem(out, pt + '.' + k, 'error', 'missing', k + ' names at least one character.');
+      c[k].forEach(function (x, j) { needRef({ who: x }, 'who', ['chr_'], idx, pt + '.' + k + '[' + j + ']', out); });
+    });
     switch (c.op) {
       case 'text':
         if (!Array.isArray(c.lines) || !c.lines.length || !c.lines.every(function (l) { return typeof l === 'string'; })) problem(out, pt + '.lines', 'error', 'missing', 'text needs lines, a list of strings.');
@@ -808,8 +813,8 @@ var ENGINE_STORY = (function () {
       var c = list[top.i], here = top.path.concat([top.i]);
       top.i++;
       if (!isObj(c)) continue;
-      if (c.ifIn !== undefined && !inParty(st, c.ifIn)) continue;
-      if (c.ifOut !== undefined && inParty(st, c.ifOut)) continue;
+      if (c.ifIn !== undefined && !anyIn(st, c.ifIn)) continue;
+      if (c.ifOut !== undefined && anyIn(st, c.ifOut)) continue;
       switch (c.op) {
         case 'if': {
           var br = evalCond(c.cond, st, idx) ? 'then' : 'else';
@@ -1671,6 +1676,7 @@ var ENGINE_STORY = (function () {
       if (!n || typeof n !== 'object' || d > 64) return;
       if (Array.isArray(n)) { n.forEach(function (x) { look(x, d + 1); }); return; }
       if (n.op === 'party' && n.act === undefined && typeof n.chr === 'string') out[n.chr] = 1;
+      if ((n.ifIn || n.ifOut) && !INERT_OPS[n.op]) [].concat(n.ifIn || [], n.ifOut || []).forEach(function (c) { if (typeof c === 'string') out[c] = 1; });
       keys(n).forEach(function (k) { look(n[k], d + 1); });
     })([idx.events, idx.dialogues, idx.npcDialogue, idx.quests], 0);
     return out;

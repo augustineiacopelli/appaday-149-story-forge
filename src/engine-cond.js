@@ -27,6 +27,7 @@
   }
   function questInfo(state, qst) { var q = state && state.quests ? state.quests[qst] : null; return isObj(q) ? q : { stage: null, failed: false, closed: [] }; }
   function inParty(state, chr) { return typeof chr === 'string' && !!state && Array.isArray(state.party) && state.party.indexOf(chr) >= 0; }
+  function anyIn(state, who) { return Array.isArray(who) ? who.some(function (c) { return inParty(state, c); }) : inParty(state, who); }
   function evalTree(t, state, idx, depth) {
     if (t === null || t === undefined) return true;
     if (!isObj(t) || (depth || 0) > MAX_DEPTH) return false;

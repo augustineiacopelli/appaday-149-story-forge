@@ -50,6 +50,7 @@
       if (!n || typeof n !== 'object' || d > 64) return;
       if (Array.isArray(n)) { n.forEach(function (x) { look(x, d + 1); }); return; }
       if (n.op === 'party' && n.act === undefined && typeof n.chr === 'string') out[n.chr] = 1;
+      if ((n.ifIn || n.ifOut) && !INERT_OPS[n.op]) [].concat(n.ifIn || [], n.ifOut || []).forEach(function (c) { if (typeof c === 'string') out[c] = 1; });
       keys(n).forEach(function (k) { look(n[k], d + 1); });
     })([idx.events, idx.dialogues, idx.npcDialogue, idx.quests], 0);
     return out;

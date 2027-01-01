@@ -91,7 +91,7 @@
       if (!ln || ln.charAt(0) === '#') return;
       // WITH Bianca: or WITHOUT Bianca: before any line plays it only when she is, or is not, in the party.
       var wi = /^(WITH|WITHOUT)\s+([^:]+?)\s*:\s*(\S.*)$/i.exec(ln), had = cmds.length, who = null;
-      if (wi) { who = castId(wi[2], b); ln = trim(wi[3]); }
+      if (wi) { who = wi[2].split(/\s*,\s*/).filter(Boolean).map(function (x) { return castId(x, b); }); ln = trim(wi[3]); }
       var m = /^([A-Za-z]+)\b\s*(.*)$/.exec(ln), op = m ? m[1].toUpperCase() : '', rest = m ? m[2] : '';
       function bad(msg) { problems.push({ line: i + 1, message: 'Line ' + (i + 1) + ': ' + msg }); }
       var nums = function (s) { return (s.match(/-?\d+/g) || []).map(Number); };
@@ -169,8 +169,9 @@
         default: bad('"' + ln.split(/\s+/)[0] + '" is not a screenplay command. Use CARD, SAY, NARRATE, FADE, FLASH, SHAKE, WAIT, MUSIC, SFX, PLACE, REMOVE, WALK, FACE, CAMERA, BOARD, LEAVE, GOTO, or RUN.');
       }
       if (wi) {
-        if (!/^chr_/.test(who)) bad('No character is called ' + trim(wi[2]) + '. ' + wi[1].toUpperCase() + ' names someone who can join the party.');
-        else for (var q = had; q < cmds.length; q++) cmds[q][wi[1].toUpperCase() === 'WITH' ? 'ifIn' : 'ifOut'] = who;
+        var lost = who.filter(function (x) { return !/^chr_/.test(x); });
+        if (lost.length || !who.length) bad('No character is called ' + (lost[0] || trim(wi[2])) + '. ' + wi[1].toUpperCase() + ' names someone who can join the party.');
+        else for (var q = had; q < cmds.length; q++) cmds[q][wi[1].toUpperCase() === 'WITH' ? 'ifIn' : 'ifOut'] = who.length > 1 ? who.slice() : who[0];
       }
       while (at.length < cmds.length) at.push(i + 1);
     });
@@ -192,7 +193,7 @@
     return (Array.isArray(cmds) ? cmds : []).map(function (c) {
       if (!U.isObj(c)) return '# unreadable command';
       var line = formatOne(c, b);
-      return line.charAt(0) === '#' ? line : c.ifIn ? 'WITH ' + speakerName(c.ifIn, b) + ': ' + line : c.ifOut ? 'WITHOUT ' + speakerName(c.ifOut, b) + ': ' + line : line;
+      return line.charAt(0) === '#' ? line : c.ifIn || c.ifOut ? (c.ifIn ? 'WITH ' : 'WITHOUT ') + [].concat(c.ifIn || c.ifOut).map(function (x) { return speakerName(x, b); }).join(', ') + ': ' + line : line;
     }).join('\n');
   };
   function formatOne(c, b) {
@@ -567,7 +568,7 @@
     'PLACE <character> x,y left      puts a character on the map.',
     'PLACE <any name> as <look> x,y down      puts a stand-in on the map, wearing a role. Add ghost after the look to make them see through: PLACE Old Friend as guard ghost 10,12 down.',
     'REMOVE <name>      takes them away.',
-    'WITH <character>: <any line above or below>      plays that line only when they have joined the party. WITHOUT <character>: plays it only when they have not. Use it for anyone the player may never have met: WITH Pico: PLACE Pico 4,7 up, then WITH Pico: SAY Pico: Here!',
+    'WITH <character>: <any line above or below>      plays that line only when they have joined the party. WITHOUT <character>: plays it only when they have not. Name several with commas: WITH plays for any of them, WITHOUT only when none of them is there. Use it for anyone the player may never have met: WITH Pico: PLACE Pico 4,7 up, then WITH Pico: SAY Pico: Here!',
     'WALK <name>: to x,y      walks them to a cell. The way around walls and people is found for you. WALK Bianca + Anya: to 12,8 moves people together: the first goes to the cell and the rest keep their places beside them. WALK Bianca slow: to 12,8 changes the pace (slow or fast).',
     'WALK <name>: up 3 left 2      the same, step by step, for small movements. One step is one cell.',
     'FACE <name> right',

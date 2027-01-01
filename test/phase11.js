@@ -39,6 +39,9 @@ const text = fs.readFileSync(path.join(__dirname, 'out', 'demo148-bundle.json'),
   const gi = Object.assign({}, idx, { events: Object.assign({}, idx.events, { evt_zz_party: { id: 'evt_zz_party', trigger: 'call', pages: [{ cmds: wp.cmds }] } }) });
   const ran = (party) => ES.run.play(Object.assign({}, ES.state.create(gi, {}), { party }), 'evt_zz_party', gi).effects.map((e) => e.kind).join();
   check('a scene plays the lines for who is there', /^spawn,text,wait/.test(ran([ep])) && /^text,wait/.test(ran([])), [ran([ep]), ran([])]);
+  const pal = rs[2], many = 'WITH ' + friend.name + ', ' + pal.name + ': WAIT 10\nWITHOUT ' + friend.name + ', ' + pal.name + ': SHAKE 1 40', mp = S.parse(many, b);
+  gi.events.evt_zz_party.pages[0].cmds = mp.cmds;
+  check('several names: WITH is any of them, WITHOUT is none of them', !mp.problems.length && S.format(mp.cmds, b) === many && !ES.cmd.lint(mp.cmds, idx, 'x').some((x) => x.level === 'error') && /^wait/.test(ran([pal.id])) && /^shake/.test(ran([])), [mp, ran([pal.id]), ran([])]);
   check('the engine has a party condition', ES.cond.eval({ op: 'party', chr: ep }, { party: [ep] }, idx) === true && ES.cond.eval({ op: 'party', chr: ep }, { party: [] }, idx) === false && ES.cond.lint({ op: 'party', chr: 'chr_nobody_zz99' }, idx, 'x').some((x) => x.level === 'error'));
   check('it is worded plainly', STORY.events.condText({ op: 'party', chr: ep }) === friend.name + ' is in the party', STORY.events.condText({ op: 'party', chr: ep }));
   check('only characters a condition asks about tell two states apart', ES.walk.abstract({ party: ['chr_b', 'chr_a'], gil: 5 }, { chr_a: 1 }).party.join() === 'chr_a' && ES.walk.partyAsked({ events: { e: { pages: [{ cmds: [{ op: 'if', cond: { op: 'party', chr: 'chr_q' } }, { op: 'party', chr: 'chr_r', act: 'join' }] }] } } }).chr_q === 1);
