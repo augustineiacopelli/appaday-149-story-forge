@@ -95,6 +95,14 @@
     if (key) walkCache = { b: b, key: key, out: out };
     return out;
   }
+  // Gives the page a turn, then goes on. A browser holds back the timers of a tab nobody is looking at to one a second,
+  // which made a one minute check take twenty; messages are not held back. Every few slices a timer still runs, so the page draws.
+  var turns = 0, waiting = [], port = null;
+  function soon(fn) {
+    if (typeof MessageChannel !== 'function' || ++turns % 4 === 0 && typeof document !== 'undefined' && !document.hidden) { setTimeout(fn, 0); return; }
+    if (!port) { var mc = new MessageChannel(); mc.port1.onmessage = function () { var f = waiting.shift(); if (f) f(); }; if (mc.port1.unref) mc.port1.unref(); port = mc.port2; }
+    waiting.push(fn); port.postMessage(0);
+  }
   // {world, result, ms}. Memoized per bundle on KIT:CORE's index identity, so any edit runs it again.
   C.walk = function (b) {
     b = b || cur();
@@ -127,11 +135,11 @@
           var until = Date.now() + SLICE, over = false;
           while (!over && Date.now() < until) over = w.advance(5);
           report();
-          if (!over) { setTimeout(tick, 0); return; }
+          if (!over) { soon(tick); return; }
           resolve(walkOut(b, key, su, w.finish(), t0));
         } catch (e3) { reject(e3); }
       }
-      setTimeout(tick, 0);
+      soon(tick);
     });
   };
   // Only the golden path, for starting a test: the same search, over as soon as one playthrough has entered every chapter,
@@ -152,12 +160,12 @@
           while (!over && Date.now() < until) over = w.advance(2);
           var p = w.progress();
           if (onProgress) try { onProgress({ fraction: over ? 1 : p.total ? p.reached / p.total : 0, reached: p.reached, total: p.total, elapsed: Date.now() - t0 }); } catch (e2) {}
-          if (!over) { setTimeout(tick, 0); return; }
+          if (!over) { soon(tick); return; }
           var R = w.finish(), g = R.golden;
           resolve(g && R.goldenFull ? { ending: g.ending, steps: (g.path || []).filter(function (s) { return U.isObj(s) && s.by !== 'newGame'; }).map(function (s) { return U.clone(s); }) } : null);
         } catch (e3) { reject(e3); }
       }
-      setTimeout(tick, 0);
+      soon(tick);
     });
   };
   function span(ms) {

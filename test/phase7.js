@@ -81,6 +81,22 @@ const status = (res, key) => (res.cards.find((c) => c.key === key) || {}).status
     check('two bare vm contexts walk the hand authored story to the same result byte for byte', J(R) === J(R2));
   }
 
+  // An ending for a party that leaves someone behind: the search goes looking for it, though meeting them comes first.
+  {
+    const q = (id, kind) => ({ id, kind, stages: [{ key: 'a', label: 'A' }, { key: 'z', label: 'Z' }] });
+    const fin = (e) => [{ op: 'ending', end: e }], all = { op: 'quest', qst: 'qst_side_aaaa', is: 'done' }, has = { op: 'party', chr: 'chr_pal_aaaa' };
+    const records = { chp_: {}, flg_: {}, dlg_: {}, qst_: { qst_main_aaaa: q('qst_main_aaaa', 'main'), qst_side_aaaa: q('qst_side_aaaa', 'side') },
+      end_: { end_both_aaaa: { id: 'end_both_aaaa' }, end_alone_aaaa: { id: 'end_alone_aaaa' }, end_lone_all_aaaa: { id: 'end_lone_all_aaaa' } },
+      evt_: {
+        evt_a_meet_aaaa: { id: 'evt_a_meet_aaaa', trigger: 'step', pages: [{ cond: { op: 'not', of: has }, cmds: [{ op: 'party', chr: 'chr_pal_aaaa', act: 'join' }, { op: 'questStage', qst: 'qst_main_aaaa', stage: 'a' }] }] },
+        evt_b_side_aaaa: { id: 'evt_b_side_aaaa', trigger: 'step', pages: [{ cond: { op: 'not', of: all }, cmds: [{ op: 'questStage', qst: 'qst_side_aaaa', stage: 'z' }] }] },
+        evt_c_end_aaaa: { id: 'evt_c_end_aaaa', trigger: 'step', pages: [{ cmds: [{ op: 'questStage', qst: 'qst_main_aaaa', stage: 'z' }, { op: 'if', cond: has, then: fin('end_both_aaaa'), else: [{ op: 'if', cond: all, then: fin('end_lone_all_aaaa'), else: fin('end_alone_aaaa') }] }] }] } } };
+    const idx = ES.index.build({ records, bindings: {}, npcDialogue: {} }, { ids: { chr_: ['chr_pal_aaaa', 'chr_hero_aaaa'] }, party: ['chr_hero_aaaa'] });
+    const not = { op: 'not', of: has }, ends = { end_both_aaaa: has, end_alone_aaaa: not, end_lone_all_aaaa: { op: 'all', of: [not, all] } };
+    const R = ES.walk.run(idx, {}, { goal: ['qst_main_aaaa'], endings: ends, targets: { chapters: [], quests: [], endings: Object.keys(ends) } });
+    check('the search reaches the endings that need someone left behind, with the quests done and without', Object.keys(R.endings).length === 3 && !R.errors.length, { e: Object.keys(R.endings), x: R.errors.slice(0, 3) });
+  }
+
   // ---------------------------------------------------------------- 3. The scaffolded stories.
   const built = {};
   for (const [fx, text] of [['demo', demoText], ['four', fourText]]) {
