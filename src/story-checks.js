@@ -86,7 +86,8 @@
   }
   function walkSetup(b) {
     var W = C.walkWorld(b), idx = STORY.engineIndex(b), cap = Number(b.story.settings.walkCap) || ES.walk.CAP;
-    var opts = { cap: cap, goal: mainQuests(b).map(function (q) { return q.id; }), targets: walkTargets(b) };
+    var opts = { cap: cap, goal: mainQuests(b).map(function (q) { return q.id; }), targets: walkTargets(b), endings: {} };
+    STORY.records.list('end_', b).forEach(function (e) { opts.endings[e.id] = e.cond; });
     return { world: W, idx: idx, opts: opts };
   }
   function walkOut(b, key, su, res, t0) {

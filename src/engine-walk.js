@@ -6,7 +6,7 @@
   //     world {sites {siteKey: {requires [flg]}}, events {evt: {site}}, npcs {npc: {site, map}}}
   //       A site is open when every flag it requires is 1 or more. An event or person with no site, or a site the world
   //       does not list, is always open (the page reports those as warnings).
-  //     opts {cap (states, default 50000), forks (per move, default 4096)}
+  //     opts {cap (states, default 50000), forks (per move, default 4096), endings {end: cond} to go looking for by party}
   // The player's moves from a quiet state (no run, no ending), in a fixed order:
   //   an event triggered by mapEnter, step, or autorun whose site is open and whose page passes (sorted by ID);
   //   talking to a person at an open site: their talk event when one passes (highest priority, then ID), else the
@@ -389,28 +389,95 @@
       l = Array.isArray(targets.endings) ? targets.endings : []; for (i = 0; i < l.length; i++) if (facts.endings[l[i]] === undefined) return false;
       return goal.length ? goldenHit : true;
     }
+    // Plays every move from one state. False when there was nothing to play (an ending) or the cap cut it short.
+    function expand(head) {
+      var nd = nodes[head];
+      expanding = head;
+      if (nd.st.ending) { nd.expanded = true; return false; }
+      var ms = moves(nd.st);
+      for (var m = 0; m < ms.length; m++) {
+        var mv = ms[m], outs, stepRec = { by: mv.by };
+        moveNow = stepRec;
+        if (mv.evt) stepRec.evt = mv.evt;
+        if (mv.npc) stepRec.npc = mv.npc;
+        if (mv.by === 'dialogue') outs = runTalk(nd.st, mv.npc, { npc: mv.npc });
+        else outs = runEvent(nd.st, mv.evt, { evt: mv.evt, npc: mv.npc || null });
+        var settled = settleMove(outs, stepRec, mv.map, nd.st.chapter);
+        for (var s = 0; s < settled.length; s++) if (!link(head, settled[s].state, settled[s].path)) capped = true;
+      }
+      // A state the cap cut short keeps counting as unexplored, so the softlock proof never blames it for edges it lost.
+      nd.expanded = !capped;
+      if (capped) return false;
+      expandedCount++;
+      return true;
+    }
+    // ---- endings that turn on who came along
+    // Best first always picks up everyone it meets, so an ending for a smaller party would only turn up by luck. Once a
+    // full playthrough is found, each ending still missing whose condition (opts.endings {end: cond}) can hold gets its
+    // own search: from the start, never taking along the people it must do without, and either doing every quest or
+    // leaving the side quests alone. Who and which is worked out from the conditions, preferring a party no other ending fits.
+    var endConds = isObj(opts.endings) ? opts.endings : {}, dives = null, dive = null, DIVE_MAX = 2500;
+    function diveFor(e) {
+      var always = nodes[0].st.party, who = keys(asked).filter(function (c) { return always.indexOf(c) < 0; }).slice(0, 8), best = null;
+      if (!who.length) return null;
+      for (var mode = 0; mode < 2; mode++) for (var m = 0; m < (1 << who.length); m++) {
+        var st = copy(nodes[0].st), left = [];
+        st.party = always.slice();
+        for (var w = 0; w < who.length; w++) if (m >> w & 1) left.push(who[w]); else st.party.push(who[w]);
+        each(idx.quests, function (def, q) { if (def.stages.length && (mode === 0 || goal.indexOf(q) >= 0)) st.quests[q] = { stage: def.stages[def.stages.length - 1].key, failed: false, closed: [] }; });
+        if (!evalCond(endConds[e], st, idx)) continue;
+        var others = 0;
+        each(endConds, function (c, k) { if (k !== e && evalCond(c, st, idx)) others++; });
+        if (!best || others < best.others) best = { end: e, others: others, left: left, lean: mode === 1 };
+      }
+      return best;
+    }
+    function diveScore(i, d) {
+      if (!d.lean) return nodes[i].score;
+      var a = nodes[i].st, n = nodes[i].score;
+      each(idx.quests, function (def, q) { if (goal.indexOf(q) < 0 && def.stages.length && isObj(a.quests[q]) && a.quests[q].stage != null) n -= a.quests[q].stage === def.stages[def.stages.length - 1].key ? 1400 : 30; });
+      return n;
+    }
+    function diveAdd(d, i) {
+      if (d.seen[i]) return;
+      d.seen[i] = 1;
+      for (var w = 0; w < d.left.length; w++) if (nodes[i].st.party.indexOf(d.left[w]) >= 0) return;
+      d.open.push({ i: i, s: diveScore(i, d) });
+    }
+    // One state of the running search for an ending. False when it is over.
+    function diveStep(d) {
+      if (facts.endings[d.end] !== undefined || d.n >= DIVE_MAX || !d.open.length) return false;
+      var b = 0;
+      for (var k = 1; k < d.open.length; k++) { var x = d.open[k], y = d.open[b]; if (x.s > y.s || (x.s === y.s && (nodes[x.i].depth < nodes[y.i].depth || (nodes[x.i].depth === nodes[y.i].depth && x.i < y.i)))) b = k; }
+      var it = d.open[b]; d.open[b] = d.open[d.open.length - 1]; d.open.pop();
+      if (!nodes[it.i].expanded) { expand(it.i); d.n++; if (capped) return false; }
+      for (var c = 0; c < adj[it.i].length; c++) diveAdd(d, adj[it.i][c]);
+      return true;
+    }
+    function nextDive() {
+      if (!dives) dives = (targets && Array.isArray(targets.endings) ? targets.endings : []).filter(function (e) { return isObj(endConds[e]); });
+      while (dives.length) {
+        var e = dives.shift();
+        if (facts.endings[e] !== undefined) continue;
+        var d = diveFor(e);
+        if (!d) continue;
+        d.seen = {}; d.open = []; d.n = 0;
+        diveAdd(d, 0);
+        return d;
+      }
+      return null;
+    }
     function advance(maxExpand) {
       var did = 0;
-      while (!over && heap.length && did < maxExpand) {
+      while (!over && goldenHit && did < maxExpand && (dive || (dive = nextDive()))) {
+        did++;
+        if (!diveStep(dive)) { dive = null; if (capped) over = true; else lastGain = nodes.length; }
+      }
+      while (!over && !dive && heap.length && did < maxExpand) {
         var head = heapPop(), nd = nodes[head];
         if (nd.expanded) continue;
-        expanding = head;
-        if (nd.st.ending) { nd.expanded = true; continue; }
-        var ms = moves(nd.st);
-        for (var m = 0; m < ms.length; m++) {
-          var mv = ms[m], outs, stepRec = { by: mv.by };
-          moveNow = stepRec;
-          if (mv.evt) stepRec.evt = mv.evt;
-          if (mv.npc) stepRec.npc = mv.npc;
-          if (mv.by === 'dialogue') outs = runTalk(nd.st, mv.npc, { npc: mv.npc });
-          else outs = runEvent(nd.st, mv.evt, { evt: mv.evt, npc: mv.npc || null });
-          var settled = settleMove(outs, stepRec, mv.map, nd.st.chapter);
-          for (var s = 0; s < settled.length; s++) if (!link(head, settled[s].state, settled[s].path)) capped = true;
-        }
-        // A state the cap cut short keeps counting as unexplored, so the softlock proof never blames it for edges it lost.
-        nd.expanded = !capped;
-        if (capped) { over = true; break; }
-        did++; expandedCount++;
+        if (!expand(head)) { if (capped) { over = true; break; } continue; }
+        did++;
         if (targets) {
           if (satisfiedAt < 0 && targetsMet()) satisfiedAt = nodes.length;
           if (satisfiedAt >= 0 && nodes.length >= satisfiedAt + extra) { stoppedEarly = true; capped = true; over = true; }
@@ -424,7 +491,7 @@
           }
         }
       }
-      if (!heap.length) over = true;
+      if (!heap.length && !dive) over = true;
       expanding = -1; moveNow = null;
       return over;
     }
