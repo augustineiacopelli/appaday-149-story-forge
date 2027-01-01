@@ -40,7 +40,7 @@
    "ok": true
   },
   {
-   "name": "the abstract state clears gil and party (no condition can read them) and keeps everything else",
+   "name": "the abstract state clears gil (no condition can read it) and any party member no condition asks about and keeps everything else",
    "ok": true
   },
   {
@@ -214,7 +214,7 @@
   {
    "name": "demo: the page walks the story in reasonable time under jsdom",
    "ok": true,
-   "detail": 30
+   "detail": 16
   },
   {
    "name": "four: every chapter entered, every main and side quest completed, every ending reached",
@@ -291,21 +291,21 @@
   {
    "name": "four: the page walks the story in reasonable time under jsdom",
    "ok": true,
-   "detail": 347
+   "detail": 251
   },
   {
-   "name": "four: 214 states and 610 moves, six chapters, eight quests (two side), one ending",
+   "name": "four: 271 states and 781 moves, six chapters, eight quests (two side), one ending",
    "ok": true,
    "detail": {
-    "states": 214,
-    "edges": 610,
-    "expanded": 214,
+    "states": 271,
+    "edges": 781,
+    "expanded": 271,
     "frontier": 0,
     "capped": false,
     "cap": 50000,
     "maxDepth": 17,
-    "runs": 628,
-    "selfLoops": 14959,
+    "runs": 769,
+    "selfLoops": 19288,
     "gameovers": 0,
     "forkCaps": 0,
     "chainCaps": 0,
